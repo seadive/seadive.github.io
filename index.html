@@ -394,7 +394,7 @@
       top: calc(env(safe-area-inset-top) + 58px + min(64vw, 260px) * 0.80 + 16px); }
     #y2k .hi .sub { margin-top: 0; }
     #y2k .bub, #y2k .note, #y2k .stw, #y2k .blinkie { display: none !important; }
-    #miku { height: min(16vh, 125px) !important; right: -2vw; bottom: calc(env(safe-area-inset-bottom) + 76px); }
+    #miku { height: min(23vh, 190px) !important; right: -7vw; bottom: calc(env(safe-area-inset-bottom) + 76px); }
     #y2k .floor { opacity: .35; }
   }
   @media (max-width: 600px) and (max-height: 759px) {
@@ -3027,7 +3027,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       ], [1, 0.85, 0.72, 0.6], obs);
       if (ic) obs.push(ic);
       const rm = place(remote, [PLAIN], [
-        (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 10 }),
+        (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 20 }),
         (w, h) => v && ({ x: W - w - 6, y: v.top }),
         (w, h) => ic && ({ x: 4, y: ic.bottom + 8 }),
         (w, h) => v && ({ x: W - w - 4, y: (v.top + v.bottom) / 2 - h / 2 }),
