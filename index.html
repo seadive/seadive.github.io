@@ -647,7 +647,7 @@ const CONFIG = {
   size: { w: 1.0, h: 1.5, d: 0.5, corner: 0.09 },
   quiltDiamond: 0.27,  // diamond size in world units
 
-  sound: { startMuted: false, volume: 0.28 },  // inhale/exhale effects (sound is on when the page opens)
+  sound: { startMuted: false, volume: 0.5 },  // inhale/exhale effects (sound is on when the page opens)
 
   // The little TV. Its video and audio stay off until the first hit.
   tv: {
@@ -1765,7 +1765,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 6;
     bp.frequency.setValueAtTime(400, now); bp.frequency.linearRampToValueAtTime(1800, now + 0.12);
     bp.frequency.linearRampToValueAtTime(300, now + 0.28); bp.frequency.linearRampToValueAtTime(1500, now + 0.42);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.08, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.14, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
     src.connect(bp).connect(g).connect(ctx.destination); src.start(now);
   }
   function burstAt(el, n = 10) {
@@ -1917,7 +1917,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const soundOn = () => document.getElementById('mute').title === 'Sound on';
   let ctx = null;
   let master = null;
-  const audio = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); if (!master) { master = ctx.createGain(); master.gain.value = matchMedia('(pointer: coarse)').matches ? 0.22 : 0.32; master.connect(ctx.destination); } return ctx; };
+  const audio = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); if (!master) { master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); } return ctx; };
   const rand = (a, b) => a + Math.random() * (b - a);
 
   // Little synth voices
@@ -2452,7 +2452,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const soundOn = () => document.getElementById('mute').title === 'Sound on';
   const fxApi = () => window.y2kFx || {};
   let actx = null;
-  function beep(freqs, step = 0.09, type = 'square', vol = 0.035) {
+  function beep(freqs, step = 0.09, type = 'square', vol = 0.06) {
     if (!soundOn()) return;
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
@@ -2656,7 +2656,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     pet.classList.remove('bounce'); void pet.offsetWidth; pet.classList.add('bounce');
   }
   function petTap() {
-    beep([1047, 1319, 1568], 0.06, 'square', 0.025);
+    beep([1047, 1319, 1568], 0.06, 'square', 0.04);
     petReact('dance', 1600);
     const r = pet.getBoundingClientRect();
     for (let i = 0; i < 4; i++) addPop(r.left + r.width / 2 + rand(-20, 20), r.top, pick(['♡', '♥']));
@@ -2716,12 +2716,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     lastMsg = [from, fn()];
     phone.classList.remove('ring'); void phone.offsetWidth; phone.classList.add('ring');
     phone.classList.add('unread');
-    beep([1319, 0, 1319, 0, 1568], 0.08, 'square', 0.022);
+    beep([1319, 0, 1319, 0, 1568], 0.08, 'square', 0.035);
     setTimeout(() => phone.classList.remove('ring'), 1200);
     if (force) setTimeout(() => { phone.classList.remove('unread'); showSms(...lastMsg); }, 700);
   }
   function phoneTap() {
-    beep([1568], 0.06, 'square', 0.025);
+    beep([1568], 0.06, 'square', 0.04);
     if (phone.classList.contains('unread') && lastMsg) { phone.classList.remove('unread'); showSms(...lastMsg); return; }
     const [from, fn] = TEXTS[textIdx++ % TEXTS.length];
     lastMsg = [from, fn()];
@@ -3084,7 +3084,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         [880, 1175, 1568].forEach((f, k) => {
           const o = c.createOscillator(), g = c.createGain(), t0 = t + k * 0.07;
           o.type = 'sine'; o.frequency.value = f;
-          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.04, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.07, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
           o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + 0.32);
         });
         setTimeout(() => c.close(), 900);
