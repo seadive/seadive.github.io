@@ -35,7 +35,7 @@ WEB playlist | https://www.youtube.com/playlist?list=PLTqlyOppQY3A
 spotify:
 
 [shrine]
-bts bias: Jung Kook
+bts bias: Jungkook
 illit bias: Moka
 miku song: World is Mine
 
