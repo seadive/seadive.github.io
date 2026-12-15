@@ -448,13 +448,6 @@
   }
 
 
-  /* the $EADIVE OS pixel logo replaces the "hai im $eadive" wordmark (the old SVG stays in the page, hidden) */
-  #y2k .hi .blobtxt { display: none !important; }
-  #y2k .hi .oslogo { display: block; width: 100%; height: auto; margin: 0 auto; filter: drop-shadow(0 4px 8px rgba(190,40,110,.25)); animation: osFloat 3.4s ease-in-out infinite alternate; }
-  @keyframes osFloat { from { translate: 0 0; rotate: -1deg; } to { translate: 0 -5px; rotate: 1deg; } }
-  #y2k .hi { left: 42%; width: clamp(220px, 24vw, 360px); }
-  @media (prefers-reduced-motion: reduce) { #y2k .hi .oslogo { animation: none; } }
-
   /* ---------- Phones: give the slogan its own clear row and declutter ---------- */
   @media (max-width: 600px), (max-aspect-ratio: 4/5) and (max-width: 600px) {
     #tv { --tv-w: min(64vw, 260px); top: calc(env(safe-area-inset-top) + 58px); }
@@ -465,8 +458,6 @@
     #miku { height: min(23vh, 190px) !important; right: -7vw; bottom: calc(env(safe-area-inset-bottom) + 76px); }
     #y2k .floor { opacity: .35; }
   }
-  @media (max-width: 600px), (max-aspect-ratio: 4/5) and (max-width: 600px) { #y2k .hi { width: min(60vw, 240px); } }
-  @media (max-width: 600px) and (max-height: 759px) { #y2k .hi { width: min(52vw, 200px); } #y2k .hi .sub { display: none; } }
   @media (max-width: 600px) and (max-height: 759px) {
     #tv { --tv-w: min(56vw, 230px); top: calc(env(safe-area-inset-top) + 54px); }
     #y2k .hi { top: calc(env(safe-area-inset-top) + 54px + min(56vw, 230px) * 0.80 + 10px); }
@@ -607,8 +598,7 @@
   <svg class="hp-mini" viewBox="0 0 120 100" aria-hidden="true"><use href="#hpFull"/></svg>
   <div class="made">made by $EADIVE ♪</div>
 
-  <div class="hi" role="img" aria-label="$EADIVE OS ٩(◕‿◕)۶♡">
-    <img class="oslogo" src="img/logo.webp" alt="" draggable="false">
+  <div class="hi" role="img" aria-label="hai im $eadive ٩(◕‿◕)۶♡">
     <svg class="blobtxt" viewBox="0 0 1600 190" aria-hidden="true">
       <defs>
         <linearGradient id="blobGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="0" spreadMethod="repeat">
