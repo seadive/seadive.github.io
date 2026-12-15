@@ -9,6 +9,11 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="icon" type="image/png" sizes="48x48" href="favicon.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="$EADIVE" />
 <meta name="theme-color" content="#ffb3d6" />
 <!-- Link preview (Twitter/X, iMessage, Discord...). The image must be a full web address. -->
 <meta name="description" content="take a hit ♡ y2k vape simulator with a tv, miku, minigames and more" />
@@ -430,7 +435,7 @@
 
   /* made-by tag (desktop) + bottom marquee ribbon with pixel divider */
   #y2k .made { position: absolute; left: 2.4vw; bottom: calc(18px + 5vh); font: 700 15px var(--y2k-font); color: #d63a86; text-shadow: 0 0 6px #fff, 0 0 2px #fff; transform: rotate(-3deg); display: none; }
-  #y2k .marq { position: absolute; left: 0; right: 0; bottom: 0; height: calc(18px + env(safe-area-inset-bottom) * 0); overflow: hidden; z-index: 2;
+  #y2k .marq { position: absolute; left: 0; right: 0; bottom: 0; height: calc(18px + env(safe-area-inset-bottom)); overflow: hidden; z-index: 2;
     background: linear-gradient(180deg, #ffe2ef, #ffb7d4 50%, #ff9cc6); border-top: 2px solid #fff; box-shadow: 0 -2px 10px rgba(255,95,162,.35); }
   #y2k .marq::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
     background: repeating-linear-gradient(90deg, #39C5BB 0 6px, transparent 6px 10px, #fff 10px 16px, transparent 16px 20px); }
@@ -2416,6 +2421,14 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     #deco *, #frame *, #frame::before, #frame::after, #y2k .drift, #y2k .bfly, #y2k .stk { animation: none !important; }
     #y2k .drift, #y2k .bfly { display: none; }
   }
+  /* home-screen web app: no browser bars, so keep edges clear of notch + home bar */
+  html, body { overscroll-behavior: none; background-color: #ffd6e8; }
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    #frame::before { top: max(6px, env(safe-area-inset-top)); bottom: max(6px, env(safe-area-inset-bottom));
+      left: max(6px, env(safe-area-inset-left)); right: max(6px, env(safe-area-inset-right)); }
+    #frame .c1, #frame .c2 { top: env(safe-area-inset-top); }
+    #frame .c3, #frame .c4 { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  }
 </style>
 
 <div id="frame" aria-hidden="true">
@@ -3159,6 +3172,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     return { left: r.left + r.width * shrinkX, right: r.right - r.width * shrinkX, top: r.top + r.height * shrinkTop, bottom: r.bottom };
   };
   const grow = (r, f) => r && { left: r.left - (r.right - r.left) * f, right: r.right + (r.right - r.left) * f, top: r.top - (r.bottom - r.top) * f, bottom: r.bottom + (r.bottom - r.top) * f };
+  // keep placed pieces above the bottom ticker (taller in home-screen app mode)
+  const bottomLimit = () => { const m = document.querySelector('#y2k .marq'); const r = m && m.getBoundingClientRect(); return r && r.height ? r.top : innerHeight - 18; };
   const hit = (a, b) => a.left < b.right + M && a.right + M > b.left && a.top < b.bottom + M && a.bottom + M > b.top;
 
   function obstacles() {
@@ -3183,7 +3198,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
 
   function fits(box, obs) {
-    if (box.left < 4 || box.top < 4 || box.right > innerWidth - 4 || box.bottom > innerHeight - 22) return false;
+    if (box.left < 4 || box.top < 4 || box.right > innerWidth - 4 || box.bottom > bottomLimit() - 4) return false;
     return !obs.some((o) => hit(box, o));
   }
 
@@ -3208,7 +3223,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     for (const s of [scales[scales.length - 1], 0.6]) {
       const w = size.w * s, h = size.h * s;
       for (let x = 6; x + w < innerWidth - 4; x += 12) {
-        for (let y = 60; y + h < innerHeight - 22; y += 12) {
+        for (let y = 60; y + h < bottomLimit() - 4; y += 12) {
           const box = { left: x, top: y, right: x + w, bottom: y + h };
           if (fits(box, obs)) return apply(el, arr, { x: x - size.dx * s, y: y - size.dy * s }, s, box);
         }
