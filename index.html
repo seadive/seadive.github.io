@@ -1737,6 +1737,7 @@ window.vapeSim = {
     get channel() { return channel; },
     get volume() { return tvVol; }, setVolume: setTVVolume, ios: IS_IOS,
     get count() { try { return (player.getPlaylist() || []).length; } catch (_) { return 0; } },
+    get list() { try { return (player.getPlaylist() || []).slice(); } catch (_) { return []; } },
     get title() { try { return (player.getVideoData() || {}).title || ''; } catch (_) { return ''; } },
   },
   CONFIG, tick, render: () => renderer.render(scene, camera), startHit, get player() { return player; } };
@@ -3620,6 +3621,21 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   .tvbig .vid { width: 100%; aspect-ratio: 16 / 9; max-height: 68vh; background: #1a0f1a; }
   .tvbig .ctl { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px; background: #f8eef3; flex-wrap: wrap; }
   .tvbig .ctl .ok { margin: 0 !important; padding: 4px 12px; min-width: 40px; font-size: 13px; }
+  /* channel guide (pops up over the video, scrolls when there are lots of channels) */
+  .tvguide { position: fixed !important; z-index: 27; left: 50% !important; top: 50% !important; translate: -50% -50% !important; width: min(92vw, 620px) !important; max-height: 78vh;
+    display: flex; flex-direction: column; animation: smsIn .2s ease-out !important; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #39C5BB, 0 10px 40px rgba(40,12,30,.5) !important; }
+  .tvguide .grid { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; padding: 8px; background: #fdf6fa;
+    border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; margin: 4px; }
+  .tvguide .chi { all: unset; display: flex; flex-direction: column; gap: 3px; cursor: inherit; padding: 3px; border: 2px solid transparent; }
+  .tvguide .chi:hover, .tvguide .chi:focus-visible { border-color: #ff5fa2; background: #ffe3f0; }
+  .tvguide .chi.cur { border-color: #39C5BB; background: #e3f8f6; }
+  .tvguide .th { position: relative; display: block; aspect-ratio: 16 / 9; background: #1a0f1a; border: 1px solid #8a6f7d; overflow: hidden; }
+  .tvguide .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tvguide .th i { position: absolute; left: 3px; top: 3px; font: 9px var(--pix-font); font-style: normal; color: #fff; background: rgba(214,58,134,.85); padding: 0 4px; }
+  .tvguide .chi.cur .th i { background: #1fa89f; }
+  .tvguide .tt { font: 9px/1.3 var(--pix-font); color: #3d2a35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+  .tvguide .empty { font: 11px var(--pix-font); color: #b01e66; grid-column: 1 / -1; text-align: center; }
+  @media (max-width: 600px), (max-aspect-ratio: 4/5) { .tvguide .grid { grid-template-columns: repeat(2, 1fr); } .tvguide { width: 94vw !important; } }
   /* Win98 volume slider */
   .tvbig .vol { display: flex; align-items: center; gap: 6px; font: 11px var(--pix-font); color: #b01e66; padding: 2px 8px; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; background: #fdf6fa; }
   .tvbig .vol b { font-weight: 400; min-width: 22px; text-align: right; }
@@ -3664,7 +3680,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ov.className = 'tvbig-ov out';
     ov.innerHTML = `<div class="win98 tvbig"><div class="bar"><span>tv.exe ♡</span><b>×</b></div><div class="vid"></div>
       <div class="ctl"><button class="ok" data-k="prev" title="previous channel">◂ CH</button><span class="ch"></span><button class="ok" data-k="next" title="next channel">CH ▸</button>
-      <button class="ok" data-k="pwr" title="pause / play">❚❚</button><button class="ok" data-k="shuf" title="random">✦</button><button class="ok" data-k="mute" title="mute">♪</button>
+      <button class="ok" data-k="pwr" title="pause / play">❚❚</button><button class="ok" data-k="shuf" title="random">✦</button><button class="ok" data-k="mute" title="mute">♪</button><button class="ok" data-k="guide" title="all channels">▦ channels</button>
       <label class="vol" title="TV volume"><span>🔈</span><input type="range" min="0" max="100" step="1" aria-label="TV volume"><b></b></label></div></div>`;
     document.body.appendChild(ov);
     const win = ov.querySelector('.tvbig');
@@ -3688,6 +3704,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       else if (k === 'pwr') tv.power();
       else if (k === 'shuf') { const c = tv.count || 15; let n; do { n = Math.floor(Math.random() * c); } while (c > 1 && n === tv.channel); tv.tuneTo(n); }
       else if (k === 'mute') { if (tv.tvMuted) tv.unmuteTV(); else document.getElementById('mute').click(); }
+      else if (k === 'guide') { toggleGuide(); return; }
       setTimeout(refresh, 300);
     });
     addEventListener('keydown', onKey, true);
@@ -3709,8 +3726,45 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     refresh(); timer = setInterval(refresh, 1500);
     return true;
   }
+  // ---- channel guide: every video in the playlist as a little thumbnail, scrolls if they don't fit ----
+  const titleCache = {};
+  try { Object.assign(titleCache, JSON.parse(localStorage.getItem('seadiveTitles') || '{}')); } catch (_) {}
+  const saveTitles = () => { try { localStorage.setItem('seadiveTitles', JSON.stringify(titleCache)); } catch (_) {} };
+  // (it lives on the page itself, not inside the TV window, so it sits above the video)
+  const guideEl = () => document.querySelector('.tvguide');
+  function closeGuide() { const g = guideEl(); if (g) g.remove(); }
+  function toggleGuide() {
+    if (!ov) return;
+    if (guideEl()) return closeGuide();
+    const t = tvApi(); const ids = t.list;
+    const g = document.createElement('div');
+    g.className = 'win98 tvguide';
+    ['pointerdown', 'click', 'touchstart', 'wheel'].forEach((ev) => g.addEventListener(ev, (e) => e.stopPropagation()));
+    g.innerHTML = `<div class="bar"><span>channels.exe ♡ ${ids.length} channels</span><b>×</b></div><div class="grid"></div>`;
+    const grid = g.querySelector('.grid');
+    if (!ids.length) grid.innerHTML = '<p class="empty">channels are still loading… try again in a sec ♡</p>';
+    ids.forEach((id, i) => {
+      const b = document.createElement('button');
+      b.className = 'chi' + (i === t.channel ? ' cur' : '');
+      b.innerHTML = `<span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><i>CH ${String(i + 1).padStart(2, '0')}</i></span><span class="tt"></span>`;
+      const tt = b.querySelector('.tt');
+      tt.textContent = titleCache[id] || '♪ ♪ ♪';
+      if (!titleCache[id]) {
+        fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`)
+          .then((res) => res.ok ? res.json() : null)
+          .then((d) => { if (d && d.title) { titleCache[id] = d.title; tt.textContent = d.title; saveTitles(); } })
+          .catch(() => {});
+      }
+      b.onclick = () => { tvApi().tuneTo(i); closeGuide(); setTimeout(refresh, 300); };
+      grid.appendChild(b);
+    });
+    g.querySelector('.bar b').onclick = closeGuide;
+    document.body.appendChild(g);
+    const cur = grid.querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+  }
   function closeBig() {
     if (!ov) return;
+    closeGuide();
     const o = ov; ov = null;
     clearInterval(timer);
     removeEventListener('keydown', onKey, true);
@@ -3731,7 +3785,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       o.remove();
     }, back ? 460 : 0);
   }
-  function onKey(e) { if (e.key === 'Escape') closeBig(); if (e.code === 'Space' || e.code === 'Enter') e.stopPropagation(); }
+  function onKey(e) { if (e.key === 'Escape') { if (guideEl()) closeGuide(); else closeBig(); } if (e.code === 'Space' || e.code === 'Enter') e.stopPropagation(); }
   function onResize() {
     if (!ov) return;
     tvEl.classList.remove('anim');
