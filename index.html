@@ -3966,6 +3966,13 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 .top8 a { text-decoration: none; color: #3d2a35; text-align: center; font-size: 9px; display: block; }
   #page2 .top8 .t8 { aspect-ratio: 1; border: 2px solid #ffb3d6; background: #fff5fa; display: grid; place-items: center; overflow: hidden; font-size: 22px; margin-bottom: 3px; transition: transform .2s; }
   #page2 .top8 .t8 img { width: 100%; height: 100%; object-fit: cover; }
+  #page2 .top8 .t8 svg { width: 62%; height: 62%; animation: stmBob 2.4s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(214,58,134,.25)); overflow: visible; }
+  #page2 .top8 a:nth-child(even) .t8 svg { animation-delay: -1.2s; }
+  #page2 .stm span b svg { width: 26px; height: 26px; overflow: visible; filter: drop-shadow(0 1px 1px rgba(61,42,53,.2)); }
+  #page2 .sh .orb svg { width: 56%; height: 56%; overflow: visible; filter: drop-shadow(0 2px 3px rgba(61,42,53,.2)); animation: stmBob 2s ease-in-out infinite; }
+  #page2 .arc .gms button b svg { width: 30px; height: 30px; overflow: visible; display: block; animation: stmBob 2.2s ease-in-out infinite; }
+  #page2 .pola .img .art { width: 48%; display: block; animation: stmBob 2.6s ease-in-out infinite; }
+  #page2 .pola .img .art svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 2px 3px rgba(61,42,53,.2)); display: block; }
   #page2 .top8 a:hover .t8 { transform: rotate(-4deg) scale(1.06); border-color: #39C5BB; }
 
   /* diary on the page */
@@ -4008,7 +4015,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 .sh .orb { width: 92px; height: 92px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; position: relative;
     background: radial-gradient(circle at 35% 30%, #fff, #ffd1e8 40%, #ff9cc6); box-shadow: 0 0 18px #ff9cc6, 0 0 0 4px #fff; animation: orbGlow 2.4s ease-in-out infinite; }
   #page2 .sh.bts .orb { background: radial-gradient(circle at 35% 30%, #fff, #e6d4ff 40%, #a06bff); box-shadow: 0 0 18px #a06bff, 0 0 0 4px #fff; }
-  #page2 .sh.bts li::marker { content: "💜 "; }
+  #page2 .sh.bts li::marker { content: "♡ "; color: #8a5ae0; }
   #page2 .sh.miku .orb { background: radial-gradient(circle at 35% 30%, #fff, #b9f3ee 40%, #39C5BB); box-shadow: 0 0 18px #39C5BB, 0 0 0 4px #fff; }
   #page2 .sh .orb::after { content: "✦ ✧ ✦"; position: absolute; top: -14px; font-size: 12px; color: #ff5fa2; animation: stmBob 1.6s ease-in-out infinite; }
   @keyframes orbGlow { 50% { scale: 1.06; } }
@@ -4093,26 +4100,26 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     <section class="pw" id="p2shrine"><div class="bar"><span>shrine.exe ✧</span><b><i>_</i><i>□</i><i>×</i></b></div>
       <div class="sh-tabs"><button class="on" data-t="bts" type="button">BTS</button><button data-t="illit" type="button">ILLIT</button><button data-t="miku" type="button">MIKU</button></div>
       <div class="in" style="margin-top:0">
-        <div class="sh bts on"><div class="orb">💜</div><h3>BTS shrine</h3>
+        <div class="sh bts on"><div class="orb" data-art="heart purple"></div><h3>BTS shrine</h3>
           <div class="mem"><span>RM</span><span>Jin</span><span>SUGA</span><span>j-hope</span><span>Jimin</span><span>V</span><span>Jung Kook</span></div>
           <ul><li>debuted June 13, 2013 with "No More Dream"</li><li>BIGHIT MUSIC, under HYBE</li><li>the fandom is ARMY · 보라해 = i purple you</li><li>Spring Day, Dynamite, Butter, Boy With Luv ♡</li><li>Jung Kook = the golden maknae · "Seven" + "GOLDEN"</li></ul>
           <div class="bias">my bias: <b class="bias-b">Jung Kook</b></div></div>
-        <div class="sh illit"><div class="orb">🎀</div><h3>ILLIT shrine</h3>
+        <div class="sh illit"><div class="orb" data-art="bow"></div><h3>ILLIT shrine</h3>
           <div class="mem"><span>Yunah</span><span>Minju</span><span>Moka</span><span>Wonhee</span><span>Iroha</span></div>
           <ul><li>debuted March 25, 2024 with "SUPER REAL ME"</li><li>"Magnetic" was their debut title track</li><li>BELIFT LAB, under HYBE</li><li>the fandom is called GLLIT</li><li>Tick-Tack, Cherish, Lucky Girl Syndrome, Jellyous ♡</li></ul>
           <div class="bias">my bias: <b class="bias-i">???</b></div></div>
-        <div class="sh miku"><div class="orb">🎤</div><h3>MIKU shrine</h3>
+        <div class="sh miku"><div class="orb" data-art="mic"></div><h3>MIKU shrine</h3>
           <ul><li>Hatsune Miku = "first sound of the future"</li><li>released August 31, 2007 by Crypton Future Media</li><li>39 = mi-ku, which is why it's everywhere on this site</li><li>her signature item is a leek (negi)</li><li>voiced by Saki Fujita · forever 16</li></ul>
           <div class="bias">fave miku song: <b class="bias-m">???</b></div></div>
       </div></section>
-    <section class="pw" id="p2photos"><div class="bar"><span>photos.exe 📷</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"><div class="pola"></div></div></section>
+    <section class="pw" id="p2photos"><div class="bar"><span>photos.exe ✿</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"><div class="pola"></div></div></section>
     <section class="pw" id="p2stamps"><div class="bar"><span>stamps + blinkies ✦</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"><div class="blk"></div><div class="stm"></div></div></section>
-    <section class="pw" id="p2arcade"><div class="bar"><span>arcade.exe 🕹</span><b><i>_</i><i>□</i><i>×</i></b></div>
+    <section class="pw" id="p2arcade"><div class="bar"><span>arcade.exe ★</span><b><i>_</i><i>□</i><i>×</i></b></div>
       <div class="arc"><div class="mq">★ $EADIVE ARCADE ★</div><div class="hs">insert coin ♡ free play</div>
         <div class="gms">
-          <button data-g="beat" type="button"><b>💿</b><span>BEAT TAP<small>tap to the beat</small></span></button>
-          <button data-g="pop" type="button"><b>🫧</b><span>SPARKLE POP<small>pop bubbles for 20s</small></span></button>
-          <button data-g="snake" type="button"><b>🥬</b><span>LEEK SNAKE<small>eat leeks, don't bonk · best: <i class="snb">0</i></small></span></button>
+          <button data-g="beat" type="button"><b data-art="cd"></b><span>BEAT TAP<small>tap to the beat</small></span></button>
+          <button data-g="pop" type="button"><b data-art="bubble"></b><span>SPARKLE POP<small>pop bubbles for 20s</small></span></button>
+          <button data-g="snake" type="button"><b data-art="leek"></b><span>LEEK SNAKE<small>eat leeks, don't bonk · best: <i class="snb">0</i></small></span></button>
         </div></div></section>
   </div>
   <button class="up" type="button">▴ back to the vape ▴</button>
@@ -4241,6 +4248,31 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const safeUrl = (u) => (/^(https?:\/\/|[\w.\-\/]+\.(png|jpe?g|gif|webp|avif)$)/i.test(u || '') ? u : '');
   const isImg = (u) => /\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(u || '') || /^https?:\/\/.*(img|image|pbs\.twimg|i\.imgur)/i.test(u || '');
 
+  // ---------- hand-drawn glossy stickers (same style as the first page: pastel fill, darker outline, white shine) ----------
+  const SH = (d, w = 2.4) => `<path d="${d}" stroke="#fff" stroke-width="${w}" fill="none" stroke-linecap="round" opacity=".85"/>`;
+  const HEART = (f, s) => `<svg viewBox="0 0 64 60"><path d="M32 57 C11 42 3 31 3 19 C3 9 10 3 18 3 C24 3 29 6 32 12 C35 6 40 3 46 3 C54 3 61 9 61 19 C61 31 53 42 32 57Z" fill="${f}" stroke="${s}" stroke-width="2.4"/>${SH('M11 14 Q13 8 19 8')}<circle cx="48" cy="14" r="2.4" fill="#fff" opacity=".8"/></svg>`;
+  const ART = {
+    'heart': HEART('#ff8fc4', '#e0528c'),
+    'heart purple': HEART('#b98cff', '#8a5ae0'),
+    'heart teal': HEART('#5fd6cc', '#1fa89f'),
+    'bow': `<svg viewBox="0 0 80 56"><path d="M40 25 C28 8 6 4 6 18 C6 30 26 30 40 25Z" fill="#ff8fc4" stroke="#e0528c" stroke-width="2"/><path d="M40 25 C52 8 74 4 74 18 C74 30 54 30 40 25Z" fill="#ff8fc4" stroke="#e0528c" stroke-width="2"/><path d="M36 27 L26 50 L33 48 L38 30Z M44 27 L54 50 L47 48 L42 30Z" fill="#ff5fa2" stroke="#e0528c" stroke-width="1.6"/><rect x="34" y="18" width="12" height="13" rx="5" fill="#ff5fa2" stroke="#e0528c" stroke-width="2"/>${SH('M14 14 Q20 10 26 14')}${SH('M56 12 Q62 10 66 14')}</svg>`,
+    'cd': `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#f4fbff" stroke="#9fb8d6" stroke-width="2"/><path d="M32 6 A26 26 0 0 1 58 32" stroke="#ffc4de" stroke-width="7" fill="none"/><path d="M58 32 A26 26 0 0 1 32 58" stroke="#b9f3ee" stroke-width="7" fill="none"/><path d="M32 58 A26 26 0 0 1 6 32" stroke="#fff1b0" stroke-width="7" fill="none"/><path d="M6 32 A26 26 0 0 1 32 6" stroke="#d6c8ff" stroke-width="7" fill="none"/><circle cx="32" cy="32" r="9" fill="#fde3ec" stroke="#9fb8d6" stroke-width="2"/><circle cx="32" cy="32" r="3.5" fill="#fff" stroke="#9fb8d6" stroke-width="1.5"/>${SH('M15 20 Q19 13 26 11', 3)}</svg>`,
+    'star': `<svg viewBox="0 0 76 72"><path d="M38 3 L47 26 L73 27 L53 43 L60 69 L38 55 L16 69 L23 43 L3 27 L29 26Z" fill="#fff1a8" stroke="#f2b705" stroke-width="2.4" stroke-linejoin="round"/>${SH('M27 31 L31 27')}<circle cx="38" cy="40" r="3" fill="#ff8fc4"/></svg>`,
+    'sparkle': `<svg viewBox="0 0 64 64"><path d="M32 2 C34 22 42 30 62 32 C42 34 34 42 32 62 C30 42 22 34 2 32 C22 30 30 22 32 2Z" fill="#fff" stroke="#ff5fa2" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 6 C51 12 53 14 58 15 C53 16 51 18 50 24 C49 18 47 16 42 15 C47 14 49 12 50 6Z" fill="#b9f3ee" stroke="#1fa89f" stroke-width="1.6"/></svg>`,
+    'cherry': `<svg viewBox="0 0 60 64"><path d="M30 4 C30 18 22 26 16 38 M30 4 C34 18 40 26 44 40" stroke="#4cc36a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 4 C38 2 44 6 46 12 C38 14 32 10 30 4Z" fill="#6bd98a" stroke="#2f8f4a" stroke-width="1.4"/><circle cx="16" cy="46" r="13" fill="#ff3f73" stroke="#c4164a" stroke-width="2"/><circle cx="44" cy="48" r="13" fill="#ff3f73" stroke="#c4164a" stroke-width="2"/><circle cx="11" cy="41" r="3.4" fill="#fff" opacity=".85"/><circle cx="39" cy="43" r="3.4" fill="#fff" opacity=".85"/></svg>`,
+    'butterfly': `<svg viewBox="0 0 64 50"><path d="M32 25 C20 2 3 4 5 17 C6 26 20 27 32 25Z" fill="#b9a4ff" stroke="#7d62e0" stroke-width="2"/><path d="M32 25 C44 2 61 4 59 17 C58 26 44 27 32 25Z" fill="#b9a4ff" stroke="#7d62e0" stroke-width="2"/><path d="M32 26 C22 30 12 40 18 46 C24 50 30 38 32 26Z" fill="#ffb3d6" stroke="#e0528c" stroke-width="2"/><path d="M32 26 C42 30 52 40 46 46 C40 50 34 38 32 26Z" fill="#ffb3d6" stroke="#e0528c" stroke-width="2"/><rect x="30" y="14" width="4" height="26" rx="2" fill="#5c4652"/><path d="M31 15 Q26 6 22 5 M33 15 Q38 6 42 5" stroke="#5c4652" stroke-width="1.6" fill="none" stroke-linecap="round"/>${SH('M11 13 Q14 8 20 9', 2)}</svg>`,
+    'mic': `<svg viewBox="0 0 48 72"><rect x="19" y="34" width="10" height="34" rx="5" fill="#ff8fc4" stroke="#e0528c" stroke-width="2"/><circle cx="24" cy="20" r="16" fill="#5fd6cc" stroke="#1fa89f" stroke-width="2.4"/><path d="M12 14 H36 M10 21 H38 M12 28 H36 M18 6 V34 M24 4 V36 M30 6 V34" stroke="#1fa89f" stroke-width="1.2" opacity=".55"/><rect x="15" y="34" width="18" height="6" rx="3" fill="#ff5fa2" stroke="#e0528c" stroke-width="1.6"/>${SH('M14 12 Q17 7 22 6')}<rect x="21" y="44" width="3" height="18" rx="1.5" fill="#fff" opacity=".6"/></svg>`,
+    'bubble': `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#ffe3f0" fill-opacity=".75" stroke="#ff9cc6" stroke-width="2.4"/><circle cx="32" cy="32" r="22" fill="none" stroke="#b9f3ee" stroke-width="2" opacity=".7"/>${SH('M15 24 Q19 14 29 12', 3.4)}<circle cx="45" cy="44" r="3" fill="#fff"/><circle cx="50" cy="16" r="6" fill="#e3f8f6" stroke="#5fd6cc" stroke-width="1.6"/></svg>`,
+    'bunny': `<svg viewBox="0 0 64 70"><path d="M20 30 C14 6 18 2 23 3 C29 4 29 18 28 28Z M44 30 C50 6 46 2 41 3 C35 4 35 18 36 28Z" fill="#fff" stroke="#e0528c" stroke-width="2"/><path d="M21 26 C18 10 21 7 23 8 C26 9 26 18 25 26Z M43 26 C46 10 43 7 41 8 C38 9 38 18 39 26Z" fill="#ffb3d6"/><ellipse cx="32" cy="46" rx="24" ry="20" fill="#fff" stroke="#e0528c" stroke-width="2.4"/><circle cx="23" cy="44" r="3" fill="#3d2a35"/><circle cx="41" cy="44" r="3" fill="#3d2a35"/><circle cx="24" cy="43" r="1" fill="#fff"/><circle cx="42" cy="43" r="1" fill="#fff"/><path d="M29 50 Q32 53 35 50" stroke="#e0528c" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="51" rx="4" ry="2.4" fill="#ffb3d6"/><ellipse cx="47" cy="51" rx="4" ry="2.4" fill="#ffb3d6"/></svg>`,
+    'chick': `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="26" ry="24" fill="#fff1a8" stroke="#f2b705" stroke-width="2.4"/><path d="M28 13 Q30 4 34 8 Q36 4 37 13" fill="#fff1a8" stroke="#f2b705" stroke-width="2"/><circle cx="23" cy="32" r="3.2" fill="#3d2a35"/><circle cx="41" cy="32" r="3.2" fill="#3d2a35"/><circle cx="24" cy="31" r="1" fill="#fff"/><circle cx="42" cy="31" r="1" fill="#fff"/><path d="M27 39 L37 39 L32 45Z" fill="#ff9f43" stroke="#e07b12" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="16" cy="40" rx="4.5" ry="2.6" fill="#ffb3d6"/><ellipse cx="48" cy="40" rx="4.5" ry="2.6" fill="#ffb3d6"/>${SH('M13 26 Q16 18 24 16')}</svg>`,
+    'flame': `<svg viewBox="0 0 56 72"><path d="M28 3 C34 18 50 26 50 46 C50 60 40 69 28 69 C16 69 6 60 6 46 C6 34 14 28 18 18 C20 26 24 28 26 28 C24 18 24 10 28 3Z" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 34 C32 42 40 46 40 54 C40 62 34 66 28 66 C22 66 16 62 16 54 C16 48 22 46 28 34Z" fill="#fff1a8" stroke="#f2b705" stroke-width="1.8"/>${SH('M14 40 Q14 32 19 27')}</svg>`,
+    'candy': `<svg viewBox="0 0 80 48"><path d="M20 24 L4 10 L6 24 L4 38Z M60 24 L76 10 L74 24 L76 38Z" fill="#b9f3ee" stroke="#1fa89f" stroke-width="2" stroke-linejoin="round"/><circle cx="40" cy="24" r="20" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.4"/><path d="M26 12 Q40 24 30 40 M40 4 Q52 22 40 44 M52 10 Q60 24 50 40" stroke="#fff" stroke-width="3.4" fill="none" opacity=".8"/>${SH('M28 14 Q32 8 38 7')}</svg>`,
+    'flower': `<svg viewBox="0 0 64 64"><g fill="#ffb3d6" stroke="#e0528c" stroke-width="2"><circle cx="32" cy="14" r="12"/><circle cx="49" cy="27" r="12"/><circle cx="43" cy="48" r="12"/><circle cx="21" cy="48" r="12"/><circle cx="15" cy="27" r="12"/></g><circle cx="32" cy="33" r="10" fill="#fff1a8" stroke="#f2b705" stroke-width="2"/>${SH('M26 9 Q29 5 34 5', 2)}<circle cx="29" cy="30" r="2.4" fill="#fff"/></svg>`,
+    'phone': `<svg viewBox="0 0 44 72"><rect x="5" y="3" width="34" height="32" rx="7" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.2"/><rect x="10" y="8" width="24" height="18" rx="3" fill="#b9f3ee" stroke="#1fa89f" stroke-width="1.6"/><path d="M22 20 C17 16 16 13 18 12 C20 11 21 12 22 14 C23 12 24 11 26 12 C28 13 27 16 22 20Z" fill="#ff5fa2"/><rect x="5" y="37" width="34" height="32" rx="7" fill="#ffd1e8" stroke="#e0528c" stroke-width="2.2"/><g fill="#fff" stroke="#e0528c" stroke-width="1"><rect x="10" y="43" width="7" height="5" rx="2"/><rect x="19" y="43" width="7" height="5" rx="2"/><rect x="28" y="43" width="7" height="5" rx="2"/><rect x="10" y="51" width="7" height="5" rx="2"/><rect x="19" y="51" width="7" height="5" rx="2"/><rect x="28" y="51" width="7" height="5" rx="2"/><rect x="10" y="59" width="7" height="5" rx="2"/><rect x="19" y="59" width="7" height="5" rx="2"/><rect x="28" y="59" width="7" height="5" rx="2"/></g>${SH('M10 6 Q13 4 17 4', 2)}</svg>`,
+    'leek': `<svg viewBox="0 0 40 72"><path d="M18 70 C13 60 14 42 15 30 L23 30 C24 42 25 60 20 70Z" fill="#fff" stroke="#9fd3a6" stroke-width="2"/><path d="M15 32 C8 20 4 10 8 3 C12 10 16 20 19 30Z" fill="#6bd98a" stroke="#2f8f4a" stroke-width="1.8"/><path d="M23 32 C30 20 34 10 30 3 C26 10 22 20 19 30Z" fill="#4cc36a" stroke="#2f8f4a" stroke-width="1.8"/><path d="M19 30 C18 18 19 8 20 2 C21 8 22 18 21 30Z" fill="#8ee6a0" stroke="#2f8f4a" stroke-width="1.4"/><path d="M17 44 Q17 54 18 62" stroke="#e8f7ea" stroke-width="2" fill="none"/></svg>`,
+  };
+  const art = (k) => ART[String(k || '').trim().toLowerCase()] || '';
+
   // move the now-playing ticker into the strip at the bottom of the first screen
   const marq = document.querySelector('#y2k .marq');
   if (marq) $('.tab').prepend(marq.cloneNode(false)), $('.tab .marq').appendChild(marq.querySelector('.track'));
@@ -4271,7 +4303,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       ${a.bio ? `<div class="ab-bio">${esc(a.bio)}</div>` : ''}
       ${a.obsessed ? `<div class="ab-h">♡ currently obsessed with</div><div class="ab-obs">${a.obsessed.split(',').map((x) => x.trim()).filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
       ${top8.length ? `<div class="ab-h">♡ ${esc(a.name || '$EADIVE')}'s top 8</div><div class="top8">${top8.map(([n, link, pic2]) => {
-        const l = safeUrl(link), im = safeUrl(pic2) && isImg(pic2) ? `<img src="${esc(pic2)}" alt="">` : esc(pic2 || '♡');
+        const l = safeUrl(link), im = art(pic2) || (safeUrl(pic2) && isImg(pic2) ? `<img src="${esc(pic2)}" alt="">` : art('heart'));
         return `<a ${l ? `href="${esc(l)}" target="_blank" rel="noopener"` : ''}><div class="t8">${im}</div>${esc(n)}</a>`;
       }).join('')}</div>` : ''}`;
   }
@@ -4283,12 +4315,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       || '<span>links coming soon ♡</span>';
   }
 
-  const POLA_EMO = ['🎀', '💿', '🫧', '🎤', '🍒', '🦋', '⭐', '💌'];
+  const POLA_ART = ['bow', 'cd', 'bubble', 'mic', 'cherry', 'butterfly', 'star', 'heart'];
   function renderPhotos(p) {
     const rows = sec(p, 'photos').rows;
     $('#p2photos .pola').innerHTML = rows.map(([src, cap], i) => {
       const u = safeUrl(src), r = (i % 2 ? 1 : -1) * (2 + (i * 7) % 4);
-      const img = u ? `<img src="${esc(u)}" alt="" loading="lazy">` : POLA_EMO[i % POLA_EMO.length];
+      const img = u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="art">${art(POLA_ART[i % POLA_ART.length])}</span>`;
       const inner = `<span class="tape"></span><div class="img">${img}</div><div class="cap">${esc(cap || '')}</div>`;
       return u ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="--r:${r}deg">${inner}</a>` : `<div class="pc" style="--r:${r}deg">${inner}</div>`;
     }).join('') || '<span>pics coming soon ♡</span>';
@@ -4327,16 +4359,18 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   // ---------- stamps + blinkies (all made here, all animated) ----------
   const BLINKIES = [
     ['miku miku beam ♪', '#39C5BB,#9ff3ea,#39C5BB'], ['i ♡ ILLIT', '#ff5fa2,#ffd1e8,#ff5fa2'], ['y2k forever ✧', '#b388ff,#ffd1e8,#b388ff'],
-    ['pink 4 life ♡', '#ff9cc6,#fff,#ff9cc6'], ['GLLIT ♡ gang', '#ff5fa2,#39C5BB,#ff5fa2'], ['leek enjoyer 🥬', '#7ed957,#e8ffd9,#7ed957'],
+    ['pink 4 life ♡', '#ff9cc6,#fff,#ff9cc6'], ['GLLIT ♡ gang', '#ff5fa2,#39C5BB,#ff5fa2'], ['leek enjoyer ♪', '#7ed957,#e8ffd9,#7ed957'],
     ['online 24/7 ☆', '#3d2a35,#b01e66,#3d2a35'], ['cute but psycho', '#ff5fa2,#3d2a35,#ff5fa2'], ['kpop is my life', '#ffd166,#ff5fa2,#ffd166'],
     ['vape cloud 9 ☁', '#9ff3ea,#ffd1e8,#9ff3ea'], ['best viewed in pink', '#ff9cc6,#b388ff,#ff9cc6'], ['$EADIVE was here', '#39C5BB,#ff5fa2,#39C5BB'],
   ];
   $('#p2stamps .blk').innerHTML = BLINKIES.map(([t, c]) => `<span style="background-image:linear-gradient(90deg,${c})">${esc(t)}</span>`).join('');
   const STAMPS = [
-    ['🎀', 'bow supremacy', '#ffe3f0'], ['💿', 'cd collector', '#e3f8f6'], ['🐰', 'bunny hours', '#fff6c9'], ['🍒', 'cherry on top', '#ffd1e8'],
-    ['🎤', 'diva mode', '#e3f8f6'], ['🦋', 'butterfly club', '#efe3ff'], ['📟', 'page me', '#fff5fa'], ['🌸', 'flower girl', '#ffe3f0'],
+    ['bow', 'bow supremacy', '#ffe3f0'], ['cd', 'cd collector', '#e3f8f6'], ['bunny', 'bunny hours', '#fff6c9'], ['cherry', 'cherry on top', '#ffd1e8'],
+    ['mic', 'diva mode', '#e3f8f6'], ['butterfly', 'butterfly club', '#efe3ff'], ['phone', 'call me', '#fff5fa'], ['flower', 'flower girl', '#ffe3f0'],
   ];
-  $('#p2stamps .stm').innerHTML = STAMPS.map(([e, t, c]) => `<span style="background:${c}"><b>${e}</b>${esc(t)}</span>`).join('');
+  $('#p2stamps .stm').innerHTML = STAMPS.map(([e, t, c]) => `<span style="background:${c}"><b>${art(e)}</b>${esc(t)}</span>`).join('');
+  // shrine orbs + arcade buttons get the same stickers
+  page2.querySelectorAll('[data-art]').forEach((el) => { el.innerHTML = art(el.dataset.art); });
 
   // ---------- shrine tabs ----------
   page2.querySelectorAll('.sh-tabs button').forEach((b) => b.addEventListener('click', () => {
@@ -4394,7 +4428,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const N = 16;
     const ov = document.createElement('div');
     ov.className = 'game-overlay snake-ov';
-    ov.innerHTML = `<div class="win98 snake" style="position:relative;left:auto;top:auto;translate:none"><div class="bar"><span>leek_snake.exe 🥬</span><b>×</b></div>
+    ov.innerHTML = `<div class="win98 snake" style="position:relative;left:auto;top:auto;translate:none"><div class="bar"><span>leek_snake.exe ♪</span><b>×</b></div>
       <div class="sinfo"><span>score <b class="sc">0</b></span><span class="msg">arrows / wasd / swipe</span><span>best <b class="bs">${best()}</b></span></div>
       <canvas width="320" height="320"></canvas>
       <div class="pad"><button data-d="u">▲</button><button data-d="l">◀</button><button data-d="d">▼</button><button data-d="r">▶</button></div></div>`;

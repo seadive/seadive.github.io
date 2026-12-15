@@ -14,15 +14,16 @@ bio: hai im seadive (◕‿◕✿) welcome to my lil corner of the internet. tak
 obsessed: BTS, Jungkook, ILLIT, Hatsune Miku, pink everything, y2k
 
 [top8]
-# name | link (optional) | picture or emoji (optional)
-BTS | | 💜
-ILLIT | | 🎀
-LE SSERAFIM | | 🔥
-Taylor Swift | | ✨
-aespa | | 🦋
-YENA | | 🐥
-Hatsune Miku | | 🎤
-KiiKii | | 🍬
+# name | link (optional) | picture (file or link) or a sticker:
+#   heart, heart purple, heart teal, bow, cd, star, sparkle, cherry, butterfly, mic, bubble, bunny, chick, flame, candy, flower, phone, leek
+BTS | | heart purple
+ILLIT | | bow
+LE SSERAFIM | | flame
+Taylor Swift | | sparkle
+aespa | | butterfly
+YENA | | chick
+Hatsune Miku | | mic
+KiiKii | | candy
 
 [links]
 # name | link
