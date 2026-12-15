@@ -211,25 +211,6 @@
     background: #b77a95; box-shadow: inset 0 1px 2px rgba(0,0,0,0.4);
   }
   #tv.on .tv-led { background: #7dffb8; box-shadow: 0 0 6px #7dffb8, 0 0 12px #7dffb8; }
-  .knob {
-    width: calc(var(--tv-w) * 0.085); aspect-ratio: 1; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, #dff3ff 35%, #9fd0ea 100%);
-    box-shadow: 0 2px 4px rgba(150,50,100,0.35), inset 0 -2px 3px rgba(0,0,0,0.15);
-    position: relative;
-  }
-  .knob::after { content: ""; position: absolute; left: 47%; top: 10%; width: 6%; height: 35%; background: rgba(80,120,150,0.6); border-radius: 2px; }
-  .knob.k2 { transform: rotate(70deg); }
-  .grille {
-    width: 70%; height: calc(var(--tv-w) * 0.12);
-    background: repeating-linear-gradient(0deg, rgba(170,60,110,0.45) 0 2px, rgba(0,0,0,0) 2px 5px);
-    border-radius: 4px;
-  }
-  .sticker {
-    position: absolute; font-size: calc(var(--tv-w) * 0.07); line-height: 1;
-    color: #fff; text-shadow: 0 1px 3px rgba(190,60,120,0.6);
-  }
-  .sticker.s1 { left: 3%; bottom: 4%; transform: rotate(-15deg); color: #ff5f9e; text-shadow: 0 0 0 #fff, 0 1px 0 #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 -1px 0 #fff; }
-  .sticker.s2 { right: 6%; top: 3%; transform: rotate(12deg); }
   .tv-feet { display: flex; justify-content: space-between; padding: 0 18%; margin-top: -2px; }
   .tv-feet span {
     width: 16%; height: calc(var(--tv-w) * 0.05);
@@ -646,11 +627,7 @@
       </div>
       <div class="tv-panel">
         <span class="tv-led"></span>
-        <span class="knob"></span>
-        <span class="knob k2"></span>
-        <span class="grille"></span>
       </div>
-      <span class="sticker s1">♥</span><span class="sticker s2">✦</span>
     </div>
     <div class="tv-feet"><span></span><span></span></div>
   </div>
@@ -896,13 +873,13 @@ const quilt = makeQuiltTextures();
 const bodyMat = new THREE.MeshPhysicalMaterial({
   color: CONFIG.colors.swatches[0].hex,
   roughness: 0.5, sheen: 0.6, sheenRoughness: 0.6, sheenColor: 0xffffff,
-  clearcoat: 0.12, clearcoatRoughness: 0.5,
+  clearcoat: 0.46, clearcoatRoughness: 0.23,
 });
 const flapMat = new THREE.MeshPhysicalMaterial({
   color: CONFIG.colors.swatches[0].hex,
   map: quilt.color, bumpMap: quilt.bump, bumpScale: 3.0,
   roughness: 0.55, sheen: 0.7, sheenRoughness: 0.5, sheenColor: 0xffffff,
-  clearcoat: 0.1, clearcoatRoughness: 0.6,
+  clearcoat: 0.38, clearcoatRoughness: 0.28,
 });
 
 const vape = new THREE.Group();     // everything that moves together
@@ -953,6 +930,54 @@ vape.add(backQuilt);
   const flap = new THREE.Mesh(geo, flapMat);
   flap.position.z = D / 2 - 0.005;
   vape.add(flap);
+}
+
+// Curved chrome edging follows the envelope seams. Two inset light guides
+// meet at the clasp and return around the side of the bag.
+const edgeLights = [];
+{
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xede8ff, metalness: .94, roughness: .19 });
+  const enamel = new THREE.MeshPhysicalMaterial({
+    color: 0xf51b83, roughness: .21, clearcoat: 1, clearcoatRoughness: .085,
+    metalness: .15, emissive: 0xc10967, emissiveIntensity: .08
+  });
+  const z = D / 2 + .04;
+  function trim(curve, radius, material, lift = 0) {
+    const pipe = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, radius, 8, false), material);
+    pipe.position.z = lift;
+    vape.add(pipe);
+    return pipe;
+  }
+  for (const sign of [-1, 1]) {
+    const hue = sign > 0 ? 0x13e9dd : 0xff2697;
+    const guide = new THREE.CatmullRomCurve3([
+      [.505,.52,.13],[.501,.59,.171],[.472,.627,.218],[.408,.644,.251],
+      [.342,.637,z],[.347,.553,z],[.378,.342,z],[.412,.105,z],[.414,.037,z]
+    ].map(([x,y,depth]) => new THREE.Vector3(x,sign*y,depth)));
+    trim(guide,.018,chrome);
+    const lens = new THREE.MeshStandardMaterial({
+      color:hue, emissive:hue, emissiveIntensity:.08, roughness:.21, metalness:.18
+    });
+    trim(guide,.0105,lens,.013);
+    const halo = new THREE.MeshBasicMaterial({ color:hue, transparent:true, opacity:0,
+      blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false });
+    trim(guide,.026,halo,.014);
+    edgeLights.push({lens,halo});
+  }
+  const heart = new THREE.Shape();
+  heart.moveTo(0,-.076);
+  heart.bezierCurveTo(-.034,-.046,-.09,-.016,-.09,.026);
+  heart.bezierCurveTo(-.09,.079,-.031,.084,0,.043);
+  heart.bezierCurveTo(.031,.084,.09,.079,.09,.026);
+  heart.bezierCurveTo(.09,-.016,.034,-.046,0,-.076);
+  const clasp = new THREE.ExtrudeGeometry(heart, { depth:.012, bevelSize:.008,
+    bevelThickness:.008, bevelSegments:4, curveSegments:10 });
+  for (const [mat,scale,depth] of [[chrome,1,z+.012],[enamel,.81,z+.038]]) {
+    const piece = new THREE.Mesh(clasp,mat);
+    piece.position.set(.379,0,depth);
+    piece.scale.set(scale,scale,1);
+    vape.add(piece);
+  }
 }
 
 // --- Mouthpiece: clear aqua, flared collar, rounded tapered top (offset to one side)
@@ -1683,6 +1708,10 @@ function tick(dt) {
   ledMat.emissiveIntensity = L.idleGlow + (L.holdGlow - L.idleGlow) * holdAmt * flicker;
   ledGlow.material.opacity = 0.15 * L.idleGlow + 0.85 * holdAmt * flicker;
   ledLight.intensity = L.lightIntensity * holdAmt * flicker;
+  for (const edge of edgeLights) {
+    edge.lens.emissiveIntensity = .08 + 2.2 * holdAmt * flicker;
+    edge.halo.opacity = .38 * holdAmt * flicker;
+  }
 
   // ---- Vignette
   vignetteEl.style.opacity = (CONFIG.vignette.strength * holdAmt).toFixed(3);
@@ -4814,6 +4843,51 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   @keyframes bFall { to { transform: translateY(260px) rotate(180deg); opacity: 0; } }
   #page3 .bsign { position: relative; display: inline-block; padding: 8px 16px; font: 16px var(--y2k-font); color: #fff; background: linear-gradient(90deg, #ff5fa2, #39C5BB);
     border: 3px solid #fff; border-radius: 14px; box-shadow: 0 6px 0 rgba(214,58,134,.3); animation: dollBob 2s ease-in-out infinite alternate; }
+  /* A clear aperture for the existing player and the live power light. */
+  #tv .antenna { bottom: 98%; }
+  #tv .antenna::after { width: calc(var(--tv-w)*.065); background: url("charms.webp") 1.4% 5% / 521% 473% no-repeat; border-radius:0; }
+  #tv .antenna.right::after { background-position: 50% 5%; }
+  #tv .tv-body {
+    display: block; box-sizing: border-box; width: 100%; aspect-ratio: 100 / 62;
+    padding: 0; border: none; border-radius: 0; box-shadow: none;
+    background: url("studio.webp") center / 100% 100% no-repeat;
+  }
+  #tv:not(.big) .tv-body { filter: drop-shadow(0 7px 8px #b93a7a4d); }
+  #tv .tv-screen {
+    position: absolute; left: 6.8%; top: 12.45%; width: 67%; height: 73.8%;
+    border-radius: 8% / 12%; box-shadow: inset 0 0 16px #100729;
+    background: radial-gradient(ellipse at 58% 44%,#583161,#201533 70%,#0c0821);
+  }
+  #tv .tv-panel { position: absolute; inset: 0; padding: 0; pointer-events: none; }
+  #tv .tv-led { position: absolute; left: 87.3%; top: 11.6%; translate: -50% -50%; }
+  #tv:not(.on) .tv-led { background: radial-gradient(circle,#fff,#ff88ed 30%,#ff109b 72%); box-shadow: 0 0 7px #ff7bea; }
+  #tv .tv-static { opacity: .24; }
+  #tv .tv-msg { font-size: 0; text-shadow: none; }
+  #tv .tv-msg::before {
+    content: ""; position: absolute; width: 82%; aspect-ratio: 1480 / 240;
+    left: 9%; top: 50%; translate: 0 -50%;
+    background: url("titles.webp") 50% 71.68% / 103.78% 426.67% no-repeat;
+    filter: drop-shadow(0 1px 4px #ff89d274);
+  }
+  .tv-feet span { background: linear-gradient(90deg,#80546d,#ffd7ee 12%,#fff 22%,#ff8bc8 40%,#bb387b 87%,#fbadd7); }
+  #y2k .stk.word b {
+    width: 4.22em; height: 1.03em; background: url("titles.webp") 50% 1.1% / 151% 406.35% no-repeat;
+    color: transparent; -webkit-text-stroke: 0; text-shadow: none; filter: drop-shadow(0 2px 2px #aa34743b);
+  }
+  #y2k .stk.word b em { color: transparent; }
+  #y2k .stk.word.mo b { width: 3.55em; background-size: 180% 406.35%; background-position-x: 39%; }
+  #journal .jfront .jtitle, .diary.book .bcover .bf .ct {
+    left: 10%; right: 6%; top: 24%; height: auto; aspect-ratio: 1100 / 278;
+    font-size: 0; text-shadow: none; color: transparent; transform: rotate(-9deg);
+    background: url("titles.webp") 49% 37.95% / 139.64% 368.35% no-repeat;
+    filter: drop-shadow(0 1px 1px white) drop-shadow(0 2px 2px #b9217255);
+  }
+  #page3 .bottom .bsign {
+    width: min(100%, 628px); aspect-ratio: 1536 / 180; padding: 0; border: 0;
+    background: url("titles.webp") center 99.5% / 100% 568.89% no-repeat;
+    border-radius: 0; color: transparent; font-size: 0; box-shadow: none;
+    filter: drop-shadow(0 3px 2px #bd3c7938);
+  }
   #page3 .bsub { position: relative; margin-top: 10px; font: 10px var(--pix-font); color: #6b4a6a; }
   #page3 .bstar { position: relative; margin-top: 14px; background: none; border: 0; font-size: 12px; color: rgba(255,255,255,.75); cursor: pointer; padding: 6px; }
   #page3 .bstar:hover { color: #fff6a8; }
