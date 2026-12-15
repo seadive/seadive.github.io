@@ -1560,6 +1560,7 @@ CONFIG.colors.swatches.forEach((s, i) => {
     flapMat.color.set(s.hex);
     swatchRow.querySelectorAll('.swatch').forEach((x) => x.classList.remove('active'));
     b.classList.add('active');
+    window.y2kFound && window.y2kFound('color'); 
   });
   swatchRow.appendChild(b);
 });
@@ -1876,6 +1877,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   /* ---- Easter egg: leek + note rain ---- */
   const LEEK = '<svg width="26" height="70" viewBox="0 0 26 70"><path d="M13 70 C8 60 9 40 10 28 L16 28 C17 40 18 60 13 70Z" fill="#fff" stroke="#cfe" /><path d="M10 30 C6 18 2 8 4 0 C9 8 11 18 13 26 C15 18 17 8 22 0 C24 8 20 18 16 30Z" fill="#4cc36a" stroke="#2f8f4a" stroke-width="1.2"/></svg>';
   function leekRain() {
+    window.y2kFound && window.y2kFound('leek'); 
     for (let i = 0; i < 46; i++) {
       const el = document.createElement('div');
       el.className = 'fall';
@@ -2175,6 +2177,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5]; // pentatonic chimes
 
   function beatTap() {
+    window.y2kFound && window.y2kFound('cd'); 
     const win = openWindow('beat_tap.exe ♪', [0.62, 1.05]);
     if (!win) return;
     const { g, W, H, cv, info } = win;
@@ -2762,6 +2765,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     },
     web(el) { select(el); beep([523, 784], 0.07); },
     secret(el) {
+      window.y2kFound && window.y2kFound('secret'); 
       select(el); beep([880, 660, 990], 0.06);
       popup('secret.txt - Notepad', `<div class="ico">🔐</div><div class="msg"><strong>✧ top secret ✧</strong>psst... type <b>miku</b> on your keyboard, or tap my name 5 times ♪<br>my pet's name is puffy. tap it to feed + dress it up ♡</div>`);
     },
@@ -3022,6 +3026,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     say(`nom nom...`);
     setTimeout(() => {
       pd.tummy = Math.min(4, pd.tummy + tum); savePd(); love(lv);
+      window.y2kFound && window.y2kFound('puffy'); 
       petReact('happy', 1600); beep([784, 988, 1319], 0.07, 'square', 0.04);
       say(line);
     }, 2150);
@@ -3043,6 +3048,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     say(pick(['puffy loves u ♡', 'hehe tickles', '(^ω^)', 'more pats pls']));
   }
   function dress(slot, v) {
+    window.y2kFound && window.y2kFound('fashion'); 
     pd[slot] = v; savePd();
     petReact('happy', 1200); beep([988, 1319], 0.06, 'square', 0.035);
     say(v === 'none' ? 'back to basics' : pick(['do i look cute??', 'slay ✧', 'so y2k omg', 'fashion icon ♡']));
@@ -3565,6 +3571,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   // tap the journal: the cover flips open with sparkles, then the window grows out of it
   let busy = false;
   function openJournal() {
+    window.y2kFound && window.y2kFound('diary'); 
     if (busy || document.querySelector('.diary-ov')) return;
     busy = true;
     journal.classList.add('open');
@@ -4187,7 +4194,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 .wins { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 22px; }
   #page2 .wins.mas > * { position: absolute; margin: 0; }
   @media (max-width: 680px) { #page2 .wins { padding: 0 12px; } }
-  #page2 .pw { break-inside: avoid; margin: 0 0 26px; display: block; width: 100%;
+  #page2 .pw { break-inside: avoid; margin: 0 0 26px; display: block; width: 100%; position: relative;
     background: #f3e9ef; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 1px 1px 0 #3d2a35, 6px 8px 0 rgba(255,95,162,.3);
     font: 11px/1.4 var(--pix-font); color: #3d2a35; }
   #page2 .pw.alt { box-shadow: 1px 1px 0 #3d2a35, 6px 8px 0 rgba(57,197,187,.3); }
@@ -4392,6 +4399,260 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
           <button data-g="snake" type="button"><b data-art="leek"></b><span>LEEK SNAKE<small>eat leeks, don't bonk · best: <i class="snb">0</i></small></span></button>
         </div></div></section>
   </div>
+<style>
+  /* ============ page 3: room, play corner, bottom of the internet ============ */
+  #page3 { padding-top: 10px; }
+  #page3 .room { position: relative; max-width: 980px; margin: 0 auto 10px; padding: 0 16px; }
+  #page3 .room svg { display: block; width: 100%; height: auto; border-radius: 18px; border: 4px solid #fff;
+    box-shadow: 0 0 0 3px #ff9cc6, 8px 10px 0 rgba(57,197,187,.3); background: #ffe3ef; overflow: hidden; }
+  #page3 .room .hot { cursor: pointer; transition: filter .2s; }
+  #page3 .room .hot:hover, #page3 .room .hot:focus { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 3px #ff5fa2); }
+  #page3 .room .hot.rmhit { animation: rmFlash .5s ease-out; }
+  @keyframes rmFlash { 40% { filter: brightness(1.15) drop-shadow(0 0 8px #fff) drop-shadow(0 0 4px #ff5fa2); } }
+  @keyframes rmPop { 30% { transform: scale(1.08, .94); } 60% { transform: scale(.96, 1.05); } }
+  #page3 .room .pt { font: 700 13px var(--y2k-font); fill: #b01e66; }
+  #page3 .room .pt.sm { font-size: 9px; fill: #1a7d76; }
+  #page3 .room .scr { font: 9px var(--pix-font); fill: #ff9cc6; }
+  #page3 .room .blink { animation: bootBlink 1s steps(1) infinite; }
+  #page3 .room .sky-night, #page3 .room.night .sky-day { display: none; }
+  #page3 .room.night .sky-night { display: inline; }
+  #page3 .room .twk circle { animation: twinkle 2.4s ease-in-out infinite; }
+  #page3 .room .twk circle:nth-child(2n) { animation-delay: -1.2s; }
+  #page3 .room .shoot.go { animation: rmShoot 1s ease-out; }
+  @keyframes rmShoot { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(90px, 40px); } }
+  #page3 .room .groove { stroke-dasharray: 10 8; }
+  #page3 .room.playing .groove { animation: rmSpin 1s linear infinite; }
+  @keyframes rmSpin { to { stroke-dashoffset: -36; } }
+  #page3 .room .zzz { transition: opacity .4s; }
+  #page3 .room.sleep .zzz { opacity: 1; }
+  #page3 .room.sleep .zzz text { animation: rmZ 1.2s ease-in-out infinite alternate; }
+  @keyframes rmZ { to { opacity: .3; } }
+  #page3 .room .lights circle { animation: twinkle 2s ease-in-out infinite; }
+  #page3 .room .dim { transition: opacity .5s; }
+  #page3 .room.dark .dim { opacity: .5; }
+  #page3 .room.dark .lights circle { filter: drop-shadow(0 0 5px currentColor); }
+  #page3 .room.dark .lampglow { opacity: 0; }
+  #page3 .room .lampglow { transition: opacity .4s; }
+  #page3 .wins.w2 { margin-top: 4px; }
+
+  /* fortune cookie */
+  #p3fortune .in { text-align: center; }
+  #p3fortune .cookie { background: none; border: 0; padding: 0; width: 120px; cursor: pointer; display: block; margin: 0 auto; }
+  #p3fortune .cookie svg { width: 100%; overflow: visible; }
+  #p3fortune .cookie:hover { animation: rmWiggle .5s ease-in-out; }
+  @keyframes rmWiggle { 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
+  #p3fortune .cookie path { transition: transform .5s cubic-bezier(.2,.9,.3,1.3); transform-box: fill-box; }
+  #p3fortune.open .ck-l { transform: translate(-14px, 6px) rotate(-18deg); }
+  #p3fortune.open .ck-r { transform: translate(14px, 6px) rotate(18deg); }
+  #p3fortune .paper { margin: 6px auto 4px; max-width: 260px; padding: 8px 10px; background: #fff; border: 1px dashed #ff9cc6; border-radius: 4px;
+    box-shadow: 2px 3px 0 rgba(255,95,162,.2); font: 13px/1.4 var(--y2k-font); color: #b01e66; animation: rmPaper .5s ease-out; }
+  #p3fortune .paper small { display: block; margin-top: 4px; font: 9px var(--pix-font); color: #1a7d76; }
+  @keyframes rmPaper { from { transform: scaleX(.2); opacity: 0; } }
+  #page3 .hint { margin-top: 6px; font: 9px var(--pix-font); color: #9b7d8c; text-align: center; }
+
+  /* dress-up miku */
+  #p3dress .doll { width: 170px; margin: 0 auto; }
+  #p3dress .doll svg { width: 100%; height: auto; display: block; overflow: visible; animation: dollBob 2.4s ease-in-out infinite alternate; }
+  @keyframes dollBob { to { translate: 0 -3px; } }
+  #p3dress .dctl { display: grid; gap: 4px; margin-top: 6px; }
+  #p3dress .dctl div { display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; gap: 4px; }
+  #p3dress .dctl button { font: 12px var(--pix-font); height: 22px; cursor: pointer; color: #b01e66; background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; }
+  #p3dress .dctl span { text-align: center; font: 10px var(--pix-font); color: #3d2a35; background: #fff0f6; padding: 3px 0; border-radius: 3px; }
+  #p3dress .dctl span b { color: #1a7d76; font-weight: 400; }
+  #p3dress .drow2, #p3piano .prow { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 8px; }
+
+  /* sticker book */
+  #p3book .bar em { font-style: normal; }
+  #p3book .book { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; padding: 8px; border-radius: 8px;
+    background: repeating-linear-gradient(0deg, #fff 0 19px, #ffe3f0 19px 20px); border: 2px solid #ffc6dc; }
+  #p3book .slot2 { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border-radius: 6px; text-align: center; }
+  #p3book .slot2 .s { width: 38px; height: 38px; display: grid; place-items: center; }
+  #p3book .slot2 .s svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(150,40,90,.25)); }
+  #p3book .slot2 small { font: 8px/1.2 var(--pix-font); color: #3d2a35; }
+  #p3book .slot2.no .s { border: 2px dashed #e5a9c1; border-radius: 50%; color: #e5a9c1; font: 16px var(--pix-font); }
+  #p3book .slot2.no small { color: #b9a0ad; }
+  #p3book .slot2.new { animation: rmPop .6s ease-out 2; background: #fff6c9; }
+  .stk-toast { position: fixed; z-index: 40; left: 50%; bottom: calc(70px + env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 8px;
+    padding: 6px 12px 6px 8px; background: #fff; border: 2px solid #ff9cc6; border-radius: 12px; box-shadow: 0 6px 16px rgba(190,40,110,.3);
+    font: 10px var(--pix-font); color: #b01e66; animation: toastIn .4s cubic-bezier(.2,.9,.3,1.3); pointer-events: none; white-space: nowrap; }
+  .stk-toast svg { width: 30px; height: 30px; overflow: visible; }
+  .stk-toast b { display: block; color: #1a7d76; font-weight: 400; }
+  @keyframes toastIn { from { translate: -50% 30px; opacity: 0; } }
+
+  /* mood ring */
+  #p3ring .in { text-align: center; }
+  #p3ring .ring { background: none; border: 0; padding: 0; width: 120px; cursor: pointer; display: block; margin: 0 auto; }
+  #p3ring .ring svg { width: 100%; overflow: visible; }
+  #p3ring .gem { fill: var(--gem, #ff8fc4); filter: drop-shadow(0 0 8px var(--gem, #ff8fc4)); animation: gemShift 4s ease-in-out infinite alternate; }
+  @keyframes gemShift { to { filter: drop-shadow(0 0 14px var(--gem, #ff8fc4)) hue-rotate(25deg); } }
+  #p3ring .ring:active { scale: .94; }
+  #p3ring .rmood { font: 11px var(--pix-font); color: #3d2a35; margin-top: 4px; }
+  #p3ring .rmood b { color: var(--gemText, #b01e66); font-weight: 400; }
+  #p3ring .rsent { font: 9px var(--pix-font); color: #1a7d76; margin-top: 2px; }
+
+  /* piano */
+  #p3piano .keys { position: relative; height: 120px; display: flex; user-select: none; touch-action: none; border: 3px solid #e0528c; border-radius: 6px; overflow: hidden; background: #e0528c; }
+  #p3piano .w { flex: 1; margin-right: 1px; background: linear-gradient(#fff, #fff0f6); border-radius: 0 0 4px 4px; cursor: pointer; position: relative; }
+  #p3piano .w:last-child { margin-right: 0; }
+  #p3piano .w.on, #p3piano .b.on { background: linear-gradient(#b9f3ee, #39C5BB); }
+  #p3piano .b { position: absolute; top: 0; width: calc(100% / 14 * .62); height: 62%; background: linear-gradient(#5a3d4f, #3d2a35); border-radius: 0 0 3px 3px; cursor: pointer; z-index: 2; translate: -50% 0; }
+  #p3piano .w i { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font: 7px var(--pix-font); color: #e5a9c1; font-style: normal; }
+  #p3piano .pnote { font: 14px var(--y2k-font); color: #ff5fa2; min-width: 2em; }
+  #p3piano.beam .keys { animation: beam .7s ease-in-out 4; }
+  @keyframes beam { 50% { box-shadow: 0 0 0 4px #39C5BB, 0 0 24px #39C5BB; } }
+
+  /* bottom of the internet */
+  #page3 .bottom { position: relative; overflow: hidden; margin: 30px auto 0; max-width: 980px; padding: 46px 16px 40px; text-align: center; border-radius: 22px 22px 0 0;
+    background: linear-gradient(180deg, rgba(255,227,240,0), #ffd0e6 30%, #d6c8ff 70%, #b9f3ee); }
+  #page3 .bsky { position: absolute; inset: 0; pointer-events: none; }
+  #page3 .bsky i { position: absolute; top: -10px; color: #fff; font-style: normal; animation: bFall linear infinite; text-shadow: 0 0 6px #ff5fa2; }
+  @keyframes bFall { to { transform: translateY(260px) rotate(180deg); opacity: 0; } }
+  #page3 .bsign { position: relative; display: inline-block; padding: 8px 16px; font: 16px var(--y2k-font); color: #fff; background: linear-gradient(90deg, #ff5fa2, #39C5BB);
+    border: 3px solid #fff; border-radius: 14px; box-shadow: 0 6px 0 rgba(214,58,134,.3); animation: dollBob 2s ease-in-out infinite alternate; }
+  #page3 .bsub { position: relative; margin-top: 10px; font: 10px var(--pix-font); color: #6b4a6a; }
+  #page3 .bstar { position: relative; margin-top: 14px; background: none; border: 0; font-size: 12px; color: rgba(255,255,255,.75); cursor: pointer; padding: 6px; }
+  #page3 .bstar:hover { color: #fff6a8; }
+  #page3 .bsecret { position: relative; margin: 10px auto 0; max-width: 420px; padding: 10px; background: #fff; border: 2px dashed #ff9cc6; border-radius: 10px;
+    font: 12px/1.5 var(--y2k-font); color: #b01e66; animation: rmPaper .5s ease-out; }
+
+  /* scroll-triggered stickers that pop onto the windows' left edge */
+  #page2 .sstk { position: absolute; z-index: 3; left: -16px; width: 32px; pointer-events: none; rotate: var(--r, -8deg); scale: 0; transition: scale .5s cubic-bezier(.2,.9,.3,1.6); }
+  #page2 .sstk.in { scale: 1; }
+  #page2 .sstk svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 3px rgba(150,40,90,.3)); }
+  @media (max-width: 680px) { #page2 .sstk { left: -10px; width: 24px; } }
+  @media (prefers-reduced-motion: reduce) { #page3 *, #page2 .sstk { animation: none !important; transition: none !important; } }
+</style>
+  <!-- ============ page 3: $EADIVE's room + play corner + the bottom of the internet ============ -->
+  <div id="page3">
+    <h2>♡ $EADIVE's room ♡</h2>
+    <div class="sub">✧ tap things in my room ✧</div>
+    <div class="room" id="room">
+      <svg viewBox="0 0 800 420" role="img" aria-label="$EADIVE's bedroom">
+        <defs>
+          <pattern id="rmWall" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#ffe3ef"/><path d="M20 26 C14 22 12 19 12 17 C12 15 14 14 15.5 14 C17 14 19 15 20 17 C21 15 23 14 24.5 14 C26 14 28 15 28 17 C28 19 26 22 20 26Z" fill="#ffc6dc"/><circle cx="2" cy="2" r="1.6" fill="#b9f3ee"/></pattern>
+          <pattern id="rmFloor" width="80" height="24" patternUnits="userSpaceOnUse"><rect width="80" height="24" fill="#f3c3d6"/><path d="M0 23.5 H80 M40 0 V24" stroke="#e5a9c1" stroke-width="1.5"/></pattern>
+          <linearGradient id="rmDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#ffe0f0"/></linearGradient>
+          <linearGradient id="rmNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241c4d"/><stop offset="1" stop-color="#7a4d9a"/></linearGradient>
+          <radialGradient id="rmGlow"><stop offset="0" stop-color="#fff6c9" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="800" height="300" fill="url(#rmWall)"/>
+        <rect y="292" width="800" height="10" fill="#fff" opacity=".8"/>
+        <rect y="300" width="800" height="120" fill="url(#rmFloor)"/>
+        <ellipse cx="420" cy="372" rx="185" ry="34" fill="#b9f3ee" stroke="#86CECB" stroke-width="4"/>
+        <ellipse cx="420" cy="372" rx="150" ry="24" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 8"/>
+
+        <!-- window: shows the visitor's real day/night -->
+        <g class="hot" data-k="window"><title>window</title>
+          <rect x="40" y="58" width="160" height="150" rx="8" fill="#fff"/>
+          <rect class="sky" x="50" y="68" width="140" height="130" rx="4" fill="url(#rmDay)"/>
+          <g class="sky-day"><circle cx="160" cy="98" r="16" fill="#fff6a8"/><ellipse cx="90" cy="150" rx="26" ry="10" fill="#fff"/><ellipse cx="110" cy="144" rx="16" ry="10" fill="#fff"/></g>
+          <g class="sky-night"><circle cx="155" cy="100" r="15" fill="#fff6c9"/><circle cx="162" cy="95" r="13" fill="#3a2a66"/><g fill="#fff" class="twk"><circle cx="70" cy="90" r="2"/><circle cx="105" cy="120" r="1.6"/><circle cx="85" cy="170" r="1.8"/><circle cx="130" cy="160" r="1.4"/><circle cx="175" cy="140" r="1.8"/></g></g>
+          <path class="shoot" d="M60 80 l40 18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0"/>
+          <path d="M120 68 V198 M50 133 H190" stroke="#fff" stroke-width="6"/>
+          <path d="M34 50 H206" stroke="#e0528c" stroke-width="6" stroke-linecap="round"/>
+          <path d="M40 54 C60 110 52 170 30 214 L40 214 C70 160 76 100 66 54Z" fill="#ff9cc6" stroke="#e0528c" stroke-width="2"/>
+          <path d="M200 54 C180 110 188 170 210 214 L200 214 C170 160 164 100 174 54Z" fill="#ff9cc6" stroke="#e0528c" stroke-width="2"/>
+        </g>
+
+        <!-- posters: each opens its shrine tab -->
+        <g class="hot poster" data-k="bts"><title>BTS poster</title><rect x="240" y="62" width="82" height="108" rx="4" fill="#efe3ff" stroke="#8a5ae0" stroke-width="3" transform="rotate(-3 281 116)"/><g data-art="heart purple" data-box="254 78 54 50"></g><text x="281" y="156" text-anchor="middle" class="pt">BTS</text></g>
+        <g class="hot poster" data-k="illit"><title>ILLIT poster</title><rect x="336" y="56" width="82" height="108" rx="4" fill="#fff0f6" stroke="#e0528c" stroke-width="3" transform="rotate(2 377 110)"/><g data-art="bow" data-box="347 76 60 42"></g><text x="377" y="150" text-anchor="middle" class="pt">ILLIT</text></g>
+        <g class="hot poster" data-k="miku"><title>Miku poster</title><rect x="432" y="64" width="82" height="108" rx="4" fill="#e6fbf9" stroke="#1fa89f" stroke-width="3" transform="rotate(-2 473 118)"/><g data-art="mic" data-box="455 74 36 54"></g><text x="473" y="158" text-anchor="middle" class="pt">MIKU</text></g>
+        <g fill="#86CECB"><circle cx="281" cy="64" r="4"/><circle cx="377" cy="58" r="4"/><circle cx="473" cy="66" r="4"/></g>
+
+        <!-- shelf with the sticker album + CD -->
+        <rect x="570" y="126" width="190" height="10" rx="3" fill="#fff" stroke="#e5a9c1" stroke-width="2"/>
+        <g class="hot" data-k="album"><title>sticker album</title><rect x="584" y="84" width="46" height="42" rx="4" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.5"/><rect x="592" y="92" width="30" height="20" rx="3" fill="#fff"/><path d="M607 108 C602 104 600 102 600 100 C600 98 602 97 603.5 97 C605 97 606.5 98 607 99.5 C607.5 98 609 97 610.5 97 C612 97 614 98 614 100 C614 102 612 104 607 108Z" fill="#ff5fa2"/></g>
+        <g data-art="cd" data-box="646 86 40 40"></g>
+        <g class="hot" data-k="plushie"><title>bunny plush</title><g data-art="bunny" data-box="704 80 40 46"></g></g>
+
+        <!-- vanity mirror: opens dress-up Miku -->
+        <g class="hot" data-k="mirror"><title>mirror</title>
+          <path d="M520 330 L546 330 M533 300 V330" stroke="#e0528c" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="533" cy="244" rx="26" ry="58" fill="#fff" stroke="#ff9cc6" stroke-width="6"/>
+          <ellipse cx="533" cy="244" rx="18" ry="48" fill="#dff6ff"/><path d="M522 214 l12 -10 M520 232 l20 -18" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        </g>
+
+        <!-- desk + computer (diary) + lamp -->
+        <rect x="575" y="262" width="200" height="14" rx="4" fill="#fff" stroke="#e5a9c1" stroke-width="2"/>
+        <path d="M588 276 V350 M762 276 V350" stroke="#e5a9c1" stroke-width="8" stroke-linecap="round"/>
+        <g class="hot" data-k="computer"><title>computer</title>
+          <rect x="628" y="182" width="104" height="80" rx="12" fill="#ffd3e6" stroke="#e0528c" stroke-width="3"/>
+          <rect x="640" y="192" width="80" height="56" rx="6" fill="#2b1830"/>
+          <text x="680" y="216" text-anchor="middle" class="scr">diary.exe</text><text x="680" y="234" text-anchor="middle" class="scr blink">♡ open ♡</text>
+          <rect x="652" y="266" width="56" height="8" rx="3" fill="#ffd3e6" stroke="#e0528c" stroke-width="2"/>
+        </g>
+        <g class="hot" data-k="lamp"><title>lamp</title>
+          <circle class="lampglow" cx="600" cy="214" r="60" fill="url(#rmGlow)"/>
+          <path d="M600 226 V262 M588 262 H612" stroke="#1fa89f" stroke-width="5" stroke-linecap="round"/>
+          <path d="M584 226 L590 196 L610 196 L616 226Z" fill="#b9f3ee" stroke="#1fa89f" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+
+        <!-- record player: play / pause the TV -->
+        <g class="hot" data-k="record"><title>record player</title>
+          <rect x="368" y="292" width="96" height="44" rx="6" fill="#fff" stroke="#e0528c" stroke-width="3"/>
+          <path d="M378 336 V352 M454 336 V352" stroke="#e0528c" stroke-width="5" stroke-linecap="round"/>
+          <g class="vinyl"><ellipse cx="408" cy="302" rx="30" ry="10" fill="#3d2a35"/><ellipse class="groove" cx="408" cy="302" rx="21" ry="7" fill="none" stroke="#7a5a70" stroke-width="1.5"/><ellipse cx="408" cy="302" rx="9" ry="3" fill="#ff8fc4"/></g>
+          <path d="M448 290 L434 304" stroke="#86CECB" stroke-width="4" stroke-linecap="round"/>
+          <text x="416" y="328" text-anchor="middle" class="pt sm">♪ $EADIVE FM</text>
+        </g>
+
+        <!-- bed + puffy plush -->
+        <g class="hot" data-k="bed"><title>bed</title>
+          <path d="M30 230 C30 200 60 190 90 190 C120 190 130 205 130 230Z" fill="#ff9cc6" stroke="#e0528c" stroke-width="3"/>
+          <path d="M80 214 C74 209 71 205 71 202 C71 199 74 197 76.5 197 C78.5 197 80 198.5 80 200 C80 198.5 81.5 197 83.5 197 C86 197 89 199 89 202 C89 205 86 209 80 214Z" fill="#fff"/>
+          <rect x="30" y="228" width="300" height="70" rx="14" fill="#fff" stroke="#e5a9c1" stroke-width="3"/>
+          <rect x="150" y="232" width="180" height="70" rx="14" fill="#ffb3d1" stroke="#e0528c" stroke-width="3"/>
+          <g fill="#fff" opacity=".8"><circle cx="190" cy="258" r="4"/><circle cx="240" cy="280" r="4"/><circle cx="290" cy="254" r="4"/><circle cx="215" cy="288" r="3"/></g>
+          <ellipse cx="86" cy="238" rx="40" ry="16" fill="#fff6fb" stroke="#e5a9c1" stroke-width="2"/>
+          <path d="M40 298 V330 M320 298 V330" stroke="#e0528c" stroke-width="7" stroke-linecap="round"/>
+          <g class="zzz" opacity="0"><text x="96" y="214" class="pt">z</text><text x="108" y="200" class="pt">z</text><text x="122" y="184" class="pt">Z</text></g>
+        </g>
+        <g class="hot" data-k="puffy"><title>puffy plush</title>
+          <ellipse cx="128" cy="234" rx="17" ry="20" fill="#ff9cc6" stroke="#fff" stroke-width="2"/>
+          <rect x="118" y="222" width="20" height="15" rx="4" fill="#bfe6df" stroke="#1fa89f" stroke-width="2"/>
+          <g fill="#0b4f4a"><rect x="123" y="227" width="2" height="2"/><rect x="131" y="227" width="2" height="2"/><rect x="126" y="231" width="4" height="1.5"/></g>
+        </g>
+
+        <!-- fairy lights -->
+        <path class="wire" d="M0 20 Q100 52 200 22 T400 22 T600 22 T800 20" fill="none" stroke="#86CECB" stroke-width="2"/>
+        <g class="lights"></g>
+        <rect class="dim" width="800" height="420" fill="#1c1030" opacity="0" pointer-events="none"/>
+      </svg>
+    </div>
+
+    <h2>♡ play corner ♡</h2>
+    <div class="sub">✧ fortune · dress-up miku · sticker book · mood ring · piano ✧</div>
+    <div class="wins w2">
+      <section class="pw" id="p3fortune"><div class="bar"><span>fortune.exe ✿</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
+        <button class="cookie" type="button" aria-label="crack the fortune cookie"><svg viewBox="0 0 120 80"><path class="ck-l" d="M60 70 C30 72 6 56 8 36 C10 18 32 8 52 14 C46 28 50 52 60 70Z" fill="#ffd68a" stroke="#d99a2b" stroke-width="3"/><path class="ck-r" d="M60 70 C90 72 114 56 112 36 C110 18 88 8 68 14 C74 28 70 52 60 70Z" fill="#ffcc70" stroke="#d99a2b" stroke-width="3"/><path d="M24 34 C30 30 36 30 40 32 M80 32 C86 30 92 30 98 34" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/></svg></button>
+        <div class="paper" hidden><span class="txt"></span><small class="lucky"></small></div>
+        <div class="hint">tap the cookie ♡ one fortune a day</div></div></section>
+      <section class="pw" id="p3dress"><div class="bar"><span>dress-up miku ♡</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
+        <div class="doll"></div>
+        <div class="dctl"></div>
+        <div class="drow2"><button class="btn98 d-rand" type="button">✦ random</button><button class="btn98 d-reset" type="button">reset</button></div></div></section>
+      <section class="pw" id="p3book"><div class="bar"><span>sticker book ★ <em class="cnt"></em></span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
+        <div class="book"></div>
+        <div class="hint">find hidden things all over my site to fill the book ♡</div></div></section>
+      <section class="pw" id="p3ring"><div class="bar"><span>mood ring ◇</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
+        <button class="ring" type="button" aria-label="send seadive a heart"><svg viewBox="0 0 120 110"><ellipse cx="60" cy="74" rx="40" ry="28" fill="none" stroke="#e8e8f0" stroke-width="9"/><ellipse cx="60" cy="74" rx="40" ry="28" fill="none" stroke="#c9cacf" stroke-width="3" stroke-dasharray="2 10"/><path d="M60 8 L84 30 L60 58 L36 30Z" class="gem" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M60 8 L70 30 L60 58 L50 30Z M36 30 H84" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="52" cy="22" r="3" fill="#fff"/></svg></button>
+        <div class="rmood"></div><div class="rsent"></div>
+        <div class="hint">tap the ring to send me a ♡</div></div></section>
+      <section class="pw" id="p3piano"><div class="bar"><span>piano.exe ♪</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
+        <div class="keys"></div>
+        <div class="prow"><button class="btn98 p-wave" type="button">sound: music box</button><span class="pnote">♪</span></div>
+        <div class="hint">secret: play the 3rd and 9th white keys, 3 times each ♪ (3 9 = mi ku)</div></div></section>
+    </div>
+
+    <div class="bottom" id="bottom">
+      <div class="bsky"></div>
+      <div class="bsign">✧ you reached the bottom of the internet ✧</div>
+      <div class="bsub">thanks for scrolling all the way down ♡ there's nothing else down here… or is there?</div>
+      <button class="bstar" type="button" aria-label="a tiny star">★</button>
+      <div class="bsecret" hidden>psst… you found my secret ♡ the first thing i ever posted online was a miku gif. you're officially a $EADIVE OS power user (◕‿◕✿)</div>
+    </div>
+  </div>
   <button class="up" type="button">▴ back to the vape ▴</button>
   <div class="foot">♡ made by $EADIVE · est. 2002 · edit profile.txt to change this page ♡</div>
 </div>
@@ -4542,6 +4803,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     'leek': `<svg viewBox="0 0 40 72"><path d="M18 70 C13 60 14 42 15 30 L23 30 C24 42 25 60 20 70Z" fill="#fff" stroke="#9fd3a6" stroke-width="2"/><path d="M15 32 C8 20 4 10 8 3 C12 10 16 20 19 30Z" fill="#6bd98a" stroke="#2f8f4a" stroke-width="1.8"/><path d="M23 32 C30 20 34 10 30 3 C26 10 22 20 19 30Z" fill="#4cc36a" stroke="#2f8f4a" stroke-width="1.8"/><path d="M19 30 C18 18 19 8 20 2 C21 8 22 18 21 30Z" fill="#8ee6a0" stroke="#2f8f4a" stroke-width="1.4"/><path d="M17 44 Q17 54 18 62" stroke="#e8f7ea" stroke-width="2" fill="none"/></svg>`,
   };
   const art = (k) => ART[String(k || '').trim().toLowerCase()] || '';
+  window.y2kArt = art;
 
   // move the now-playing ticker into the strip at the bottom of the first screen
   const marq = document.querySelector('#y2k .marq');
@@ -4769,8 +5031,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
    under the currently shortest column (3 columns > 1100px, 2 > 680px, else 1).
    Windows are positioned absolutely instead of moved, so embedded tweets never reload. */
 (() => {
-  const wins = document.querySelector('#page2 .wins');
-  if (!wins) return;
+  document.querySelectorAll('#page2 .wins').forEach((wins) => {
   const items = [...wins.children];
   items.forEach((el, i) => { if (i % 3 === 1) el.classList.add('alt'); });
   const GAP = 26;
@@ -4799,8 +5060,319 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   items.forEach((el) => ro.observe(el));
   addEventListener('resize', soon);
   layout();
+  });
 })();
 </script>
+<script>
+/* =====================================================================
+   Page 3: $EADIVE's room, play corner (fortune, dress-up miku, sticker book,
+   mood ring, piano), scroll-in stickers and the bottom of the internet.
+   ===================================================================== */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+  };
+  const art = (k) => (window.y2kArt ? window.y2kArt(k) : '');
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const soundOn = () => { const m = document.getElementById('mute'); return !m || m.title === 'Sound on'; };
+  let actx = null;
+  const ac = () => { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; };
+  function blip(freq, dur = 0.14, type = 'triangle', vol = 0.07, t0 = 0) {
+    if (!soundOn()) return;
+    const c = ac(), t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const chime = () => [1047, 1319, 1568, 2093].forEach((f, i) => blip(f, 0.18, 'triangle', 0.05, i * 0.07));
+  const bubble = (el, text) => { const r = el.getBoundingClientRect(); if (window.y2kFxBubble) window.y2kFxBubble(r.left + r.width / 2, r.top + 10, text); };
+  const go = (sel) => { const el = $(sel); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+
+  /* ---------------- sticker book ---------------- */
+  // [id, sticker name, sticker art, how to find it]
+  const STK = [
+    ['puff', 'first puff', 'heart', 'take a hit of the vape'],
+    ['color', 'new look', 'flower', 'change the vape color'],
+    ['cd', 'dj $eadive', 'cd', 'tap the spinning CD'],
+    ['secret', 'top secret', 'star', 'read secret.txt'],
+    ['leek', 'leek rain', 'leek', 'find the miku easter egg'],
+    ['diary', 'dear diary', 'phone', 'open my diary'],
+    ['puffy', 'puffy snack', 'chick', 'feed puffy a snack'],
+    ['fashion', 'puffy fashion', 'bow', 'dress up puffy'],
+    ['snake', 'snake charmer', 'butterfly', 'play leek snake'],
+    ['wish', 'make a wish', 'sparkle', 'look out my window'],
+    ['night', 'lights out', 'heart purple', 'turn off my lamp'],
+    ['bunny', 'bunny hug', 'bunny', 'hug my plush'],
+    ['fortune', 'lucky cookie', 'candy', 'crack a fortune cookie'],
+    ['doll', 'miku stylist', 'mic', 'dress up miku'],
+    ['ring', 'sent a heart', 'heart teal', 'tap my mood ring'],
+    ['beam', 'miku miku beam', 'bubble', 'find the piano secret'],
+    ['bottom', 'deep scroller', 'cherry', 'reach the bottom'],
+    ['star', 'secret star', 'star', '??? (way down there)'],
+  ];
+  let got = store.get('seadiveStickers', []);
+  let fresh = '';
+  function renderBook() {
+    const box = $('#p3book .book'); if (!box) return;
+    box.innerHTML = STK.map(([id, name, a, how]) => got.includes(id)
+      ? `<div class="slot2${id === fresh ? ' new' : ''}" title="${how}"><span class="s">${art(a)}</span><small>${name}</small></div>`
+      : `<div class="slot2 no" title="${how}"><span class="s">?</span><small>${how}</small></div>`).join('');
+    $('#p3book .cnt').textContent = `${got.filter((g) => STK.some((s) => s[0] === g)).length}/${STK.length}`;
+  }
+  let toastT = 0;
+  function found(id) {
+    const s = STK.find((x) => x[0] === id);
+    if (!s || got.includes(id)) return;
+    got.push(id); store.set('seadiveStickers', got); fresh = id; renderBook();
+    document.querySelectorAll('.stk-toast').forEach((t) => t.remove());
+    const t = document.createElement('div');
+    t.className = 'stk-toast';
+    t.innerHTML = `${art(s[2])}<span>sticker found! ✧<b>${s[1]}</b></span>`;
+    document.body.appendChild(t); chime();
+    clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2800);
+    if (got.length === STK.length && window.y2kFxBubble) setTimeout(() => window.y2kFxBubble(innerWidth / 2, innerHeight / 2, 'sticker book complete!! ur a true $EADIVE fan ♡'), 1200);
+  }
+  window.y2kFound = found;
+  renderBook();
+  // hidden things found outside page 3
+  const hits = document.getElementById('hitCount');
+  let lastHits = parseInt(hits && hits.textContent, 10) || 0;
+  if (hits) new MutationObserver(() => { const n = parseInt(hits.textContent, 10) || 0; if (n > lastHits) found('puff'); lastHits = n; }).observe(hits, { childList: true, characterData: true, subtree: true });
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-g="snake"]')) found('snake'); }, true);
+
+  /* ---------------- the room ---------------- */
+  const room = $('#room');
+  room.querySelectorAll('[data-art]').forEach((g) => {
+    const [x, y, w, h] = g.dataset.box.split(' ');
+    g.innerHTML = art(g.dataset.art).replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+  });
+  const hr = new Date().getHours();
+  room.classList.toggle('night', hr < 6 || hr >= 19);
+  // fairy lights along the wire
+  const wire = room.querySelector('.wire'), lights = room.querySelector('.lights');
+  if (wire && wire.getTotalLength) {
+    const L = wire.getTotalLength(), cols = ['#ff5fa2', '#39C5BB', '#ffd23f', '#b9a4ff'];
+    let html = '';
+    for (let i = 1; i < 26; i++) { const p = wire.getPointAtLength(L * i / 26); const c = cols[i % 4]; html += `<circle cx="${p.x.toFixed(1)}" cy="${(p.y + 5).toFixed(1)}" r="4.5" fill="${c}" color="${c}" style="animation-delay:${(-i * 0.37).toFixed(2)}s"/>`; }
+    lights.innerHTML = html;
+  }
+  let sleepT = 0;
+  const ROOM = {
+    window(g) { const s = g.querySelector('.shoot'); s.classList.remove('go'); void s.getBBox(); s.classList.add('go'); blip(1568, .3, 'sine', .05); blip(2093, .4, 'sine', .04, .12); bubble(g, room.classList.contains('night') ? 'a shooting star!! make a wish ✧' : 'pretty sky today ✧ make a wish'); found('wish'); },
+    bts() { go('#p2shrine'); $('#p2shrine [data-t="bts"]').click(); },
+    illit() { go('#p2shrine'); $('#p2shrine [data-t="illit"]').click(); },
+    miku() { go('#p2shrine'); $('#p2shrine [data-t="miku"]').click(); },
+    album() { go('#p3book'); },
+    plushie(g) { bubble(g, 'bunny hug ♡'); blip(880, .12); blip(1175, .16, 'triangle', .06, .08); found('bunny'); },
+    mirror() { go('#p3dress'); },
+    computer() { if (window.y2kDiary) window.y2kDiary(); },
+    lamp() { const d = room.classList.toggle('dark'); blip(d ? 330 : 660, .08, 'square', .04); if (d) found('night'); },
+    record(g) { const b = $('#p2music [data-k="play"]'); if (b) b.click(); const on = room.classList.toggle('playing'); bubble(g, on ? '♪ now playing on $EADIVE FM' : 'paused ♪'); },
+    bed(g) { room.classList.add('sleep'); clearTimeout(sleepT); sleepT = setTimeout(() => room.classList.remove('sleep'), 4000); bubble(g, 'shh… nap time zzZ'); },
+    puffy() { if (window.y2kPet) window.y2kPet.open(); },
+  };
+  room.addEventListener('click', (e) => {
+    const g = e.target.closest('.hot'); if (!g) return;
+    g.classList.remove('rmhit'); void g.getBBox(); g.classList.add('rmhit');
+    if (ROOM[g.dataset.k]) ROOM[g.dataset.k](g);
+  });
+  room.querySelectorAll('.hot').forEach((g) => { g.setAttribute('tabindex', '0'); g.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); } }); });
+
+  /* ---------------- fortune cookie: one per visitor per day ---------------- */
+  const FORTUNES = [
+    'a cute surprise is coming your way ♡', 'your bias is thinking about you (probably)', 'today is a pink day. wear something cute ✧',
+    'someone is going to compliment your vibe', 'drink water, u deserve to be hydrated ♡', 'your next playlist shuffle will be perfect',
+    'a new obsession is about to find you', 'good things come to those who hit the vape (responsibly)', 'you will find the perfect sticker today',
+    'your comeback era starts now ✧', 'the stars say: take a nap, bestie', 'something you lost will turn up soon',
+    'you are the main character today', 'luck is following you like a cat', 'your future is glittery ✧',
+    'a friend will text you at the perfect time', 'today you will hear a song that changes your mood', 'miku believes in you ♪',
+    'someone admires you quietly', 'your wifi will be strong today', 'big things are loading… 39%',
+    'say yes to the snack', 'a pink thing will make you smile', 'you will win the next game you play',
+  ];
+  const COLORS = ['pink', 'miku teal', 'lavender', 'baby blue', 'cherry red', 'butter yellow', 'white', 'mint'];
+  const fort = $('#p3fortune'), today = new Date().toDateString();
+  function showFortune(f) {
+    fort.classList.add('open');
+    const p = fort.querySelector('.paper'); p.hidden = false;
+    p.querySelector('.txt').textContent = FORTUNES[f.i % FORTUNES.length];
+    p.querySelector('.lucky').textContent = `lucky number ${f.n} · lucky color ${COLORS[f.c % COLORS.length]}`;
+    fort.querySelector('.hint').textContent = 'come back tomorrow for a new one ♡';
+  }
+  const saved = store.get('seadiveFortune', null);
+  if (saved && saved.d === today) showFortune(saved);
+  fort.querySelector('.cookie').addEventListener('click', () => {
+    let f = store.get('seadiveFortune', null);
+    if (!f || f.d !== today) { f = { d: today, i: Math.floor(Math.random() * FORTUNES.length), n: 1 + Math.floor(Math.random() * 39), c: Math.floor(Math.random() * 8) }; store.set('seadiveFortune', f); }
+    blip(523, .08, 'square', .04); blip(784, .12, 'square', .04, .08);
+    showFortune(f); found('fortune');
+  });
+
+  /* ---------------- dress-up miku (hand-drawn chibi doll, saved per visitor) ---------------- */
+  const HAIR = { 'miku teal': ['#39C5BB', '#1fa89f'], pink: ['#ff8fc4', '#e0528c'], lavender: ['#b9a4ff', '#8a6fe0'], blonde: ['#ffe08a', '#e0b13a'], black: ['#4a3550', '#2a1d2e'], snow: ['#f4f0ff', '#c9c0e0'] };
+  const OUTFIT = {
+    classic: (h) => `<path d="M76 146 H124 L130 196 H70Z" fill="#d7dbe0" stroke="#8a8f99" stroke-width="2"/><path d="M96 146 L100 176 L104 146Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="1.5"/><path d="M66 194 H134 L142 222 H58Z" fill="#3d3d4a"/><path d="M58 222 H142" stroke="${h[0]}" stroke-width="4"/>`,
+    'pink dress': () => `<path d="M76 146 H124 L146 222 H54Z" fill="#ff9cc6" stroke="#e0528c" stroke-width="2"/><path d="M80 146 Q100 160 120 146" fill="#fff" stroke="#e0528c" stroke-width="2"/><path d="M100 160 C92 152 84 154 86 160 C84 166 92 168 100 160 C108 168 116 166 114 160 C116 154 108 152 100 160Z" fill="#fff" stroke="#e0528c" stroke-width="1.5"/><path d="M58 214 Q78 224 100 214 Q122 224 142 214" fill="none" stroke="#fff" stroke-width="3"/>`,
+    school: () => `<path d="M76 146 H124 L130 196 H70Z" fill="#fff" stroke="#8a8f99" stroke-width="2"/><path d="M76 146 L100 170 L124 146 L118 146 L100 162 L82 146Z" fill="#2d3a6b"/><path d="M92 168 L100 176 L108 168 L100 172Z" fill="#e0528c"/><path d="M66 194 H134 L142 222 H58Z" fill="#2d3a6b"/><path d="M80 196 L76 222 M100 196 V222 M120 196 L124 222" stroke="#1d2650" stroke-width="2"/>`,
+    hoodie: () => `<path d="M72 146 H128 L134 204 H66Z" fill="#c9b4ff" stroke="#8a6fe0" stroke-width="2"/><path d="M84 146 Q100 166 116 146" fill="#b39cf5"/><path d="M92 152 V170 M108 152 V170" stroke="#fff" stroke-width="2"/><rect x="84" y="182" width="32" height="14" rx="4" fill="#b39cf5"/><path d="M70 202 H130 L134 222 H66Z" fill="#fff" stroke="#ccc" stroke-width="1.5"/>`,
+    'star idol': (h) => `<path d="M76 146 H124 L132 196 H68Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="2"/><path d="M62 194 H138 L150 224 H50Z" fill="#ff8fc4" stroke="#e0528c" stroke-width="2"/><path d="M50 224 Q100 210 150 224" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 6"/><path d="M100 160 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#fff6a8" stroke="#e0b13a" stroke-width="1"/>`,
+  };
+  const FACE = {
+    happy: '<path d="M78 98 Q84 90 90 98 M110 98 Q116 90 122 98" stroke="#3d2a35" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M94 112 Q100 118 106 112" stroke="#3d2a35" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+    sparkly: (h) => `<ellipse cx="84" cy="98" rx="7" ry="9" fill="${h[1]}"/><ellipse cx="116" cy="98" rx="7" ry="9" fill="${h[1]}"/><circle cx="82" cy="95" r="3" fill="#fff"/><circle cx="114" cy="95" r="3" fill="#fff"/><circle cx="87" cy="102" r="1.5" fill="#fff"/><circle cx="119" cy="102" r="1.5" fill="#fff"/><path d="M96 113 Q100 116 104 113" stroke="#3d2a35" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+    wink: (h) => `<ellipse cx="84" cy="98" rx="7" ry="9" fill="${h[1]}"/><circle cx="82" cy="95" r="3" fill="#fff"/><path d="M110 99 Q116 93 122 99" stroke="#3d2a35" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M94 111 Q100 119 106 111Z" fill="#e0528c"/>`,
+    pout: (h) => `<ellipse cx="84" cy="99" rx="6" ry="7" fill="${h[1]}"/><ellipse cx="116" cy="99" rx="6" ry="7" fill="${h[1]}"/><circle cx="83" cy="97" r="2" fill="#fff"/><circle cx="115" cy="97" r="2" fill="#fff"/><path d="M76 88 L90 91 M124 88 L110 91" stroke="#3d2a35" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="114" r="3" fill="#e0528c"/>`,
+    sleepy: '<path d="M78 100 H90 M110 100 H122" stroke="#3d2a35" stroke-width="3" stroke-linecap="round"/><ellipse cx="100" cy="114" rx="3" ry="2" fill="#3d2a35"/><text x="130" y="70" font-size="14" fill="#8a6fe0" font-family="sans-serif">z</text>',
+  };
+  const ACC = {
+    none: () => '',
+    'big bow': () => '<path d="M100 40 C84 24 64 26 68 40 C70 50 88 48 100 40Z M100 40 C116 24 136 26 132 40 C130 50 112 48 100 40Z" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.5"/><circle cx="100" cy="40" r="6" fill="#ff5fa2" stroke="#e0528c" stroke-width="2"/>',
+    'cat ears': (h) => `<path d="M62 56 L64 26 L86 44Z M138 56 L136 26 L114 44Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="2.5" stroke-linejoin="round"/><path d="M67 48 L68 34 L80 44Z M133 48 L132 34 L120 44Z" fill="#ffb3d1"/>`,
+    crown: () => '<path d="M76 44 L80 22 L92 36 L100 18 L108 36 L120 22 L124 44Z" fill="#ffe08a" stroke="#e0b13a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="34" r="3.5" fill="#ff5fa2"/>',
+    headphones: () => '<path d="M54 92 C50 40 150 40 146 92" fill="none" stroke="#3d3d4a" stroke-width="6"/><rect x="44" y="80" width="16" height="30" rx="6" fill="#ff5fa2" stroke="#3d3d4a" stroke-width="2.5"/><rect x="140" y="80" width="16" height="30" rx="6" fill="#ff5fa2" stroke="#3d3d4a" stroke-width="2.5"/>',
+    'flower crown': () => '<g stroke="#e0528c" stroke-width="1.5">' + [64, 80, 100, 120, 136].map((x, i) => `<circle cx="${x}" cy="${50 - (i === 2 ? 8 : i % 2 ? 5 : 0)}" r="8" fill="${['#ffb3d6', '#fff6a8', '#b9f3ee', '#fff6a8', '#ffb3d6'][i]}"/>`).join('') + '</g>',
+  };
+  const ITEM = {
+    none: () => '',
+    leek: () => '<path d="M150 150 L176 112" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M150 150 L176 112" stroke="#e6e6e6" stroke-width="2"/><path d="M176 112 L188 84 M176 112 L194 96 M176 112 L182 82" stroke="#4cc26b" stroke-width="5" stroke-linecap="round"/>',
+    mic: () => '<path d="M152 156 L164 124" stroke="#3d3d4a" stroke-width="6" stroke-linecap="round"/><circle cx="166" cy="118" r="10" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.5"/>',
+    heart: () => '<path d="M162 152 C146 140 140 132 140 124 C140 116 146 112 152 112 C156 112 160 115 162 119 C164 115 168 112 172 112 C178 112 184 116 184 124 C184 132 178 140 162 152Z" fill="#ff5fa2" stroke="#fff" stroke-width="2.5"/>',
+    'puffy plush': () => '<ellipse cx="166" cy="140" rx="16" ry="19" fill="#ff9cc6" stroke="#fff" stroke-width="2"/><rect x="156" y="128" width="20" height="15" rx="4" fill="#bfe6df" stroke="#1fa89f" stroke-width="2"/><rect x="161" y="133" width="2" height="2" fill="#0b4f4a"/><rect x="169" y="133" width="2" height="2" fill="#0b4f4a"/>',
+  };
+  const DOLL = [['hair', HAIR], ['outfit', OUTFIT], ['face', FACE], ['extra', ACC], ['hold', ITEM]];
+  const DEF = { hair: 'miku teal', outfit: 'classic', face: 'happy', extra: 'none', hold: 'leek' };
+  let doll = Object.assign({}, DEF, store.get('seadiveDoll', {}));
+  const val = (map, v, h) => { const f = map[v]; return typeof f === 'function' ? f(h) : f; };
+  function dollSVG(d) {
+    const h = HAIR[d.hair] || HAIR['miku teal'];
+    return `<svg viewBox="0 0 200 262" aria-label="dress-up miku">
+      <path d="M58 70 C24 96 18 176 34 238 C46 206 54 150 76 104Z M142 70 C176 96 182 176 166 238 C154 206 146 150 124 104Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="2.5"/>
+      <rect x="52" y="64" width="12" height="14" rx="3" fill="#ff5fa2" transform="rotate(-20 58 71)"/><rect x="136" y="64" width="12" height="14" rx="3" fill="#ff5fa2" transform="rotate(20 142 71)"/>
+      <path d="M86 222 V248 M114 222 V248" stroke="#ffe6dc" stroke-width="10" stroke-linecap="round"/><path d="M80 246 H92 M108 246 H120" stroke="#3d3d4a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M78 150 L60 186 M122 150 L140 186" stroke="#ffe6dc" stroke-width="9" stroke-linecap="round"/>
+      ${val(OUTFIT, d.outfit, h)}
+      <rect x="94" y="128" width="12" height="20" fill="#ffe6dc"/>
+      <circle cx="100" cy="92" r="46" fill="#ffe6dc" stroke="#f0c2b0" stroke-width="2"/>
+      <path d="M54 92 C50 50 76 40 100 40 C124 40 150 50 146 92 C140 72 130 66 122 64 C118 76 110 80 100 74 C92 82 80 82 76 66 C66 70 58 80 54 92Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="2.5"/>
+      <path d="M56 90 C54 104 58 118 64 126 M144 90 C146 104 142 118 136 126" stroke="${h[0]}" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="76" cy="110" rx="7" ry="4" fill="#ff9cc6" opacity=".7"/><ellipse cx="124" cy="110" rx="7" ry="4" fill="#ff9cc6" opacity=".7"/>
+      ${val(FACE, d.face, h)}
+      ${val(ACC, d.extra, h)}
+      ${val(ITEM, d.hold, h)}
+    </svg>`;
+  }
+  const dctl = $('#p3dress .dctl');
+  dctl.innerHTML = DOLL.map(([k]) => `<div><button type="button" data-k="${k}" data-d="-1" aria-label="previous ${k}">◀</button><span><b>${k}:</b> <em></em></span><button type="button" data-k="${k}" data-d="1" aria-label="next ${k}">▶</button></div>`).join('');
+  function drawDoll(save) {
+    $('#p3dress .doll').innerHTML = dollSVG(doll);
+    dctl.querySelectorAll('span em').forEach((e, i) => { e.style.fontStyle = 'normal'; e.textContent = doll[DOLL[i][0]]; });
+    if (save) { store.set('seadiveDoll', doll); found('doll'); }
+  }
+  dctl.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const map = DOLL.find((x) => x[0] === b.dataset.k)[1], keys = Object.keys(map);
+    doll[b.dataset.k] = keys[(keys.indexOf(doll[b.dataset.k]) + +b.dataset.d + keys.length) % keys.length];
+    blip(+b.dataset.d > 0 ? 988 : 784, .08, 'triangle', .05); drawDoll(true);
+  });
+  $('#p3dress .d-rand').onclick = () => { DOLL.forEach(([k, map]) => { doll[k] = pick(Object.keys(map)); }); chime(); drawDoll(true); };
+  $('#p3dress .d-reset').onclick = () => { doll = Object.assign({}, DEF); blip(660, .1); drawDoll(true); };
+  drawDoll(false);
+
+  /* ---------------- mood ring: color follows my status mood ---------------- */
+  const ring = $('#p3ring');
+  function moodColor(m) {
+    const t = (m || '').toLowerCase();
+    if (/sleep|tired|zz|☾|night/.test(t)) return ['#b9a4ff', '#7a5ad0', 'dreamy lavender'];
+    if (/awake|sun|☀|happy|good|yay/.test(t)) return ['#ffd23f', '#b98a00', 'sunny gold'];
+    if (/sad|cry|blue|ugh|😭/.test(t)) return ['#7fb6ff', '#2f6fc0', 'moody blue'];
+    if (/chill|calm|relax|cozy/.test(t)) return ['#5fd6cc', '#1a7d76', 'chill teal'];
+    if (/hype|excit|!!|party/.test(t)) return ['#ff5fa2', '#b01e66', 'hype pink'];
+    return ['#ff8fc4', '#b01e66', 'soft pink'];
+  }
+  function paintRing() {
+    const d = window.y2kDiaryData && window.y2kDiaryData();
+    const mood = (d && d.status && d.status.mood) || '';
+    const [c, tc, name] = moodColor(mood);
+    ring.style.setProperty('--gem', c); ring.style.setProperty('--gemText', tc);
+    ring.querySelector('.rmood').innerHTML = `seadive's mood: <b></b>`;
+    ring.querySelector('.rmood b').textContent = mood ? `${mood} (${name})` : name;
+  }
+  let sent = store.get('seadiveRingHearts', 0);
+  const paintSent = () => { ring.querySelector('.rsent').textContent = sent ? `you've sent ${sent} ♡` : ''; };
+  ring.querySelector('.ring').addEventListener('click', (e) => {
+    sent++; store.set('seadiveRingHearts', sent); paintSent();
+    blip(1319, .12, 'sine', .06); blip(1760, .16, 'sine', .05, .08);
+    bubble(e.currentTarget, pick(['♡ sent!', 'mwah ♡', 'seadive felt that ♡', '♡♡♡']));
+    found('ring');
+  });
+  addEventListener('y2kdiary', paintRing); paintRing(); paintSent();
+
+  /* ---------------- piano: 2 octaves, 3 sounds, "39" secret ---------------- */
+  const piano = $('#p3piano'), keysEl = piano.querySelector('.keys');
+  const WHITE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23], NAMES = 'CDEFGABCDEFGAB';
+  const BLACK = [[1, 1], [3, 2], [6, 4], [8, 5], [10, 6], [13, 8], [15, 9], [18, 11], [20, 12], [22, 13]];   // [semitone, after white #]
+  const KB_W = 'asdfghjkl;\'', KB_B = { w: 1, e: 3, t: 6, y: 8, u: 10, o: 13, p: 15 };
+  WHITE.forEach((s, i) => { const k = document.createElement('div'); k.className = 'w'; k.dataset.s = s; k.dataset.i = i; k.innerHTML = `<i>${NAMES[i]}</i>`; keysEl.appendChild(k); });
+  BLACK.forEach(([s, after]) => { const k = document.createElement('div'); k.className = 'b'; k.dataset.s = s; k.style.left = `${after / 14 * 100}%`; keysEl.appendChild(k); });
+  const WAVES = [['music box', 'triangle'], ['8-bit', 'square'], ['soft', 'sine']];
+  let wave = 0, seq = [];
+  piano.querySelector('.p-wave').onclick = (e) => { wave = (wave + 1) % WAVES.length; e.currentTarget.textContent = `sound: ${WAVES[wave][0]}`; };
+  function play(k) {
+    const s = +k.dataset.s, f = 261.63 * Math.pow(2, s / 12);
+    const [, type] = WAVES[wave];
+    blip(f, wave === 0 ? 0.9 : 0.35, type, type === 'square' ? 0.035 : 0.08);
+    if (wave === 0) blip(f * 2, 0.5, 'sine', 0.02);
+    k.classList.add('on'); setTimeout(() => k.classList.remove('on'), 160);
+    const nm = 'C C#D D#E F F#G G#A A#B '.substr((s % 12) * 2, 2).trim();
+    piano.querySelector('.pnote').textContent = `♪ ${nm}`;
+    if (k.dataset.i !== undefined) {
+      seq.push(+k.dataset.i); seq = seq.slice(-6);
+      if (seq.join() === '2,8,2,8,2,8') {
+        seq = []; piano.classList.remove('beam'); void piano.offsetWidth; piano.classList.add('beam');
+        [784, 988, 1175, 1568, 1175, 1568].forEach((f2, i) => blip(f2, .2, 'triangle', .05, .3 + i * .12));
+        bubble(piano, 'miku miku beam!! ✧ (3 9 = mi ku)'); found('beam');
+      }
+    }
+  }
+  keysEl.addEventListener('pointerdown', (e) => { const k = e.target.closest('.w, .b'); if (!k) return; e.preventDefault(); play(k); });
+  let pianoSeen = false;
+  new IntersectionObserver((en) => { pianoSeen = en[0].isIntersecting; }).observe(piano);
+  addEventListener('keydown', (e) => {
+    if (!pianoSeen || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target; if (t && (t.isContentEditable || /INPUT|TEXTAREA/.test(t.tagName))) return;
+    const wi = KB_W.indexOf(e.key), bs = KB_B[e.key];
+    const k = wi >= 0 ? keysEl.querySelector(`.w[data-i="${wi}"]`) : bs !== undefined ? keysEl.querySelector(`.b[data-s="${bs}"]`) : null;
+    if (k) play(k);
+  });
+
+  /* ---------------- scroll-in stickers on page 2 windows ---------------- */
+  const SS = ['heart', 'bow', 'star', 'cherry', 'sparkle', 'butterfly', 'heart teal', 'flower', 'candy', 'heart purple', 'chick', 'bubble'];
+  let ssI = 0;
+  const ssObs = new IntersectionObserver((en) => en.forEach((x) => {
+    if (!x.isIntersecting) return;
+    ssObs.unobserve(x.target);
+    const s = document.createElement('span');
+    s.className = 'sstk'; s.innerHTML = art(SS[ssI++ % SS.length]);
+    s.style.top = `${18 + Math.random() * 40}%`; s.style.setProperty('--r', `${(Math.random() * 30 - 15).toFixed(0)}deg`);
+    x.target.appendChild(s);
+    requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('in')));
+  }), { threshold: 0.35 });
+  document.querySelectorAll('#page2 .pw').forEach((p) => ssObs.observe(p));
+
+  /* ---------------- the bottom of the internet ---------------- */
+  const bot = $('#bottom'), sky = bot.querySelector('.bsky');
+  for (let i = 0; i < 18; i++) { const s = document.createElement('i'); s.textContent = pick(['✦', '✧', '♡', '⋆']); s.style.cssText = `left:${Math.random() * 100}%;font-size:${8 + Math.random() * 10}px;animation-duration:${4 + Math.random() * 5}s;animation-delay:${-Math.random() * 8}s`; sky.appendChild(s); }
+  new IntersectionObserver((en) => { if (en[0].isIntersecting) found('bottom'); }, { threshold: 0.6 }).observe(bot.querySelector('.bsign'));
+  let starTaps = 0;
+  bot.querySelector('.bstar').addEventListener('click', (e) => {
+    starTaps++; blip(1200 + starTaps * 200, .1, 'sine', .05);
+    e.currentTarget.style.fontSize = `${12 + starTaps * 6}px`;
+    if (starTaps >= 3) { bot.querySelector('.bsecret').hidden = false; e.currentTarget.style.color = '#ffd23f'; chime(); found('star'); }
+  });
+})();
+</script>
+
 
 <script>
 /* =====================================================================
