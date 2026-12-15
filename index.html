@@ -4620,7 +4620,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   /* ============ page 3: room, play corner, bottom of the internet ============ */
   #page3 { padding-top: 10px; }
   #page3 .room { position: relative; max-width: 980px; margin: 0 auto 10px; padding: 0 16px; }
-  #page3 .room svg { display: block; width: 100%; height: auto; border-radius: 18px; border: 4px solid #fff;
+  #page3 .room > svg { display: block; width: 100%; height: auto; border-radius: 18px; border: 4px solid #fff;
     box-shadow: 0 0 0 3px #ff9cc6, 8px 10px 0 rgba(57,197,187,.3); background: #ffe3ef; overflow: hidden; }
   #page3 .room .hot { cursor: pointer; transition: filter .2s; }
   #page3 .room .hot:hover, #page3 .room .hot:focus { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 3px #ff5fa2); }
@@ -4787,9 +4787,22 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <filter id="fSh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#b4386f" flood-opacity=".28"/></filter>
  <filter id="fSoft"><feGaussianBlur stdDeviation="1.2"/></filter>
  <pattern id="pBow" width="90" height="90" patternUnits="userSpaceOnUse"><g fill="#e98fb2" opacity=".28"><path d="M20 22 C14 14 4 13 5 20 C6 26 15 25 20 22Z M20 22 C26 14 36 13 35 20 C34 26 25 25 20 22Z"/><circle cx="20" cy="22" r="2.6"/><path d="M68 70 C63 66 61 63 61 61 C61 58.5 63 57 65 57 C66.5 57 67.6 58 68 59.2 C68.4 58 69.5 57 71 57 C73 57 75 58.5 75 61 C75 63 73 66 68 70Z"/></g><circle cx="65" cy="20" r="1.6" fill="#39C5BB" opacity=".4"/><circle cx="15" cy="68" r="1.4" fill="#fff"/></pattern>
- <pattern id="pQuilt" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/><circle cx="0" cy="0" r="1.8" fill="#fff"/></pattern>
+ <pattern id="pQuilt" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="url(#rmTuft)" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/><circle cx="0" cy="0" r="2.7" fill="url(#gPearl)"/><circle cx="0" cy="22" r="2.7" fill="url(#gPearl)"/><circle cx="22" cy="0" r="2.7" fill="url(#gPearl)"/><circle cx="22" cy="22" r="2.7" fill="url(#gPearl)"/></pattern>
  <clipPath id="cFloor"><rect y="300" width="800" height="160"/></clipPath>
-<linearGradient id="pBtsBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ecff"/><stop offset="1" stop-color="#d9c6ff"/></linearGradient><linearGradient id="pMikuBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafffc"/><stop offset="1" stop-color="#b9f3ee"/></linearGradient></defs>
+<linearGradient id="pBtsBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ecff"/><stop offset="1" stop-color="#d9c6ff"/></linearGradient><linearGradient id="pMikuBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafffc"/><stop offset="1" stop-color="#b9f3ee"/></linearGradient><linearGradient id="rmSatin" x2="0" y2="1"><stop stop-color="#fff4fa"/><stop offset=".26" stop-color="#ffadd3"/><stop offset=".57" stop-color="#f95199"/><stop offset=".86" stop-color="#d93880"/><stop offset="1" stop-color="#ffabd1"/></linearGradient>
+<radialGradient id="rmTuft"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".7" stop-color="#ffdaee" stop-opacity=".16"/><stop offset="1" stop-color="#a61c5d" stop-opacity=".24"/></radialGradient>
+<pattern id="rmLace" width="12" height="11" patternUnits="userSpaceOnUse"><path d="M0 0H12V4Q6 16 0 4Z" fill="#fffafa" stroke="#ed97b6" stroke-width=".7"/><path d="M2 2H10" stroke="#55cfc8" stroke-width="2"/><circle cx="6" cy="6" r="1.45" fill="#ffb2ce"/></pattern>
+<g id="rmRibbonHalf" stroke="#bd336b" stroke-linejoin="round">
+<path d="M0 0Q-6 20-19 22L-12 26L-13 32Q-1 24 2 2" fill="url(#rmSatin)"/>
+<path d="M0 0C-13-10-29-19-28-5S-30 17 0 3Z" fill="url(#rmSatin)"/>
+<path d="M-3 2Q-26-5-25 6Q-20 13-3 2" fill="#c72669"/>
+<path d="M-25-5Q-25-14-10-5M-22 7L-16 7M-6 11L-10 18" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+<g id="rmRibbon"><use href="#rmRibbonHalf"/><use href="#rmRibbonHalf" transform="scale(-1 1)"/><rect x="-6" y="-5" width="12" height="13" rx="4" fill="url(#rmSatin)" stroke="#bd336b"/><circle cy="1" r="4" fill="url(#gPearl)"/></g>
+<path id="rmGlint" fill="white" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9"/>
+<g id="rmWing" fill="url(#gWhite)" stroke="#d596ba" stroke-width=".9"><path d="M0 0Q-7-2-20-12Q-22-5-15-1Q-20 4-11 6Q-13 11 0 10Z"/><path d="M-16-2L-9 1M-12 6L-7 6"/></g>
+<g id="rmPaw" fill="#ffeff7"><ellipse rx="7" ry="4"/><circle cx="-8" cy="-5" r="2.5"/><circle cy="-8" r="3"/><circle cx="8" cy="-5" r="2.5"/></g>
+
+</defs>
 <rect width="800" height="300" fill="url(#rWall)"/>
 <rect width="800" height="300" fill="url(#pBow)"/>
 
@@ -4804,10 +4817,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <path d="M44 236 V118 A81 81 0 0 1 206 118 V236Z" fill="#fff" filter="url(#fSh)"/>
  <path class="sky" d="M56 226 V120 A69 69 0 0 1 194 120 V226Z" fill="url(#rDay)"/>
  <g class="sky-day"><circle cx="160" cy="98" r="15" fill="#fff6a8"/><circle cx="160" cy="98" r="24" fill="#fff6a8" opacity=".3"/>
-  <g fill="#fff"><ellipse cx="92" cy="170" rx="26" ry="9"/><ellipse cx="108" cy="163" rx="15" ry="10"/><ellipse cx="150" cy="196" rx="18" ry="6"/><ellipse cx="160" cy="191" rx="10" ry="7"/></g></g>
+  <g transform="translate(0 -41)" fill="#fff"><ellipse cx="92" cy="170" rx="26" ry="9"/><ellipse cx="108" cy="163" rx="15" ry="10"/><ellipse cx="150" cy="196" rx="18" ry="6"/><ellipse cx="160" cy="191" rx="10" ry="7"/></g></g>
  <g class="sky-night"><circle cx="152" cy="100" r="15" fill="#fff6c9"/><circle cx="159" cy="95" r="13" fill="#3a2a66"/>
   <g fill="#fff" class="twk"><circle cx="78" cy="128" r="1.8"/><circle cx="104" cy="150" r="1.4"/><circle cx="88" cy="196" r="1.6"/><circle cx="132" cy="178" r="1.3"/><circle cx="176" cy="150" r="1.7"/><circle cx="120" cy="110" r="1.4"/></g></g>
- <path class="shoot" d="M70 110 l40 18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0"/>
+ <g class="sky-day"><path fill="#69dad8" d="M56 183Q88 179 125 184T194 182V213H56Z"/><path d="M59 189h21m8 4h15m30-5h18m8 6h22m-41 6h18m-72-2h9" stroke="white" stroke-width="2"/><path d="M71 179h34l-5 5H77Z" fill="#fb6caa"/><path d="M90 177v-17l-15 17Zm3 0v-16l10 16Z" fill="white"/><path d="M78 108q5-3 8 2q2-7 8-6m3-11q4-2 7 2q1-6 7-5" fill="none" stroke="#729ebb" stroke-width="1.6"/></g>
+<path class="shoot" d="M70 110 l40 18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0"/>
  <path d="M125 50 V226 M56 156 H194" stroke="url(#gWhite)" stroke-width="7"/>
  <path d="M56 226 V120 A69 69 0 0 1 194 120 V226Z" fill="none" stroke="#ffd3e6" stroke-width="3"/>
  <path d="M64 130 A62 62 0 0 1 110 62" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
@@ -4818,19 +4832,23 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <path d="M32 70 C36 120 40 170 30 240 M216 70 C212 120 208 170 218 240" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none"/>
  <path d="M24 46 Q40 66 56 46 Q72 66 88 46 Q104 66 125 46 Q146 66 162 46 Q178 66 194 46 Q210 66 226 46 L226 40 L24 40Z" fill="url(#gPinkS)" stroke="#e0528c" stroke-width="1.5"/>
  <g fill="#ff5fa2" stroke="#e0528c" stroke-width="1.2"><path d="M44 160 C36 152 28 154 30 160 C28 166 36 168 44 160 C52 168 60 166 58 160 C60 154 52 152 44 160Z"/><path d="M206 160 C198 152 190 154 192 160 C190 166 198 168 206 160 C214 168 222 166 220 160 C222 154 214 152 206 160Z"/></g>
+<g transform="translate(29 45)"><rect width="192" height="11" fill="url(#rmLace)"/></g><use href="#rmRibbon" transform="translate(43 160) scale(0.65)"/><use href="#rmRibbon" transform="translate(207 160) scale(0.65)"/><use href="#rmRibbon" transform="translate(125 49) scale(0.83)"/>
 </g>
 <g class="hot poster" data-k="bts"><title>BTS poster</title><g transform="rotate(-3 282 118)">
  <rect x="240" y="62" width="84" height="112" rx="6" fill="#fff" filter="url(#fSh)"/>
  <rect x="246" y="68" width="72" height="80" rx="4" fill="url(#pBtsBg)"/>
- <circle cx="282" cy="108" r="30" fill="#fff" opacity=".55"/>
+ <g transform="translate(282 108)"><circle r="32" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 5" stroke-linecap="round"/><use href="#rmGlint" transform="translate(-28 -24) scale(0.8)"/><use href="#rmGlint" transform="translate(27 25) scale(0.75)"/></g>
+<circle cx="282" cy="108" r="30" fill="#fff" opacity=".55"/>
  <g data-art="heart purple" data-box="256 76 52 50"></g>
- <path d="M250 76 l14 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+ <use href="#rmWing" transform="translate(264 104) scale(0.76)"/><use href="#rmWing" transform="translate(300 104) scale(-.76 .76)"/>
+<path d="M250 76 l14 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
  <text x="282" y="165" text-anchor="middle" class="pt" fill="#8a5ae0">BTS</text>
  <rect x="266" y="54" width="32" height="14" fill="#9fe9e2" opacity=".75" transform="rotate(-6 282 62)"/></g></g>
 <g class="hot poster" data-k="illit"><title>ILLIT poster</title><g transform="rotate(2 380 112)">
  <rect x="338" y="56" width="84" height="112" rx="6" fill="#fff" filter="url(#fSh)"/>
  <rect x="344" y="62" width="72" height="80" rx="4" fill="url(#gPinkS)"/>
- <circle cx="380" cy="102" r="30" fill="#fff" opacity=".55"/>
+ <g transform="translate(380 102)"><circle r="32" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 5" stroke-linecap="round"/><use href="#rmGlint" transform="translate(-28 -24) scale(0.8)"/><use href="#rmGlint" transform="translate(27 25) scale(0.75)"/></g>
+<circle cx="380" cy="102" r="30" fill="#fff" opacity=".55"/>
  <g data-art="bow" data-box="349 78 62 44"></g>
  <path d="M348 70 l14 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
  <text x="380" y="159" text-anchor="middle" class="pt" fill="#e0528c">ILLIT</text>
@@ -4838,13 +4856,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 <g class="hot poster" data-k="miku"><title>MIKU poster</title><g transform="rotate(-2 478 120)">
  <rect x="436" y="64" width="84" height="112" rx="6" fill="#fff" filter="url(#fSh)"/>
  <rect x="442" y="70" width="72" height="80" rx="4" fill="url(#pMikuBg)"/>
- <circle cx="478" cy="110" r="30" fill="#fff" opacity=".55"/>
+ <g transform="translate(478 110)"><circle r="32" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 5" stroke-linecap="round"/><use href="#rmGlint" transform="translate(-28 -24) scale(0.8)"/><use href="#rmGlint" transform="translate(27 25) scale(0.75)"/></g>
+<circle cx="478" cy="110" r="30" fill="#fff" opacity=".55"/>
  <g data-art="mic" data-box="460 74 36 56"></g>
- <path d="M446 78 l14 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+ <path stroke="#159a98" stroke-width="2" fill="none" d="M478 126c0 14 23 9 21-2s-10-4-4 0"/>
+<path d="M446 78 l14 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
  <text x="478" y="167" text-anchor="middle" class="pt" fill="#1a7d76">MIKU</text>
  <rect x="462" y="56" width="32" height="14" fill="#9fe9e2" opacity=".75" transform="rotate(-6 478 64)"/></g></g>
 <rect x="566" y="128" width="200" height="12" rx="5" fill="url(#gWhite)" filter="url(#fSh)"/>
 <path d="M590 140 l8 14 M742 140 l-8 14" stroke="#ff9cc6" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(570 135)"><rect width="192" height="11" fill="url(#rmLace)"/></g>
 <g class="hot" data-k="album"><title>sticker album</title>
  <rect x="580" y="80" width="50" height="48" rx="6" fill="url(#gPink)" stroke="#fff" stroke-width="2" filter="url(#fSh)"/>
  <rect x="586" y="86" width="38" height="28" rx="4" fill="#fff"/><path d="M605 109 C598 103 595 100 595 97 C595 94 597.5 92 600 92 C602 92 604 93 605 95 C606 93 608 92 610 92 C612.5 92 615 94 615 97 C615 100 612 103 605 109Z" fill="#ff5fa2"/>
@@ -4857,6 +4878,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <circle cx="712" cy="104" r="2.6" fill="#3d2a35"/><circle cx="728" cy="104" r="2.6" fill="#3d2a35"/><circle cx="711" cy="103" r=".9" fill="#fff"/><circle cx="727" cy="103" r=".9" fill="#fff"/>
  <ellipse cx="706" cy="112" rx="5" ry="3" fill="#ffb3d1"/><ellipse cx="734" cy="112" rx="5" ry="3" fill="#ffb3d1"/><path d="M717 110 q3 3 6 0" stroke="#e0528c" stroke-width="1.5" fill="none"/>
  <path d="M720 88 C714 82 708 83 709 88 C708 93 714 94 720 88 C726 94 732 93 731 88 C732 83 726 82 720 88Z" fill="#ff8fc4" stroke="#e0528c" stroke-width="1"/></g></g>
+<g pointer-events="none"><use href="#rmRibbon" transform="translate(720 85) scale(0.41)"/><g stroke="#efaccd" fill="url(#gWhite)"><ellipse cx="705" cy="123" rx="8" ry="6"/><ellipse cx="735" cy="123" rx="8" ry="6"/></g></g>
 <g class="hot" data-k="mirror"><title>mirror</title>
  <ellipse cx="533" cy="380" rx="30" ry="6" fill="url(#gShadow)"/>
  <path d="M520 378 L546 378 M533 300 V378" stroke="#cfd0da" stroke-width="6" stroke-linecap="round"/>
@@ -4865,6 +4887,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <path d="M518 206 l18 -22 M516 232 l30 -36 M520 262 l22 -26" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
  <circle cx="563.0" cy="240.0" r="3.6" fill="url(#gPearl)"/><circle cx="562.3" cy="253.3" r="3.6" fill="url(#gPearl)"/><circle cx="560.4" cy="266.0" r="3.6" fill="url(#gPearl)"/><circle cx="557.3" cy="277.6" r="3.6" fill="url(#gPearl)"/><circle cx="553.1" cy="287.6" r="3.6" fill="url(#gPearl)"/><circle cx="548.0" cy="295.4" r="3.6" fill="url(#gPearl)"/><circle cx="542.3" cy="300.9" r="3.6" fill="url(#gPearl)"/><circle cx="536.1" cy="303.6" r="3.6" fill="url(#gPearl)"/><circle cx="529.9" cy="303.6" r="3.6" fill="url(#gPearl)"/><circle cx="523.7" cy="300.9" r="3.6" fill="url(#gPearl)"/><circle cx="518.0" cy="295.4" r="3.6" fill="url(#gPearl)"/><circle cx="512.9" cy="287.6" r="3.6" fill="url(#gPearl)"/><circle cx="508.7" cy="277.6" r="3.6" fill="url(#gPearl)"/><circle cx="505.6" cy="266.0" r="3.6" fill="url(#gPearl)"/><circle cx="503.7" cy="253.3" r="3.6" fill="url(#gPearl)"/><circle cx="503.0" cy="240.0" r="3.6" fill="url(#gPearl)"/><circle cx="503.7" cy="226.7" r="3.6" fill="url(#gPearl)"/><circle cx="505.6" cy="214.0" r="3.6" fill="url(#gPearl)"/><circle cx="508.7" cy="202.4" r="3.6" fill="url(#gPearl)"/><circle cx="512.9" cy="192.4" r="3.6" fill="url(#gPearl)"/><circle cx="518.0" cy="184.6" r="3.6" fill="url(#gPearl)"/><circle cx="523.7" cy="179.1" r="3.6" fill="url(#gPearl)"/><circle cx="529.9" cy="176.4" r="3.6" fill="url(#gPearl)"/><circle cx="536.1" cy="176.4" r="3.6" fill="url(#gPearl)"/><circle cx="542.3" cy="179.1" r="3.6" fill="url(#gPearl)"/><circle cx="548.0" cy="184.6" r="3.6" fill="url(#gPearl)"/><circle cx="553.1" cy="192.4" r="3.6" fill="url(#gPearl)"/><circle cx="557.3" cy="202.4" r="3.6" fill="url(#gPearl)"/><circle cx="560.4" cy="214.0" r="3.6" fill="url(#gPearl)"/><circle cx="562.3" cy="226.7" r="3.6" fill="url(#gPearl)"/>
  <path d="M533 172 C521 160 507 162 509 172 C507 182 521 184 533 172 C545 184 559 182 557 172 C559 162 545 160 533 172Z" fill="url(#gPink)" stroke="#e0528c" stroke-width="1.5"/><circle cx="533" cy="172" r="4" fill="#ff5fa2"/>
+<ellipse cx="533" cy="374" rx="21" ry="6" fill="url(#gPink)"/><use href="#rmRibbon" transform="translate(533 172) scale(0.92)"/><use href="#rmGlint" transform="translate(545 243) scale(1)"/>
 </g>
 <ellipse cx="672" cy="392" rx="110" ry="9" fill="url(#gShadow)"/>
 <rect x="572" y="262" width="206" height="18" rx="7" fill="url(#gWhite)" filter="url(#fSh)"/>
@@ -4873,7 +4896,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 <g fill="#ff8fc4" stroke="#e0528c" stroke-width="1"><path d="M613 299 c-3 -3 -5 -3 -5 -1 c0 2 3 3 5 5 c2 -2 5 -3 5 -5 c0 -2 -2 -2 -5 1Z"/><path d="M613 333 c-3 -3 -5 -3 -5 -1 c0 2 3 3 5 5 c2 -2 5 -3 5 -5 c0 -2 -2 -2 -5 1Z"/></g>
 <path d="M590 350 V388 M770 280 V388" stroke="#cfd0da" stroke-width="7" stroke-linecap="round"/>
 <g class="hot" data-k="computer"><title>computer</title>
- <rect x="626" y="172" width="112" height="88" rx="22" fill="url(#gPink)" stroke="#fff" stroke-opacity=".7" stroke-width="2" filter="url(#fSh)"/>
+ <path d="M636 185Q633 148 647 159L667 175M697 175L718 159Q731 148 728 185" fill="url(#gPink)" stroke="#de588f" stroke-width="2"/><path fill="#ee659e" d="M642 175l1-12 13 10M721 175l-1-12-12 10"/>
+<rect x="626" y="172" width="112" height="88" rx="22" fill="url(#gPink)" stroke="#fff" stroke-opacity=".7" stroke-width="2" filter="url(#fSh)"/>
  <path d="M636 186 Q680 170 724 186" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>
  <rect x="638" y="184" width="76" height="60" rx="12" fill="url(#gScreen)"/>
  <g opacity=".25" stroke="#000"><path d="M640 186 H712"/><path d="M640 189 H712"/><path d="M640 192 H712"/><path d="M640 195 H712"/><path d="M640 198 H712"/><path d="M640 201 H712"/><path d="M640 204 H712"/><path d="M640 207 H712"/><path d="M640 210 H712"/><path d="M640 213 H712"/><path d="M640 216 H712"/><path d="M640 219 H712"/><path d="M640 222 H712"/><path d="M640 225 H712"/><path d="M640 228 H712"/><path d="M640 231 H712"/><path d="M640 234 H712"/><path d="M640 237 H712"/><path d="M640 240 H712"/></g>
@@ -4882,27 +4906,42 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <circle cx="726" cy="196" r="4" fill="#7dffb8"/><circle cx="726" cy="214" r="5" fill="url(#gPearl)"/><circle cx="726" cy="230" r="5" fill="url(#gPearl)"/>
  <rect x="640" y="266" width="76" height="10" rx="4" fill="url(#gPinkS)" stroke="#e0528c" stroke-width="1"/>
  <g fill="#fff"><rect x="644" y="268" width="5" height="3" rx="1"/><rect x="651" y="268" width="5" height="3" rx="1"/><rect x="658" y="268" width="5" height="3" rx="1"/><rect x="665" y="268" width="5" height="3" rx="1"/><rect x="672" y="268" width="5" height="3" rx="1"/><rect x="679" y="268" width="5" height="3" rx="1"/><rect x="686" y="268" width="5" height="3" rx="1"/><rect x="693" y="268" width="5" height="3" rx="1"/><rect x="700" y="268" width="5" height="3" rx="1"/><rect x="707" y="268" width="5" height="3" rx="1"/></g>
+<use href="#rmRibbon" transform="translate(729 179) scale(0.49)"/><path d="M653 250H699" stroke="#c44f86" stroke-width="3" stroke-dasharray="2 3"/><ellipse cx="738" cy="270" rx="10" ry="6" fill="url(#gPink)" stroke="white"/><path d="M738 268v-4q21-12 0-26" fill="none" stroke="#df6299" stroke-width="1.6"/>
 </g>
 <g class="hot" data-k="lamp"><title>lamp</title>
- <circle class="lampglow" cx="598" cy="214" r="62" fill="url(#gLamp)"/>
+ <circle class="lampglow" pointer-events="none" cx="598" cy="214" r="62" fill="url(#gLamp)"/>
  <path d="M598 230 V262" stroke="#cfd0da" stroke-width="5"/>
  <ellipse cx="598" cy="261" rx="14" ry="5" fill="url(#gTeal)"/>
  <path d="M580 230 L587 194 L609 194 L616 230Z" fill="url(#gPinkS)" stroke="#e0528c" stroke-width="1.5" stroke-linejoin="round"/>
  <path d="M592 196 L589 228 M598 196 V228 M604 196 L607 228" stroke="#ff9cc6" stroke-width="1.2"/>
  <path d="M580 230 q4.5 5 9 0 q4.5 5 9 0 q4.5 5 9 0 q4.5 5 9 0" fill="#fff" stroke="#e0528c" stroke-width="1.2"/>
+<g transform="translate(580 228)"><rect width="36" height="11" fill="url(#rmLace)"/></g><use href="#rmRibbon" transform="translate(598 205) scale(0.5)"/>
 </g>
 <g class="hot" data-k="record"><title>record player</title>
  <ellipse cx="418" cy="396" rx="70" ry="8" fill="url(#gShadow)"/>
  <path d="M372 344 V388 M462 344 V388" stroke="#cfd0da" stroke-width="5" stroke-linecap="round"/>
- <path d="M356 300 L480 300 L470 286 L366 286Z" fill="url(#gPinkS)" stroke="#e0528c" stroke-width="1.5"/>
+ <g transform="translate(414 258)" stroke="#a05477" stroke-width="1.5" stroke-linejoin="round">
+<path d="M-57 25Q-60 12-43 8Q-25 6-7 10Q25-4 53 12Q59 15 55 25Z" fill="url(#gPinkS)"/>
+<path d="M-12 19C-12-13 13-29 36-14C50-6 48 15 39 20Z" fill="url(#gWhite)"/>
+<path d="M11-15Q17-13 17-4Q24-10 22-18M26-17Q32-13 31-7Q38-12 36-14" fill="#e2b7c4" stroke="none"/>
+<path d="M41 4Q60 22 18 18" fill="none" stroke-width="11" stroke-linecap="round"/><path d="M41 4Q60 22 18 18" fill="none" stroke="#ffedf6" stroke-width="8" stroke-linecap="round"/>
+<ellipse cx="-9" cy="19" rx="10" ry="5" fill="white"/><ellipse cx="-36" cy="19" rx="9" ry="5" fill="white"/>
+<path d="M-46 2L-45-22Q-44-26-30-14Q-24-16-15-14Q-4-26-3-22L0 2C4 26-50 26-46 2Z" fill="url(#gWhite)"/>
+<path fill="#ff9bbc" stroke="none" d="M-42-17L-34-11L-42-6ZM-6-17L-13-11L-6-6Z"/>
+<path d="M-38 2q5 5 9 0M-17 2q5 5 9 0M-27 7q2 4 4 0q2 4 4 0M-41 6l-10-2m11 5-9 2M-5 6l10-2M-5 9l10 2" fill="none" stroke-linecap="round"/>
+<path d="M-25 5h4l-2 2Z" fill="#f398ac"/><use href="#rmRibbon" transform="translate(-7 -12) scale(.34)" stroke-width="1"/>
+</g>
+<path d="M356 300 L480 300 L470 286 L366 286Z" fill="url(#gPinkS)" stroke="#e0528c" stroke-width="1.5"/>
  <rect x="356" y="300" width="124" height="46" rx="8" fill="url(#gPink)" stroke="#fff" stroke-opacity=".7" stroke-width="2" filter="url(#fSh)"/>
  <path d="M364 308 H472" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
  <g class="vinyl"><ellipse cx="410" cy="292" rx="34" ry="8" fill="url(#gVinyl)"/><ellipse class="groove" cx="410" cy="292" rx="24" ry="5.5" fill="none" stroke="#6a5a72" stroke-width="1.3"/><ellipse cx="410" cy="292" rx="9" ry="2.4" fill="#ff8fc4"/></g>
  <path d="M464 284 L450 290 L438 294" stroke="url(#gSilver)" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="464" cy="284" r="3.5" fill="url(#gPearl)"/>
  <g fill="#fff" opacity=".85"><circle cx="372" cy="330" r="7"/><circle cx="464" cy="330" r="7"/></g><g fill="#ff5fa2"><circle cx="372" cy="330" r="3"/><circle cx="464" cy="330" r="3"/></g>
- <text x="418" y="334" text-anchor="middle" class="pt sm" fill="#fff">♪ $EADIVE FM</text>
+ <rect x="384" y="315" width="68" height="5" rx="2" fill="#963565"/><path d="M386 317.5h64" stroke="#8afdef" stroke-width="2" stroke-dasharray="3 2"/>
+<text x="418" y="334" text-anchor="middle" class="pt sm" fill="#fff">♪ $EADIVE FM</text>
 </g>
 <path d="M420 452 C330 420 300 392 320 374 C338 358 380 366 420 384 C460 366 502 358 520 374 C540 392 510 420 420 452Z" fill="url(#gTeal)" stroke="#fff" stroke-width="5" stroke-dasharray="1 7" stroke-linecap="round" opacity=".9"/>
+<path d="M420 441Q308 399 331 382Q346 368 420 395Q494 368 509 382Q532 399 420 441Z" fill="none" stroke="#eaffff" stroke-width="2" stroke-dasharray="4 3"/><use href="#rmPaw" transform="translate(420 419) scale(1.5)"/><use href="#rmGlint" transform="translate(372 396) scale(1)"/><use href="#rmGlint" transform="translate(468 396) scale(1)"/>
 <g class="hot" data-k="bed"><title>bed</title>
  <ellipse cx="190" cy="398" rx="170" ry="12" fill="url(#gShadow)"/>
  <path d="M36 300 C30 238 58 206 100 206 C126 206 140 222 146 238 C152 222 166 206 192 206 C234 206 262 238 256 300Z" fill="url(#gPink)" stroke="#fff" stroke-width="3" filter="url(#fSh)"/>
@@ -4919,7 +4958,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <path d="M140 316 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0" fill="#fff" stroke="#f3c3d6" stroke-width="1"/>
  <path d="M200 282 C192 272 178 274 180 282 C178 290 192 292 200 282Z M200 282 C208 272 222 274 220 282 C222 290 208 292 200 282Z" fill="url(#gTeal)" stroke="#1fa89f" stroke-width="1.2"/><circle cx="200" cy="282" r="3.5" fill="#39C5BB"/>
  <path d="M248 276 C238 268 232 262 232 256 C232 250 236 247 241 247 C244.5 247 247 249 248 252 C249 249 251.5 247 255 247 C260 247 264 250 264 256 C264 262 258 268 248 276Z" fill="url(#gPink)" stroke="#fff" stroke-width="2" filter="url(#fSh)"/>
- <g class="zzz" opacity="0"><text x="80" y="268" class="pt">z</text><text x="94" y="252" class="pt">z</text><text x="110" y="234" class="pt">Z</text></g>
+ <g transform="translate(32 350)"><rect width="324" height="11" fill="url(#rmLace)"/></g><use href="#rmRibbon" transform="translate(146 240) scale(1.08)"/><path d="M51 292Q91 310 134 292" fill="none" stroke="#ffa6c7" stroke-width="2" stroke-dasharray="4 2"/>
+<g class="zzz" opacity="0"><text x="80" y="268" class="pt">z</text><text x="94" y="252" class="pt">z</text><text x="110" y="234" class="pt">Z</text></g>
 </g>
 <g class="hot" data-k="puffy"><title>puffy</title><g transform="rotate(-10 300 260)" filter="url(#fSh)">
  <circle cx="300" cy="226" r="6" fill="none" stroke="url(#gSilver)" stroke-width="3"/>
@@ -4927,7 +4967,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <rect x="285" y="248" width="30" height="24" rx="6" fill="#bfe6df" stroke="#1fa89f" stroke-width="2.5"/>
  <g fill="#ff9cc6"><rect x="294" y="255" width="12" height="9" rx="1"/></g><g fill="#0b4f4a"><rect x="296" y="257" width="2" height="2"/><rect x="302" y="257" width="2" height="2"/><rect x="298" y="261" width="4" height="1"/></g>
  <circle cx="291" cy="283" r="3.5" fill="url(#gBtn)"/><circle cx="300" cy="286" r="3.5" fill="url(#gBtn)"/><circle cx="309" cy="283" r="3.5" fill="url(#gBtn)"/>
- <ellipse cx="290" cy="242" rx="7" ry="3.5" fill="#fff" opacity=".7" transform="rotate(-25 290 242)"/></g></g>
+ <rect x="282" y="245" width="36" height="30" rx="8" fill="none" stroke="#fff" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="2.6"/><use href="#rmRibbon" transform="translate(315 241) scale(0.35)"/>
+<ellipse cx="290" cy="242" rx="7" ry="3.5" fill="#fff" opacity=".7" transform="rotate(-25 290 242)"/></g></g>
 <path class="spk" d="M232 33 C233 39 233 39 239 40 C233 41 233 41 232 47 C231 41 231 41 225 40 C231 39 231 39 232 33Z" fill="#fff"/>
 <path class="spk" d="M560 56 C561 61 561 61 566 62 C561 63 561 63 560 68 C559 63 559 63 554 62 C559 61 559 61 560 56Z" fill="#fff"/>
 <path class="spk" d="M770 193 C771 199 771 199 777 200 C771 201 771 201 770 207 C769 201 769 201 763 200 C769 199 769 199 770 193Z" fill="#fff"/>
