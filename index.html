@@ -1397,8 +1397,7 @@ window.onYouTubeIframeAPIReady = () => {
 };
 if (location.protocol === 'file:') {
   // YouTube refuses to play inside a page opened straight from a file
-  tvEl.querySelector('.tv-msg').textContent = '♡ open me from my link ♡';
-  console.warn('YouTube embeds only work when this page is opened from a web address (e.g. your Netlify link), not as a file.');
+  console.warn('YouTube embeds only work when this page is opened from a web address (e.g. your GitHub Pages link), not as a file.');
 }
 {
   const tag = document.createElement('script');
@@ -3212,7 +3211,36 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   /* The live controls sit above the illustrated cases. */
   #remote { background: url("desktop.webp") 63.7813% 65.8802% / 1105.3435% 418.4971% no-repeat #f48bbd; box-shadow: inset 0 0 0 1px #cd558c, 0 7px 13px #aa397645; }
   #remote .pad button:not(:active):not(.down) { background: linear-gradient(#fff,#ffecf7 45%,#f6afd4 90%,#fff); box-shadow: 0 2px #b74478,0 0 0 1px #fff9; }
-  #deco .pet .egg, .pet-dev { background: url("desktop.webp") 3.1897% 67.0232% / 502.7778% 444.1718% no-repeat; border-color: transparent; box-shadow: none; filter: drop-shadow(0 5px 6px #ac396540); }
+  /* High-resolution shell and inset mint glass. The live canvas stays pixel sharp. */
+  #deco .pet .egg, .pet-dev {
+    background: url("cases.webp") left center / 193.94% 100% no-repeat padding-box;
+    border-radius: 0; border-color: transparent; box-shadow: none;
+    filter: drop-shadow(0 5px 6px #ac396540);
+  }
+  #deco .pet .lcd, .pet-dev .pd-lcd {
+    box-sizing: border-box; overflow: hidden; isolation: isolate;
+    top: 23%; width: 64%; height: 43%; border-radius: 19% / 23%;
+    background: linear-gradient(145deg,#e5fff8,#afeee1 55%,#8bdad1);
+    box-shadow: inset 0 0 0 2px #418e98,inset 0 3px 6px #15536555,0 0 0 1px #fff,0 1px 0 2px #e377ad;
+  }
+  #deco .pet .lcd::after, .pet-dev .pd-lcd::after {
+    content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background:linear-gradient(126deg,#fff5 5%,transparent 25%,#fff3 26% 29%,transparent 30% 82%,#fff3);
+  }
+  #deco .pet canvas { width: 89%; height: auto; max-height: 90%; object-fit: contain; }
+  .pet-dev .pd-lcd {
+    left: 18%; right: auto; padding: 3.5% 4% 3%;
+    box-shadow: inset 0 0 0 1cqw #539da4,inset 0 2cqw 3cqw #23557644,
+      0 0 0 .6cqw #fff,0 0 0 1.35cqw #d076a4,0 0 0 1.85cqw #fff9,0 1.6cqw 2cqw #bc55874d;
+  }
+  .pet-dev .pd-screen { grid-template: minmax(0,1fr) / minmax(0,1fr); }
+  .pet-dev .pd-screen canvas { object-fit: contain; }
+  .pet-dev .pd-icons, .pet-dev .pd-text { flex: none; }
+  .pet-dev .pd-btns { top: 69%; }
+  .pet-dev .pd-logo { bottom: 4%; }
+  #deco .pet .btns i, .pet-dev .pd-btns button {
+    background: radial-gradient(ellipse at 32% 18%,white 0 6%,transparent 15%),radial-gradient(circle at 50% 34%,#bffff5,#37d7cc 49%,#15878f 68%,#ffedf9 73%,#b84e90 82%);
+  }
   #deco .pet .egg::before, .pet-dev::before { border-color: #fa96c9; box-shadow: inset 1px 1px 2px white,0 0 0 1px white; }
   #y2k .cd { background: url("charms.webp") 97.9983% 4.3330% / 554.1502% 457.9592% no-repeat; }
 </style>
@@ -3485,7 +3513,37 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     font-size: 24px; color: #ff3f93; background: linear-gradient(180deg, #b9f3ee, #39C5BB); border: 3px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
   .diary.book .bcover .cs { position: absolute; left: 22%; bottom: 14%; font-size: 48px; line-height: 1; color: #fff6c9; text-shadow: 0 0 14px #fff; animation: twinkle 2.2s ease-in-out infinite; }
   .diary.book .bcover .cg { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.7) 48%, transparent 60%); translate: -130% 0; animation: shine 3.6s ease-in-out infinite; }
-  #journal .jfront, .diary.book .bcover .bf { background: url("desktop.webp") 34.7458% 65.8802% / 540.2985% 418.4971% no-repeat #ffa6cf; box-shadow: inset 0 0 3px #fff; outline: none; }
+  /* Match the lining, front and reverse throughout the existing page turns. */
+  #journal .jfront, .diary.book .bcover .bf, .diary.book .bcover .bb {
+    background: url("cases.webp") 98.64% 50% / 211.57% 102.4% no-repeat padding-box #ffa6cf;
+    box-shadow: inset 0 0 3px white; outline: none;
+  }
+  .diary.book::before, .diary.book::after {
+    background: linear-gradient(#ffdfef55,#ed70ac33),url("cases.webp") 96% 50% / 232% 104% no-repeat #ff95c3;
+    border-color:#ffecfa; outline: none;
+  }
+  .diary.book .bpage, .diary.book .bflip {
+    background:
+      radial-gradient(circle at 18px 13px,#fff 1px,#ed8cb8 2px,#fff 3px,transparent 4px) 0 0/100% 52px repeat-y,
+      linear-gradient(90deg,#ffd4ea80,transparent 32px,#ee85b7 32px,#ffbedb 34px,transparent 34px),
+      repeating-linear-gradient(transparent 0 25px,#59c8bd55 25px 26px),
+      linear-gradient(115deg,#fff4fb,#fff 42%,#ffeff8);
+    background-attachment: local;
+  }
+  .diary.book .bspine i {
+    border:1px solid #ab879c; background:linear-gradient(#fff,#c0bacb 20%,#fff 44%,#8d728c 76%,#fff);
+    box-shadow:0 2px 3px #9a4c7b66;
+  }
+  .diary.book .bspine i::before, .diary.book .bspine i::after {
+    content:""; display:block; width:6px; height:6px; border-radius:50%; margin:1px;
+    background:radial-gradient(circle at 35% 25%,#fff,#ffd8e7 35%,#9e5d84 75%);
+  }
+  .diary.book .bspine i::before { float:left; }
+  .diary.book .bspine i::after { float:right; }
+  .diary.book .bnav button { background: radial-gradient(ellipse at 35% 15%,#cffff9,#2bc6bf 48%,#127b87 86%); }
+  .diary.book .bnav { text-shadow:0 1px 2px #971353,0 0 4px #b4156e; }
+  .diary.book .ribbon { background:linear-gradient(90deg,#267f8d,#42c9c1 12%,#fff 16%,#8af3e3 22%,#39bcb8 80%,#fff 86%,#218f98 90%); }
+  .diary.book .bcover .ct, #journal .jtitle { text-shadow:0 2px 1px #b42e6b,0 0 6px #c73a82; }
   #journal .jlock, .diary.book .bcover .cl { background: url("desktop.webp") 96.7270% 66.2385% / 504.5296% 404.4693% no-repeat; color: transparent; border-color: transparent; box-shadow: none; text-shadow: none; }
   .diary.book .bcover .bb { opacity: 0; }
   /* the swing is symmetric (ease-in-out), so the faces swap exactly at the half-way (edge-on) point */
