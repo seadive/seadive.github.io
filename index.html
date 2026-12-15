@@ -3397,9 +3397,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     #journal .jpen::before { font-size: 10px; top: -9px; }
   }
   /* ---------- the open diary: the pink journal grows into a real two-page notebook ---------- */
-  .diary.book { position: relative !important; left: auto !important; top: auto !important; translate: none !important;
+  .diary.book { position: relative !important; left: auto !important; top: auto !important; translate: none !important; isolation: isolate;
     width: min(94vw, 780px); height: min(84vh, 540px); display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 10px; box-sizing: border-box;
-    border-radius: 14px 20px 20px 14px;
+    border-radius: 14px 20px 20px 14px; background: none; border: 3px solid transparent; box-shadow: none; }
+  /* the book's own pink cover lives on ::before so it can be revealed half by half */
+  .diary.book::before { content: ""; position: absolute; inset: -3px; z-index: -1; border-radius: inherit; pointer-events: none;
     background:
       radial-gradient(circle, rgba(255,255,255,.95) 0 1px, transparent 1.8px) 0 0 / 14px 14px,
       radial-gradient(circle, rgba(255,240,250,.7) 0 1px, transparent 1.6px) 7px 8px / 11px 11px,
@@ -3448,28 +3450,42 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   @keyframes flipNext { to { transform: rotateY(-180deg); } }
   @keyframes flipPrev { to { transform: rotateY(180deg); } }
   .diary.book .bstk { position: absolute; z-index: 6; font-size: 22px; color: #fff6c9; text-shadow: 0 0 6px #fff, 0 0 2px #ff5fa2; pointer-events: none; animation: twinkle 2.4s ease-in-out infinite; }
-  /* closed front cover: same look as the little diary, sits over the right page and swings open on the spine */
-  .diary.book .bcover { position: absolute; z-index: 8; left: 50%; right: -3px; top: -3px; bottom: -3px; transform-origin: 0 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-    border-radius: 8px 22px 22px 8px; overflow: hidden; pointer-events: none;
+  /* closed front cover: same look as the little diary. It sits over the right page and swings open on the spine;
+     its inside (back face) lands on the left half, then the left page fades in on top of it. */
+  .diary.book .bcover { position: absolute; z-index: 8; left: 50%; right: -3px; top: -3px; bottom: -3px; transform-origin: 0 50%; transform-style: preserve-3d; pointer-events: none;
+    transform: perspective(2000px) rotateY(0deg); transition: opacity .1s; }
+  .diary.book .bcover > div { position: absolute; inset: 0; border-radius: 8px 22px 22px 8px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .diary.book .bcover .bf {
     background:
       radial-gradient(circle, rgba(255,255,255,.95) 0 2px, transparent 3px) 0 0 / 22px 22px,
       radial-gradient(circle, rgba(255,240,250,.7) 0 1.5px, transparent 2.6px) 10px 12px / 17px 17px,
       linear-gradient(160deg, #ffc2dd, #ff7eb6 55%, #f1589b);
     border: 4px solid #fff; box-shadow: inset 22px 0 0 rgba(214,58,134,.35), inset 0 -14px 24px rgba(170,30,100,.25), 0 22px 50px rgba(150,40,90,.42);
-    outline: 3px dashed rgba(255,255,255,.85); outline-offset: -18px;
-    transition: transform .6s cubic-bezier(.45,.05,.35,1), opacity .1s; }
+    outline: 3px dashed rgba(255,255,255,.85); outline-offset: -18px; }
+  .diary.book .bcover .bb { transform: rotateY(180deg); border-radius: 22px 8px 8px 22px; border: 4px solid #fff;
+    background: radial-gradient(circle, rgba(255,255,255,.8) 0 1.5px, transparent 2.4px) 0 0 / 18px 18px, linear-gradient(200deg, #ffd9ea, #ffb3d6); box-shadow: inset -18px 0 24px -10px rgba(170,30,100,.3); }
   .diary.book .bcover .ct { position: absolute; left: 14%; right: 18%; top: 15%; text-align: center; font: 700 clamp(34px, 8vw, 58px)/1.05 var(--y2k-font); color: #fff;
     text-shadow: 0 3px 0 #d63a86, 0 0 16px rgba(214,58,134,.6); letter-spacing: .03em; }
   .diary.book .bcover .cl { position: absolute; right: -2px; top: 50%; translate: 0 -50%; width: 40px; height: 56px; border-radius: 12px; display: grid; place-items: center;
     font-size: 24px; color: #ff3f93; background: linear-gradient(180deg, #b9f3ee, #39C5BB); border: 3px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
   .diary.book .bcover .cs { position: absolute; left: 22%; bottom: 14%; font-size: 48px; line-height: 1; color: #fff6c9; text-shadow: 0 0 14px #fff; animation: twinkle 2.2s ease-in-out infinite; }
   .diary.book .bcover .cg { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.7) 48%, transparent 60%); translate: -130% 0; animation: shine 3.6s ease-in-out infinite; }
-  .diary.book.opened .bcover { transform: perspective(2000px) rotateY(-180deg); opacity: 0; transition: transform .6s cubic-bezier(.45,.05,.35,1), opacity .2s .4s; }
-  /* while shut only the cover shows; the open spread fades in as the cover swings */
-  .diary.book > :not(.bcover) { transition: opacity .35s .12s; }
-  .diary.book { transition: background-color .3s, border-color .3s, box-shadow .35s .1s, outline-color .3s; }
-  .diary.book.shut { background: transparent; border-color: transparent; outline-color: transparent; box-shadow: none; }
-  .diary.book.shut > :not(.bcover) { opacity: 0; transition: none; }
+  .diary.book .bcover .bb { opacity: 0; }
+  /* the swing is symmetric (ease-in-out), so the faces swap exactly at the half-way (edge-on) point */
+  .diary.book.opened .bcover { animation: cvOpen .6s ease-in-out forwards; opacity: 0; transition: opacity .25s .62s; }
+  .diary.book.opened .bcover .bf { animation: faceOut .6s linear forwards; }
+  .diary.book.opened .bcover .bb { animation: faceIn .6s linear forwards; }
+  .diary.book.closing .bcover { animation: cvOpen .6s ease-in-out reverse both; }
+  .diary.book.closing .bcover .bf { animation: faceOut .6s linear reverse both; }
+  .diary.book.closing .bcover .bb { animation: faceIn .6s linear reverse both; }
+  @keyframes cvOpen { from { transform: perspective(2000px) rotateY(0deg); } to { transform: perspective(2000px) rotateY(-180deg); } }
+  @keyframes faceOut { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes faceIn { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  /* parts that only exist on the left half / outside the cover stay hidden while the book is shut */
+  .diary.book .bpage.l, .diary.book .bspine, .diary.book .bnav, .diary.book .bstk, .diary.book .bx { transition: opacity .25s .55s; }
+  .diary.book.shut .bpage.l, .diary.book.shut .bspine, .diary.book.shut .bnav, .diary.book.shut .bstk, .diary.book.shut .bx { opacity: 0; transition: opacity .12s; }
+  .diary.book::before { clip-path: inset(-60px -60px -60px -60px); transition: clip-path 0s .58s; }
+  .diary.book.shut::before { clip-path: inset(0 0 0 50%); transition: clip-path 0s .58s; }
   @media (max-width: 640px) {
     .diary.book { height: min(80vh, 560px); padding: 14px 12px 10px; }
     .diary.book .bpages { grid-template-columns: 1fr; }
@@ -3478,6 +3494,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     .diary.book .bflip { width: 100%; left: 0 !important; transform-origin: 0 50% !important; }
     .diary.book .ribbon { right: 10%; }
     .diary.book .bcover { left: -3px; }
+    .diary.book.shut::before { clip-path: inset(-60px -60px -60px -60px); }
+    .diary.book.shut .bpage.l, .diary.book.shut .bnav { opacity: 1; }
   }
 </style>
 <div id="status" class="tap" title="read my diary ♡">
@@ -3579,7 +3597,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const ov = document.createElement('div');
     ov.className = 'game-overlay diary-ov';
     ov.innerHTML = `<div class="diary book shut" role="dialog" aria-label="$EADIVE's diary">
-      <div class="bcover"><span class="ct">my<br>diary</span><span class="cl">♥</span><span class="cs">✦</span><span class="cg"></span></div>
+      <div class="bcover"><div class="bf"><span class="ct">my<br>diary</span><span class="cl">♥</span><span class="cs">✦</span><span class="cg"></span></div><div class="bb"></div></div>
       <button class="bx" type="button" title="close">×</button>
       <div class="bpages"><div class="bpage l"></div><div class="bspine">${'<i></i>'.repeat(13)}</div><div class="bpage r"></div><div class="ribbon"></div></div>
       <div class="bnav"><button class="newer" type="button" title="newer">◂</button><span class="pg"></span><button class="older" type="button" title="older">▸</button></div>
@@ -3626,15 +3644,14 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       const win = ov.querySelector('.diary');
       const done = () => { ov.remove(); journal.classList.remove('open'); journal.style.opacity = ''; };
       // the cover swings shut first, then the closed book shrinks back onto the little diary
-      win.classList.remove('opened');
+      win.classList.remove('opened'); win.classList.add('shut', 'closing');
       setTimeout(() => {
-        win.classList.add('shut');
         const from = journalFlip(win);
         ov.style.transition = 'background-color .3s'; ov.style.backgroundColor = 'transparent';
         if (from && win.animate) {
           win.animate([{ transform: 'none' }, { transform: from }], { duration: 340, easing: 'cubic-bezier(.55,0,.75,.3)', fill: 'forwards' }).onfinish = done;
         } else done();
-      }, 520);
+      }, 620);
     };
     const onKey = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' && spread < spreads() - 1) turn(1); else if (e.key === 'ArrowLeft' && spread > 0) turn(-1); e.stopPropagation(); };
     ov.querySelector('.newer').onclick = () => turn(-1);
@@ -3677,7 +3694,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     window.y2kFound && window.y2kFound('diary'); 
     if (busy || document.querySelector('.diary-ov')) return;
     busy = true;
-    journal.classList.add('open');
     if (document.getElementById('mute').title === 'Sound on') {
       try {
         const c = new (window.AudioContext || window.webkitAudioContext)(), t = c.currentTime;
@@ -4307,6 +4323,20 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 .pw > .bar b { font-weight: 400; display: flex; gap: 2px; }
   #page2 .pw > .bar b i { font-style: normal; width: 13px; height: 11px; display: grid; place-items: center; font-size: 8px; color: #3d2a35; background: #f3e9ef; border: 1px solid; border-color: #fff #8a6f7d #8a6f7d #fff; }
   #page2 .pw .in { margin: 4px; padding: 10px; background: #fff; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
+  /* masonry: a stretched window fills down to the tallest column, its content stays centred */
+  #page2 .pw.stretch { display: flex; flex-direction: column; }
+  #page2 .pw.stretch > .in { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  /* tap a window's title (or its name in the list above) and it floats up to the centre of the screen */
+  #page2 .sub a { color: inherit; text-decoration: none; cursor: pointer; padding: 2px 3px; border-radius: 6px; border-bottom: 1px dashed rgba(26,125,118,.45); }
+  #page2 .sub a:hover { color: #fff; background: linear-gradient(90deg, #ff5fa2, #39C5BB); border-bottom-color: transparent; }
+  #page2 .pw > .bar, #page2 #tweets > .bar { cursor: pointer; }
+  .pw-dim { position: fixed; inset: 0; z-index: 60; background: rgba(255,220,236,.5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: pwDim .3s ease-out; }
+  .pw-dim.out { opacity: 0; transition: opacity .3s; }
+  @keyframes pwDim { from { opacity: 0; } }
+  #page2 .pw-focus, #page2 .wins.mas > .pw-focus, #page2 #tweets.pw-focus { position: fixed !important; z-index: 61; left: 50% !important; top: 50% !important; translate: -50% -50%; margin: 0 !important;
+    width: min(94vw, var(--fw, 560px)) !important; min-height: 0 !important; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+    box-shadow: 1px 1px 0 #3d2a35, 10px 14px 0 rgba(255,95,162,.35), 0 24px 60px rgba(150,40,90,.35) !important; }
+  #page2 .pw-focus > .bar { position: sticky; top: 0; z-index: 2; }
   #page2 .btn98 { display: inline-block; padding: 4px 10px; font: 10px var(--pix-font); color: #b01e66; text-decoration: none; background: #f8eef3; cursor: inherit;
     border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; }
   #page2 .btn98:active { border-color: #8a6f7d #fff #fff #8a6f7d; }
@@ -4463,7 +4493,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 <div id="page2" aria-label="more of my page">
   <div class="tab"><span class="more"><i>▾</i> scroll for more ♡ <i>▾</i></span></div>
   <h2>♡ $EADIVE's world ♡</h2>
-  <div class="sub">✧ about me · tweets · diary · music · shrine · pics · arcade ✧</div>
+  <div class="sub">✧ <a data-go="p2about">about me</a> · <a data-go="tweets">tweets</a> · <a data-go="p2diary">diary</a> · <a data-go="p2music">music</a> · <a data-go="p2shrine">shrine</a> · <a data-go="p2photos">pics</a> · <a data-go="p2arcade">arcade</a> ✧</div>
   <div class="wins">
     <section class="pw" id="p2about"><div class="bar"><span>about.exe ♡</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"></div></section>
     <div class="slot" id="p2tweets"></div>
@@ -4622,11 +4652,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     font: 12px/1.5 var(--y2k-font); color: #b01e66; animation: rmPaper .5s ease-out; }
 
   /* scroll-triggered stickers that pop onto the windows' left edge */
-  #page2 .sstk { position: absolute; z-index: 3; left: -16px; width: 32px; pointer-events: none; rotate: var(--r, -8deg); scale: 0; transition: scale .5s cubic-bezier(.2,.9,.3,1.6); }
-  #page2 .sstk.in { scale: 1; }
-  #page2 .sstk svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 3px rgba(150,40,90,.3)); }
-  @media (max-width: 680px) { #page2 .sstk { left: -10px; width: 24px; } }
-  @media (prefers-reduced-motion: reduce) { #page3 *, #page2 .sstk { animation: none !important; transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { #page3 * { animation: none !important; transition: none !important; } }
 </style>
   <!-- ============ page 3: $EADIVE's room + play corner + the bottom of the internet ============ -->
   <div id="page3">
@@ -4808,7 +4834,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     </div>
 
     <h2>♡ play corner ♡</h2>
-    <div class="sub">✧ fortune · dress-up miku · sticker book · mood ring · piano ✧</div>
+    <div class="sub">✧ <a data-go="p3fortune">fortune</a> · <a data-go="p3dress">dress-up miku</a> · <a data-go="p3book">sticker book</a> · <a data-go="p3ring">mood ring</a> · <a data-go="p3piano">piano</a> ✧</div>
     <div class="wins w2">
       <section class="pw" id="p3fortune"><div class="bar"><span>fortune.exe ✿</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
         <button class="cookie" type="button" aria-label="crack the fortune cookie"><svg viewBox="0 0 120 80"><defs><linearGradient id="ckG" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#e9a540"/></linearGradient></defs><ellipse cx="60" cy="76" rx="40" ry="4" fill="#b4386f" opacity=".15"/><path class="ck-l" d="M60 70 C30 72 6 56 8 36 C10 18 32 8 52 14 C46 28 50 52 60 70Z" fill="url(#ckG)" stroke="#fff" stroke-width="2.5"/><path class="ck-r" d="M60 70 C90 72 114 56 112 36 C110 18 88 8 68 14 C74 28 70 52 60 70Z" fill="url(#ckG)" stroke="#fff" stroke-width="2.5"/><path d="M60 22 C66 34 66 50 60 66" stroke="#ff8fc4" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M24 34 C30 30 36 30 40 32 M80 32 C86 30 92 30 98 34" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/></svg></button>
@@ -5222,22 +5248,30 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   items.forEach((el, i) => { if (i % 3 === 1) el.classList.add('alt'); });
   const GAP = 26;
   function layout() {
+    if (wins.querySelector('.pw-focus')) return;   // a window is popped out to the centre: hold everything still
     const w = innerWidth, n = w > 1100 ? 3 : w > 680 ? 2 : 1;
     if (n === 1) {
       wins.classList.remove('mas'); wins.style.height = '';
-      items.forEach((el) => { el.style.left = el.style.top = el.style.width = ''; });
+      items.forEach((el) => { el.style.left = el.style.top = el.style.width = el.style.minHeight = ''; el.classList.remove('stretch'); });
       return;
     }
     const cs = getComputedStyle(wins), pl = parseFloat(cs.paddingLeft), inner = wins.clientWidth - pl - parseFloat(cs.paddingRight);
-    const colW = (inner - GAP * (n - 1)) / n, tot = Array(n).fill(0);
+    const colW = (inner - GAP * (n - 1)) / n, tot = Array(n).fill(0), last = Array(n).fill(null);
     wins.classList.add('mas');
-    items.forEach((el) => { el.style.width = colW + 'px'; });
+    items.forEach((el) => { el.style.width = colW + 'px'; el.style.minHeight = ''; el.classList.remove('stretch'); });
     items.forEach((el) => {
       const c = tot.indexOf(Math.min(...tot));
       el.style.left = (pl + c * (colW + GAP)) + 'px'; el.style.top = tot[c] + 'px';
       tot[c] += el.offsetHeight + (el.offsetHeight ? GAP : 0);
+      if (el.offsetHeight) last[c] = el;
     });
-    wins.style.height = Math.max(...tot) + 'px';
+    // even bottoms: the last window in each shorter column grows down to the tallest column
+    const max = Math.max(...tot);
+    last.forEach((el, c) => {
+      if (!el || !el.classList.contains('pw') || max - tot[c] < 8) return;
+      el.classList.add('stretch'); el.style.minHeight = (el.offsetHeight + max - tot[c]) + 'px';
+    });
+    wins.style.height = max + 'px';
   }
   let raf = 0;
   const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); };
@@ -5592,19 +5626,58 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     if (k) play(k);
   });
 
-  /* ---------------- scroll-in stickers on page 2 windows ---------------- */
-  const SS = ['heart', 'bow', 'star', 'cherry', 'sparkle', 'butterfly', 'heart teal', 'flower', 'candy', 'heart purple', 'chick', 'bubble'];
-  let ssI = 0;
-  const ssObs = new IntersectionObserver((en) => en.forEach((x) => {
-    if (!x.isIntersecting) return;
-    ssObs.unobserve(x.target);
-    const s = document.createElement('span');
-    s.className = 'sstk'; s.innerHTML = art(SS[ssI++ % SS.length]);
-    s.style.top = `${18 + Math.random() * 40}%`; s.style.setProperty('--r', `${(Math.random() * 30 - 15).toFixed(0)}deg`);
-    x.target.appendChild(s);
-    requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('in')));
-  }), { threshold: 0.35 });
-  document.querySelectorAll('#page2 .pw').forEach((p) => ssObs.observe(p));
+  /* ---------------- tap a window's title (or its name in the list) to pop it up to the centre ---------------- */
+  // The window itself is lifted with position: fixed (never moved in the DOM, so tweets / music embeds don't reload).
+  // A spacer keeps its spot so nothing else on the page shifts while it's up.
+  let focused = null;
+  const page2 = document.getElementById('page2');
+  const winFor = (id) => (id === 'tweets' ? document.getElementById('tweets') : document.getElementById(id));
+  function focusWin(w) {
+    if (!w || focused) return;
+    const r0 = w.getBoundingClientRect();
+    const spacer = document.createElement('div');
+    spacer.className = 'pw-spacer';
+    spacer.style.cssText = `height:${w.offsetHeight}px;margin:${getComputedStyle(w).margin};` + (w.style.left ? `position:absolute;left:${w.style.left};top:${w.style.top};width:${w.style.width}` : '');
+    w.after(spacer);
+    const dim = document.createElement('div'); dim.className = 'pw-dim';
+    page2.appendChild(dim);
+    w.style.setProperty('--fw', Math.round(Math.max(r0.width * 1.3, 520)) + 'px');
+    w.classList.add('pw-focus');
+    const xb = w.querySelector(':scope > .bar b i:last-child, :scope > .bar b');
+    const r1 = w.getBoundingClientRect();
+    // grow from where it was sitting
+    w.animate([{ transform: `translate(${r0.left + r0.width / 2 - (r1.left + r1.width / 2)}px, ${r0.top + r0.height / 2 - (r1.top + r1.height / 2)}px) scale(${r0.width / r1.width})` }, { transform: 'none' }],
+      { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1.08)' });
+    if (soundOn()) blip(990, .08, 'sine', .05);
+    const onKey = (e) => { if (e.key === 'Escape') unfocus(); };
+    const onX = (e) => { e.stopPropagation(); unfocus(); };
+    if (xb) xb.addEventListener('click', onX);
+    dim.addEventListener('click', () => unfocus());
+    addEventListener('keydown', onKey);
+    focused = { w, spacer, dim, r0, onKey, xb, onX };
+  }
+  function unfocus() {
+    if (!focused || focused.closing) return;
+    const f = focused; f.closing = true;
+    removeEventListener('keydown', f.onKey); if (f.xb) f.xb.removeEventListener('click', f.onX);
+    const r1 = f.w.getBoundingClientRect(), r0 = f.spacer.getBoundingClientRect();
+    f.dim.classList.add('out');
+    let fin = false;
+    const done = () => { if (fin) return; fin = true; f.w.classList.remove('pw-focus'); f.w.style.removeProperty('--fw'); f.spacer.remove(); f.dim.remove(); focused = null; };
+    setTimeout(done, 330);   // in case a busy frame delays the animation's finish event
+    f.w.animate([{ transform: 'none' }, { transform: `translate(${r0.left + r0.width / 2 - (r1.left + r1.width / 2)}px, ${r0.top + r0.height / 2 - (r1.top + r1.height / 2)}px) scale(${r0.width / r1.width})` }],
+      { duration: 280, easing: 'cubic-bezier(.5,0,.75,.4)' }).onfinish = done;
+  }
+  // title bars: tap to pop up / put back (the × on a popped-up window puts it back)
+  page2.addEventListener('click', (e) => {
+    const go = e.target.closest('.sub a[data-go]');
+    if (go) { e.preventDefault(); const w = winFor(go.dataset.go); if (focused && focused.w !== w) { unfocus(); setTimeout(() => focusWin(w), 300); } else focusWin(w); return; }
+    const bar = e.target.closest('#page2 .pw > .bar, #page2 #tweets > .bar');
+    if (!bar || e.target.closest('a, button, input')) return;
+    const w = bar.parentElement;
+    if (focused && focused.w === w) unfocus(); else if (!focused) focusWin(w);
+  });
+  window.y2kFocusWin = (id) => focusWin(winFor(id));
 
   /* ---------------- the bottom of the internet ---------------- */
   const bot = $('#bottom'), sky = bot.querySelector('.bsky');
