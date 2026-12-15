@@ -2880,7 +2880,55 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status .rows .st::after { content: "▌"; color: #ff5fa2; animation: blinkie 1s steps(1) infinite; margin-left: 1px; }
   #status .upd { font-size: 8px; color: #9b7d8c; text-align: right; padding: 0 8px 5px; }
 
-  .diary-ov { background: rgba(255, 220, 236, .45) !important; }
+  .diary-ov { background-color: rgba(255, 220, 236, .45) !important; }
+  .diary { transform-origin: 50% 50%; }
+
+  /* ---------- the pink Y2K journal ---------- */
+  #journal { position: absolute; left: 0; top: 0; width: 92px; height: 112px; animation: jBob 3.8s ease-in-out infinite alternate; }
+  @keyframes jBob { from { translate: 0 0; rotate: -6deg; } to { translate: 0 -7px; rotate: -2deg; } }
+  #journal .jbook { position: absolute; left: 6px; top: 4px; width: 76px; height: 98px; perspective: 420px; }
+  #journal .jpages { position: absolute; inset: 3px 0 0 5px; border-radius: 3px 8px 8px 3px; background: #fff;
+    background-image: repeating-linear-gradient(180deg, transparent 0 9px, rgba(57,197,187,.35) 9px 10px);
+    box-shadow: 2px 3px 0 #f3d9e6, 4px 5px 0 #fff, 4px 6px 8px rgba(190,60,120,.35); display: grid; place-items: center; }
+  #journal .jpages b { font: 700 22px var(--y2k-font); color: #ff5fa2; opacity: 0; transition: opacity .3s .15s; }
+  #journal .jcover { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,.7,.2,1); }
+  #journal .jfront, #journal .jback { position: absolute; inset: 0; border-radius: 4px 10px 10px 4px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+  #journal .jfront {
+    background:
+      radial-gradient(circle, rgba(255,255,255,.95) 0 1px, transparent 1.6px) 0 0 / 9px 9px,
+      radial-gradient(circle, rgba(255,240,250,.7) 0 .8px, transparent 1.4px) 4px 5px / 7px 7px,
+      linear-gradient(160deg, #ffc2dd, #ff7eb6 55%, #f1589b);
+    border: 2px solid #fff; box-shadow: inset 9px 0 0 rgba(214,58,134,.35), inset 0 -6px 10px rgba(170,30,100,.25);
+    outline: 2px dashed rgba(255,255,255,.85); outline-offset: -8px; }
+  #journal .jback { transform: rotateY(180deg); background: linear-gradient(160deg, #ffd9ea, #ffb3d6); border: 2px solid #fff; }
+  #journal .jtitle { position: absolute; left: 12px; right: 18px; top: 16px; text-align: center; font: 700 14px/1.05 var(--y2k-font); color: #fff;
+    text-shadow: 0 1px 0 #d63a86, 0 0 6px rgba(214,58,134,.6); letter-spacing: .03em; }
+  #journal .jlock { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 18px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+    font-size: 12px; color: #ff3f93; background: linear-gradient(180deg, #b9f3ee, #39C5BB); border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+  #journal .jstk { position: absolute; left: 22px; bottom: 12px; font-size: 20px; line-height: 1; color: #fff6c9; text-shadow: 0 0 6px #fff; animation: twinkle 2.2s ease-in-out infinite; }
+  #journal .jglint { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.7) 48%, transparent 60%); translate: -130% 0; animation: shine 3.6s ease-in-out infinite; }
+  #journal .jpen { position: absolute; right: 2px; bottom: 6px; width: 8px; height: 62px; border-radius: 4px 4px 2px 2px; rotate: 22deg; transform-origin: 50% 100%;
+    background: linear-gradient(90deg, #7fe3da, #1fa89f 60%, #7fe3da); box-shadow: 0 2px 3px rgba(0,0,0,.2); }
+  #journal .jpen::before { content: "♥"; position: absolute; left: 50%; top: -12px; translate: -50% 0; font-size: 14px; line-height: 1; color: #ff5fa2; text-shadow: 0 0 2px #fff; }
+  #journal .jpen::after { content: ""; position: absolute; left: 1px; right: 1px; bottom: -6px; height: 7px; background: linear-gradient(#e6e6ee, #9aa0ad); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  #journal .jsp { position: absolute; width: 10px; height: 10px; background: #fff; filter: drop-shadow(0 0 3px #ff5fa2);
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: twinkle 2s ease-in-out infinite; }
+  #journal .s1 { left: -2px; top: 8px; } #journal .s2 { right: 10px; top: -4px; animation-delay: -.7s; } #journal .s3 { left: 10px; bottom: -2px; animation-delay: -1.3s; width: 8px; height: 8px; }
+  #journal:hover .jcover { transform: rotateY(-22deg); }
+  #journal.open { animation-play-state: paused; }
+  #journal.open .jcover { transform: rotateY(-165deg); }
+  #journal.open .jpages b { opacity: 1; }
+  #journal.open .jsp { animation: jBurst .55s ease-out; }
+  @keyframes jBurst { 0% { scale: .4; } 50% { scale: 2.4; } 100% { scale: 1; } }
+  @media (max-width: 600px), (max-aspect-ratio: 4/5) {
+    #journal { width: 64px; height: 80px; }
+    #journal .jbook { left: 4px; top: 3px; width: 52px; height: 68px; }
+    #journal .jtitle { font-size: 10px; top: 11px; left: 8px; right: 13px; }
+    #journal .jlock { width: 13px; height: 17px; font-size: 8px; }
+    #journal .jstk { font-size: 14px; left: 16px; bottom: 8px; }
+    #journal .jpen { height: 44px; width: 6px; }
+    #journal .jpen::before { font-size: 10px; top: -9px; }
+  }
   .diary { position: relative !important; left: auto !important; top: auto !important; translate: none !important;
     width: min(94vw, 470px) !important; max-height: min(82vh, 640px); display: flex; flex-direction: column; animation: smsIn .3s ease-out; }
   .diary .bar { flex: none; }
@@ -2913,12 +2961,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const statusEl = document.getElementById('status');
   deco.appendChild(statusEl);
 
-  // add the diary icon next to the other desktop icons
-  const icons = deco.querySelector('.icons');
-  const ico = document.createElement('div');
-  ico.className = 'ico tap'; ico.dataset.act = 'diary'; ico.title = 'my diary'; ico.style.setProperty('--d', '-3.2s');
-  ico.innerHTML = '<svg viewBox="0 0 48 48"><rect x="9" y="5" width="30" height="38" rx="4" fill="#ff8fc4" stroke="#d63a86" stroke-width="2"/><rect x="9" y="5" width="7" height="38" rx="3" fill="#ff5fa2"/><rect x="20" y="12" width="15" height="9" rx="2" fill="#fff" opacity=".9"/><path d="M28 36 C24 33 22 31 22 29 a2.8 2.8 0 0 1 6 -1 a2.8 2.8 0 0 1 6 1 c0 2 -2 4 -6 7z" fill="#fff"/><path d="M12 11 v4 M12 19 v4 M12 27 v4 M12 35 v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>diary.exe</span>';
-  icons.insertBefore(ico, icons.firstChild);
+  // the standalone pink journal that opens the diary
+  const journal = document.createElement('div');
+  journal.id = 'journal'; journal.className = 'tap'; journal.title = 'open my diary ♡';
+  journal.innerHTML = `<div class="jbook"><div class="jpages"><b>♡</b></div><div class="jcover"><div class="jfront"><span class="jtitle">my<br>diary</span><span class="jlock">♥</span><span class="jstk">✦</span><span class="jglint"></span></div><div class="jback"></div></div></div><span class="jpen"></span><span class="jsp s1"></span><span class="jsp s2"></span><span class="jsp s3"></span>`;
+  deco.appendChild(journal);
 
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const linkify = (t) => esc(t).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
@@ -2985,7 +3032,18 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       ov.querySelector('.newer').disabled = page === 0;
       ov.querySelector('.older').disabled = page >= pages - 1;
     }
-    const close = () => { ov.remove(); removeEventListener('keydown', onKey, true); };
+    let closing = false;
+    const close = () => {
+      if (closing) return; closing = true;
+      removeEventListener('keydown', onKey, true);
+      const win = ov.querySelector('.diary');
+      const from = journalFlip(win);
+      ov.style.transition = 'background-color .3s'; ov.style.backgroundColor = 'transparent';
+      const done = () => { ov.remove(); journal.classList.remove('open'); };
+      if (from && win.animate) {
+        win.animate([{ transform: 'none', opacity: 1 }, { transform: from, opacity: 0.2 }], { duration: 300, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).onfinish = done;
+      } else done();
+    };
     const onKey = (e) => { if (e.key === 'Escape') close(); e.stopPropagation(); };
     ov.querySelector('.newer').onclick = () => { page--; show(); };
     ov.querySelector('.older').onclick = () => { page++; show(); };
@@ -2995,13 +3053,49 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     addEventListener('keydown', onKey, true);   // typing in the diary shouldn't puff the vape
     document.body.appendChild(ov);
     show();
+    // grow out of the journal into the window
+    const win = ov.querySelector('.diary');
+    const from = journalFlip(win);
+    if (from && win.animate) {
+      win.style.animation = 'none';
+      win.animate([{ transform: from, opacity: 0.3, borderRadius: '14px' }, { transform: 'none', opacity: 1, borderRadius: '0px' }],
+        { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1.08)' });
+      ov.animate([{ backgroundColor: 'rgba(255,220,236,0)' }, { backgroundColor: 'rgba(255,220,236,.45)' }], { duration: 400 });
+    }
   }
-  window.y2kDiary = openDiary;
+  // transform that maps the diary window onto the journal's spot on screen
+  function journalFlip(win) {
+    if (!journal.isConnected || getComputedStyle(journal).visibility === 'hidden') return null;
+    const a = journal.querySelector('.jbook').getBoundingClientRect(), b = win.getBoundingClientRect();
+    if (!a.width || !b.width) return null;
+    const dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+  }
+  // tap the journal: the cover flips open with sparkles, then the window grows out of it
+  let busy = false;
+  function openJournal() {
+    if (busy || document.querySelector('.diary-ov')) return;
+    busy = true;
+    journal.classList.add('open');
+    if (document.getElementById('mute').title === 'Sound on') {
+      try {
+        const c = new (window.AudioContext || window.webkitAudioContext)(), t = c.currentTime;
+        [880, 1175, 1568].forEach((f, k) => {
+          const o = c.createOscillator(), g = c.createGain(), t0 = t + k * 0.07;
+          o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.07, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+          o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + 0.32);
+        });
+        setTimeout(() => c.close(), 900);
+      } catch (_) {}
+    }
+    setTimeout(() => { busy = false; openDiary(); }, 520);
+  }
+  window.y2kDiary = openJournal;
   deco.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-act="diary"], #status');
+    const t = e.target.closest('#journal, #status');
     if (!t) return;
-    if (t.classList.contains('ico')) { t.classList.add('sel'); setTimeout(() => t.classList.remove('sel'), 1000); }
-    openDiary();
+    openJournal();
   });
 })();
 </script>
@@ -3020,6 +3114,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const phone = deco.querySelector('.phone');
   const remote = document.getElementById('remote');
   const statusBox = () => document.getElementById('status');
+  const journalEl = () => document.getElementById('journal');
   const $ = (s) => document.querySelector(s);
   const phoneLayout = () => matchMedia('(max-width: 600px), (max-aspect-ratio: 4/5)').matches;
   const M = 6; // breathing room in px
@@ -3129,6 +3224,20 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         ], [1, 0.85, 0.72], obs);
         if (st) obs.push(st);
       }
+      // journal: next to the away message, else by the TV, else between vape and Miku
+      const jEl = journalEl();
+      if (jEl) {
+        const sbr = sb && rectOf(sb);
+        const jr = place(jEl, [PLAIN], [
+          (w, h) => sbr && ({ x: sbr.right + 16, y: sbr.top - 6 }),
+          (w, h) => sbr && ({ x: sbr.left + 20, y: sbr.bottom + 12 }),
+          (w, h) => tv && ({ x: tv.right - w - 16, y: tv.bottom + 8 }),
+          (w, h) => tv && v && ({ x: (tv.right + v.left) / 2 - w / 2, y: tv.bottom + 8 }),
+          (w, h) => v && mk && ({ x: (v.right + mk.left) / 2 - w / 2, y: H * 0.62 }),
+          (w, h) => hi && ({ x: hi.left - w - 24, y: hi.top + 4 }),
+        ], [1, 0.85, 0.72], obs);
+        if (jr) obs.push(jr);
+      }
       // phone: right edge, middle
       const ph = place(phone, [PLAIN], [
         (w, h) => ({ x: W - w - W * 0.014, y: H * 0.42 }),
@@ -3188,6 +3297,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         (w, h) => pt && ({ x: 6, y: pt.bottom + 8 }),
       ], [1, 0.85, 0.7], obs);
       if (ph) obs.push(ph);
+      const jEl = journalEl();
+      if (jEl) {
+        const jr = place(jEl, [PLAIN], [
+          (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 14 }),
+          (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
+          (w, h) => v && ({ x: W - w - 4, y: v.top }),
+          (w, h) => v && ({ x: 4, y: v.top }),
+        ], [1, 0.85, 0.72], obs);
+        if (jr) obs.push(jr);
+      }
       const ic = place(icons, [ICON_COL, ICON_COL_NL, ICON_GRID_NL, ICON_ROW_NL], [
         (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
         (w, h) => ph && ({ x: W - w - 4, y: ph.bottom + 8 }),
@@ -3209,7 +3328,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     }
 
     // hide any sticker that now sits under an icon, the pet or the phone
-    const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), statusBox() && rectOf(statusBox())].filter(Boolean);
+    const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), statusBox() && rectOf(statusBox()), journalEl() && rectOf(journalEl())].filter(Boolean);
     document.querySelectorAll('#y2k .stk').forEach((s) => {
       s.style.visibility = '';
       const r = rectOf(s);
