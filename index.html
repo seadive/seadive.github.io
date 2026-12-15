@@ -341,6 +341,29 @@
   addEventListener('orientationchange', function () { setTimeout(update, 300); });
 })();
 </script>
+<script>
+/* Phones (scrolling page): a touch on the scene only counts as a tap when it ends without a swipe,
+   so swiping to scroll down to the tweets never puffs the vape or opens the TV by accident. */
+(function () {
+  var start = null;
+  var SKIP = 'button, a, input, label, .tap, .win98, .game-overlay, .tvbig-ov, .remote-pop, .tvguide, #page2, #boot, iframe, .swatch, .tv-snd';
+  window.addEventListener('pointerdown', function (e) {
+    if (e.__tap || e.pointerType !== 'touch' || !document.documentElement.classList.contains('scrollpage')) return;
+    if (e.target.closest && e.target.closest(SKIP)) return;
+    e.stopImmediatePropagation();
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.target };
+  }, true);
+  window.addEventListener('pointerup', function (e) {
+    var s = start; start = null;
+    if (!s || s.id !== e.pointerId || Math.hypot(e.clientX - s.x, e.clientY - s.y) > 12) return;
+    var ev = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, clientX: e.clientX, clientY: e.clientY,
+      pointerId: e.pointerId, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1 });
+    ev.__tap = true;
+    (s.t && s.t.isConnected ? s.t : document.body).dispatchEvent(ev);
+  }, true);
+  window.addEventListener('pointercancel', function () { start = null; }, true);
+})();
+</script>
 <script type="importmap">
 {
   "imports": {
@@ -1572,11 +1595,12 @@ function startHit() {
 // Tap / click detection (pointer events cover mouse, touch and pen)
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
-canvas.addEventListener('pointerdown', (e) => {
-  ndc.set((e.clientX / viewW()) * 2 - 1, -(e.clientY / viewH()) * 2 + 1);
+function hitAt(x, y) {
+  ndc.set((x / viewW()) * 2 - 1, -(y / viewH()) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   if (raycaster.intersectObject(vape, true).length) startHit();
-});
+}
+canvas.addEventListener('pointerdown', (e) => hitAt(e.clientX, e.clientY));
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); startHit(); }
 });
@@ -1913,7 +1937,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   // The 3D canvas sits on top of these decorations, so we check what's under each tap ourselves.
   window.addEventListener('pointerdown', (e) => {
     const x = e.clientX, y = e.clientY;
-    if (e.target.closest && e.target.closest('button, .win98, .game-overlay, #deco .tap')) return;
+    if (e.target.closest && e.target.closest('button, .win98, .game-overlay, #deco .tap, #page2, #tweets')) return;
     const cd = document.querySelector('#y2k .cd');
     const hp = document.querySelector('#y2k .hp-big');
     const hpMini = document.querySelector('#y2k .hp-mini');
@@ -3411,6 +3435,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   [ICON_ROW, ICON_GRID, ICON_COL].forEach((a) => { const f = a.setup; a.setup = () => { noLabels(false); f(); }; });
 
   function layout() {
+    if (window.y2kTweets) window.y2kTweets.mount(phoneLayout());
     const obs = obstacles();
     const R = (sel) => rectOf($(sel));
     const tv = grow(R('#tv'), 0.03), hi = R('#y2k .hi'), sw = R('#swatches'), mk = rectOf($('#miku'), 0.2);
@@ -3483,6 +3508,24 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         (w, h) => v && ({ x: v.left - w - 14, y: H * 0.45 }),
       ], [1, 0.85, 0.72], obs);
       if (rm) obs.push(rm);
+      // tweets.exe: a window in whatever space is left, else a little button that opens it
+      const tw = document.getElementById('tweets'), twb = document.getElementById('tweetsBtn');
+      if (tw && twb && tw.parentElement === deco) {
+        twb.style.visibility = 'hidden';
+        const tr = place(tw, [PLAIN], [
+          (w, h) => v && mk && ({ x: (v.right + mk.left) / 2 - w / 2, y: H * 0.28 }),
+          (w, h) => v && ({ x: v.right + 16, y: H * 0.3 }),
+          (w, h) => v && ({ x: v.left - w - 16, y: H * 0.25 }),
+        ], [1, 0.9, 0.8, 0.72], obs);
+        if (tr) { obs.push(tr); window.y2kTweets.shown(); }
+        else {
+          const br = place(twb, [PLAIN], [
+            (w, h) => v && ({ x: v.right + 16, y: H * 0.5 }),
+            (w, h) => v && ({ x: v.left - w - 16, y: H * 0.5 }),
+          ], [1, 0.85], obs);
+          if (br) obs.push(br);
+        }
+      }
     } else {
       const below = hi ? hi.bottom + 8 : H * 0.4;
       const sb = statusBox();
@@ -3542,7 +3585,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
     if (window.y2kTod) window.y2kTod();
     // hide any sticker that now sits under an icon, the pet or the phone
-    const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), statusBox() && rectOf(statusBox()), journalEl() && rectOf(journalEl())].filter(Boolean);
+    const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), rectOf(document.getElementById('tweets')), rectOf(document.getElementById('tweetsBtn')), statusBox() && rectOf(statusBox()), journalEl() && rectOf(journalEl())].filter(Boolean);
     document.querySelectorAll('#y2k .stk').forEach((s) => {
       s.style.visibility = '';
       const r = rectOf(s);
@@ -3596,7 +3639,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     pop.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (performance.now() - openedAt < 350) return; if (e.target === pop || e.target.classList.contains('hint')) closePop(); });
   }
   window.addEventListener('pointerdown', (e) => {
-    if (pop || (e.target.closest && e.target.closest('button, .win98, .game-overlay, #deco .tap, .remote-pop'))) return;
+    if (pop || (e.target.closest && e.target.closest('button, .win98, .game-overlay, #deco .tap, .remote-pop, #page2, #tweets'))) return;
     if (tvEl.classList.contains('needs-tap')) return;          // that tap belongs to YouTube
     const r = tvEl.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
@@ -3803,6 +3846,126 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 })();
 </script>
 
+<!-- =====================================================================
+     TWEETS: your latest posts from X (X's free official feed widget).
+     Computers: a tweets.exe window in a free spot. Phones: scroll down.
+     ===================================================================== -->
+<style>
+  #tweets { position: absolute; left: 0; top: 0; width: 250px; pointer-events: auto; display: flex; flex-direction: column;
+    font: 11px/1.35 var(--pix-font); color: #3d2a35; background: #fdf6fa; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff;
+    box-shadow: 0 0 0 1px #b88aa2, 4px 4px 0 rgba(57,197,187,.35); }
+  #tweets .bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 6px; color: #fff; font-size: 9px;
+    background: linear-gradient(90deg, #39C5BB, #ff5fa2); }
+  #tweets .feed { height: 300px; overflow-y: auto; overscroll-behavior: contain; background: #fff; margin: 4px; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
+  #tweets .msg { padding: 14px 10px; text-align: center; color: #b01e66; }
+  #tweets .go { display: block; margin: 0 4px 5px; padding: 4px; text-align: center; color: #b01e66; text-decoration: none; font-size: 9px;
+    background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; }
+  #tweets .go:active { border-color: #8a6f7d #fff #fff #8a6f7d; }
+  #tweetsBtn { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 5px 10px; font: 11px var(--pix-font); color: #fff; cursor: inherit;
+    background: linear-gradient(90deg, #39C5BB, #ff5fa2); border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 3px 3px 0 rgba(214,58,134,.35); }
+  .tweets-ov #tweets { position: relative !important; left: auto !important; top: auto !important; transform: none !important; visibility: visible !important; width: min(92vw, 420px); }
+  .tweets-ov #tweets .feed { height: min(70vh, 560px); }
+
+  /* phones: the page scrolls, and your tweets live on a second "page" under the vape */
+  #page2 { display: none; }
+  html.scrollpage, html.scrollpage body { height: auto; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
+  html.scrollpage canvas#scene { touch-action: pan-y; }
+  html.scrollpage #y2k .marq { visibility: hidden; }
+  html.scrollpage #page2 { display: block; position: relative; z-index: 9; margin-top: calc(100vh - 18px - env(safe-area-inset-bottom));
+    margin-top: calc(100svh - 18px - env(safe-area-inset-bottom)); min-height: 100svh;
+    background: linear-gradient(#ffe3f0, #ffd0e6 40%, #e9fbf9); box-shadow: 0 -4px 14px rgba(214,58,134,.25); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  #page2 .tab { height: 18px; display: flex; justify-content: center; align-items: center; gap: 8px; font: 11px var(--pix-font); color: #b01e66;
+    background: #ffd0e6; border-top: 3px solid; border-image: repeating-linear-gradient(90deg, #ff5fa2 0 8px, #39C5BB 8px 16px) 3; }
+  #page2 .tab i { font-style: normal; display: inline-block; animation: p2bob 1.2s ease-in-out infinite; }
+  @keyframes p2bob { 50% { translate: 0 2px; } }
+  #page2 h2 { margin: 18px 0 10px; text-align: center; font: 22px var(--y2k-font); color: #ff5fa2; text-shadow: 2px 2px 0 #fff, 3px 3px 0 #39C5BB; }
+  #page2 .slot { display: flex; justify-content: center; padding: 0 12px; }
+  #page2 #tweets { position: relative !important; left: auto !important; top: auto !important; transform: none !important; visibility: visible !important; width: min(94vw, 520px); }
+  #page2 #tweets .feed { height: 68svh; }
+  #page2 .up { display: block; margin: 16px auto 0; padding: 6px 14px; font: 11px var(--pix-font); color: #b01e66; background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; cursor: inherit; }
+</style>
+<div id="page2" aria-label="my tweets">
+  <div class="tab"><i>▾</i> scroll for my tweets <i>▾</i></div>
+  <h2>♡ latest tweets ♡</h2>
+  <div class="slot"></div>
+  <button class="up" type="button">▴ back to the vape ▴</button>
+</div>
+<script>
+(() => {
+  /* ===== put your X username here (without the @) ===== */
+  const X_HANDLE = '';
+  /* ===================================================== */
+
+  const deco = document.getElementById('deco'), page2 = document.getElementById('page2'), slot = page2.querySelector('.slot');
+  const tw = document.createElement('div');
+  tw.id = 'tweets';
+  const profile = X_HANDLE ? `https://x.com/${X_HANDLE}` : 'https://x.com';
+  tw.innerHTML = `<div class="bar"><span>tweets.exe ♡ ${X_HANDLE ? '@' + X_HANDLE : ''}</span><b>●</b></div>
+    <div class="feed"><div class="msg">${X_HANDLE ? 'loading tweets… ♡' : 'tweets coming soon ♡'}</div></div>
+    <a class="go" href="${profile}" target="_blank" rel="noopener">see my posts on X ↗</a>`;
+  const feed = tw.querySelector('.feed');
+  const btn = document.createElement('button');
+  btn.id = 'tweetsBtn'; btn.type = 'button'; btn.textContent = '✉ tweets.exe';
+  tw.style.visibility = 'hidden'; btn.style.visibility = 'hidden';   // the layout shows whichever fits
+  deco.appendChild(tw); deco.appendChild(btn);
+
+  // load X's widget script once, then draw the feed into the window (redrawn after the window moves)
+  let scriptP = null, drawnIn = null;
+  const loadScript = () => scriptP || (scriptP = new Promise((res) => {
+    const sc = document.createElement('script'); sc.src = 'https://platform.twitter.com/widgets.js'; sc.async = true;
+    sc.onload = () => res(window.twttr); sc.onerror = () => res(null); document.head.appendChild(sc);
+  }));
+  function fallback() { feed.innerHTML = '<div class="msg">X didn\'t load the feed here ☹<br>tap the button below to see my posts ♡</div>'; }
+  function draw() {
+    if (!X_HANDLE) return;
+    const host = tw.parentElement;
+    if (drawnIn === host) return;
+    drawnIn = host;
+    feed.innerHTML = '<div class="msg">loading tweets… ♡</div>';
+    loadScript().then((tw2) => {
+      if (!tw2 || !tw2.widgets) return fallback();
+      const box = document.createElement('div');
+      tw2.widgets.createTimeline({ sourceType: 'profile', screenName: X_HANDLE }, box,
+        { chrome: 'noheader nofooter noborders transparent', theme: 'light', dnt: true, height: feed.clientHeight || 300 })
+        .then((el) => { if (el) { feed.innerHTML = ''; feed.appendChild(box); } else fallback(); })
+        .catch(fallback);
+      setTimeout(() => { if (!box.isConnected && feed.querySelector('.msg')) fallback(); }, 12000);
+    });
+  }
+
+  // phones: window lives on page 2 and the page scrolls; computers: window lives on the desktop
+  function mount(phone) {
+    document.documentElement.classList.toggle('scrollpage', phone);
+    if (phone && tw.parentElement !== slot) { closeOverlay(); slot.appendChild(tw); btn.style.visibility = 'hidden'; drawnIn = null; draw(); }
+    if (!phone && tw.parentElement === slot) { deco.appendChild(tw); drawnIn = null; window.scrollTo(0, 0); }
+  }
+  // on computers with no room: the button opens it as a pop-up window
+  let ov = null;
+  function openOverlay() {
+    if (ov) return;
+    ov = document.createElement('div'); ov.className = 'game-overlay tweets-ov';
+    ['pointerdown', 'click', 'touchstart'].forEach((t) => ov.addEventListener(t, (e) => e.stopPropagation()));
+    ov.addEventListener('pointerdown', (e) => { if (e.target === ov) closeOverlay(); });
+    tw.querySelector('.bar b').textContent = '×'; tw.querySelector('.bar b').onclick = closeOverlay;
+    ov.appendChild(tw); document.body.appendChild(ov); drawnIn = null; draw();
+  }
+  function closeOverlay() {
+    if (!ov) return;
+    const o = ov; ov = null;
+    tw.querySelector('.bar b').textContent = '●'; tw.querySelector('.bar b').onclick = null;
+    deco.appendChild(tw); o.remove(); drawnIn = null;
+    if (window.y2kLayout) window.y2kLayout();
+  }
+  btn.addEventListener('click', openOverlay);
+  addEventListener('keydown', (e) => { if (ov && e.key === 'Escape') closeOverlay(); }, true);
+  page2.querySelector('.up').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  page2.querySelector('.tab').addEventListener('click', () => window.scrollTo({ top: page2.offsetTop, behavior: 'smooth' }));
+
+  window.y2kTweets = { mount, shown: draw, handle: X_HANDLE };
+  mount(matchMedia('(max-width: 600px), (max-aspect-ratio: 4/5)').matches);
+})();
+</script>
+
 <script>
 /* =====================================================================
    CLICK FEEDBACK: everything you can click squishes when pressed, and
@@ -3826,7 +3989,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   document.addEventListener('pointerdown', (e) => {
     let el = e.target.closest && e.target.closest(SEL);
     if (el && el.closest('#remote')) el = null;          // remote buttons already have their own press look
-    if (!el && !e.target.closest('.game-overlay, .tvbig-ov, .remote-pop, #boot')) {
+    if (!el && !e.target.closest('.game-overlay, .tvbig-ov, .remote-pop, #boot, #page2, #tweets, .tvguide')) {
       for (const s of HOT) { const h = document.querySelector(s); if (within(h, e.clientX, e.clientY)) { el = h; break; } }
     }
     if (el) squish(el);
