@@ -3384,7 +3384,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
 
   // try each candidate spot at a few sizes; fall back to scanning the screen for any free spot
-  function place(el, arrangements, spots, scales, obs) {
+  function place(el, arrangements, spots, scales, obs, noScan) {
     for (const arr of arrangements) {
       const size = natural(el, arr.setup);
       for (const s of scales) {
@@ -3398,6 +3398,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         }
       }
     }
+    if (noScan) { el.style.visibility = 'hidden'; return null; }
     // scan for any free spot, smallest size, left half first
     const arr = arrangements[arrangements.length - 1];
     const size = natural(el, arr.setup);
@@ -3512,17 +3513,27 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       const tw = document.getElementById('tweets'), twb = document.getElementById('tweetsBtn');
       if (tw && twb && tw.parentElement === deco) {
         twb.style.visibility = 'hidden';
-        const tr = place(tw, [PLAIN], [
-          (w, h) => v && mk && ({ x: (v.right + mk.left) / 2 - w / 2, y: H * 0.28 }),
-          (w, h) => v && ({ x: v.right + 16, y: H * 0.3 }),
-          (w, h) => v && ({ x: v.left - w - 16, y: H * 0.25 }),
-        ], [1, 0.9, 0.8, 0.72], obs);
+        // give the tweet real breathing room: keep well clear of the vape and a bit clear of everything else
+        const PAD = 22, VPAD = 70;
+        const roomy = obs.map((o) => ({ left: o.left - PAD, top: o.top - PAD, right: o.right + PAD, bottom: o.bottom + PAD }));
+        if (v) roomy.push({ left: v.left - VPAD, top: v.top - VPAD, right: v.right + VPAD, bottom: v.bottom + VPAD });
+        // try the open band right of the vape (centred between vape and Miku), then left of it, top to bottom
+        const spots = [];
+        for (let f = 0.14; f <= 0.6; f += 0.04) {
+          spots.push((w, h) => v && ({ x: (v.right + VPAD + (mk ? mk.left : W)) / 2 - w / 2, y: H * f }));
+          spots.push((w, h) => v && ({ x: Math.max(24, (v.left - VPAD) / 2 - w / 2), y: H * f }));
+        }
+        const tr = place(tw, [PLAIN], spots, [1, 0.9, 0.8], roomy, true);
         if (tr) { obs.push(tr); window.y2kTweets.shown(); }
         else {
+          // no room for the whole tweet: a little button in a calm spot (under the away message / by the hits counter)
+          const sbr = statusBox() && rectOf(statusBox()), hitsR = R('#hits');
           const br = place(twb, [PLAIN], [
-            (w, h) => v && ({ x: v.right + 16, y: H * 0.5 }),
-            (w, h) => v && ({ x: v.left - w - 16, y: H * 0.5 }),
-          ], [1, 0.85], obs);
+            (w, h) => sbr && ({ x: sbr.left + (sbr.right - sbr.left) / 2 - w / 2, y: sbr.bottom + 16 }),
+            (w, h) => sbr && ({ x: sbr.left + (sbr.right - sbr.left) / 2 - w / 2, y: sbr.top - h - 16 }),
+            (w, h) => hitsR && ({ x: hitsR.right - w, y: hitsR.bottom + 40 }),
+            (w, h) => v && ({ x: Math.max(24, (v.left - VPAD) / 2 - w / 2), y: H * 0.62 }),
+          ], [1, 0.9], v ? obs.concat([{ left: v.left - VPAD, top: v.top - VPAD, right: v.right + VPAD, bottom: v.bottom + VPAD }]) : obs);
           if (br) obs.push(br);
         }
       }
@@ -3851,12 +3862,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
      Computers: a tweets.exe window in a free spot. Phones: scroll down.
      ===================================================================== -->
 <style>
-  #tweets { position: absolute; left: 0; top: 0; width: 250px; pointer-events: auto; display: flex; flex-direction: column;
+  #tweets { position: absolute; left: 0; top: 0; width: 300px; pointer-events: auto; display: flex; flex-direction: column;
     font: 11px/1.35 var(--pix-font); color: #3d2a35; background: #fdf6fa; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff;
     box-shadow: 0 0 0 1px #b88aa2, 4px 4px 0 rgba(57,197,187,.35); }
   #tweets .bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 6px; color: #fff; font-size: 9px;
     background: linear-gradient(90deg, #39C5BB, #ff5fa2); }
-  #tweets .feed { height: 300px; overflow-y: auto; overscroll-behavior: contain; background: #fff; margin: 4px; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
+  #tweets .feed { overscroll-behavior: contain; background: #fff; margin: 4px; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
   #tweets .twt { padding: 4px 6px; }
   #tweets .tcard { display: block; margin: 4px 2px 8px; padding: 8px 10px; text-decoration: none; color: #3d2a35; background: #fff5fa; border: 2px solid #ffb3d6; border-radius: 10px; box-shadow: 2px 2px 0 #b8ebe7; }
   #tweets .tcard b { display: block; font-weight: 400; color: #d63a86; margin-bottom: 4px; }
@@ -3869,7 +3880,10 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #tweetsBtn { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 5px 10px; font: 11px var(--pix-font); color: #fff; cursor: inherit;
     background: linear-gradient(90deg, #39C5BB, #ff5fa2); border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 3px 3px 0 rgba(214,58,134,.35); }
   .tweets-ov #tweets { position: relative !important; left: auto !important; top: auto !important; transform: none !important; visibility: visible !important; width: min(92vw, 420px); }
-  .tweets-ov #tweets .feed { height: min(70vh, 560px); }
+  .tweets-ov { overflow-y: auto; align-items: start; padding: 6vh 0; }
+  .tweets-ov #tweets { margin: auto; }
+  #deco #tweets .twt ~ .twt { display: none; }          /* on the desktop: just your newest tweet, no scrolling */
+  #tweets .twt > div, #tweets .twt iframe { margin: 0 auto !important; }
 
   /* phones: the page scrolls, and your tweets live on a second "page" under the vape */
   #page2 { display: none; }
@@ -3886,7 +3900,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 h2 { margin: 18px 0 10px; text-align: center; font: 22px var(--y2k-font); color: #ff5fa2; text-shadow: 2px 2px 0 #fff, 3px 3px 0 #39C5BB; }
   #page2 .slot { display: flex; justify-content: center; padding: 0 12px; }
   #page2 #tweets { position: relative !important; left: auto !important; top: auto !important; transform: none !important; visibility: visible !important; width: min(94vw, 520px); }
-  #page2 #tweets .feed { height: 68svh; }
+  #page2 #tweets .feed { height: auto; }
   #page2 .up { display: block; margin: 16px auto 0; padding: 6px 14px; font: 11px var(--pix-font); color: #b01e66; background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; cursor: inherit; }
 </style>
 <div id="page2" aria-label="my tweets">
@@ -3938,6 +3952,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       document.head.appendChild(sc);
     });
   }
+  let rlT = 0;
+  const relayout = () => { clearTimeout(rlT); rlT = setTimeout(() => { if (tw.parentElement === deco && window.y2kLayout) window.y2kLayout(); }, 120); };
   function ownCard(id, holder) {
     holder.innerHTML = `<a class="tcard" href="https://x.com/${X_HANDLE || 'x'}/status/${id}" target="_blank" rel="noopener"><b>@${esc(X_HANDLE)}</b><span class="tx">♡ ♡ ♡</span><i>view on X ↗</i></a>`;
     oembed(id).then((d) => {
@@ -3947,6 +3963,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       holder.querySelector('.tx').textContent = p ? p.textContent : '';
       const date = links.length ? links[links.length - 1].textContent : '';
       if (date) holder.querySelector('i').textContent = `${date} · view on X ↗`;
+      relayout();
     });
   }
   function draw() {
@@ -3961,8 +3978,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       loadScript().then((t) => {
         holders.forEach((h, i) => {
           if (!t || !t.widgets) return ownCard(ids[i], h);
-          t.widgets.createTweet(ids[i], h, { theme: 'light', dnt: true, conversation: 'none', align: 'center', width: 550 })
-            .then((el) => { if (!el) ownCard(ids[i], h); })
+          t.widgets.createTweet(ids[i], h, { theme: 'light', dnt: true, conversation: 'none', align: 'center', width: Math.max(250, Math.min(550, (feed.clientWidth || 300) - 16)) })
+            .then((el) => { if (!el) ownCard(ids[i], h); relayout(); })
             .catch(() => ownCard(ids[i], h));
         });
       });
