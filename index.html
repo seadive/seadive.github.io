@@ -4007,6 +4007,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: lkShine 4s linear infinite; }
   #page2 .sh .orb { width: 92px; height: 92px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; position: relative;
     background: radial-gradient(circle at 35% 30%, #fff, #ffd1e8 40%, #ff9cc6); box-shadow: 0 0 18px #ff9cc6, 0 0 0 4px #fff; animation: orbGlow 2.4s ease-in-out infinite; }
+  #page2 .sh.bts .orb { background: radial-gradient(circle at 35% 30%, #fff, #e6d4ff 40%, #a06bff); box-shadow: 0 0 18px #a06bff, 0 0 0 4px #fff; }
+  #page2 .sh.bts li::marker { content: "💜 "; }
   #page2 .sh.miku .orb { background: radial-gradient(circle at 35% 30%, #fff, #b9f3ee 40%, #39C5BB); box-shadow: 0 0 18px #39C5BB, 0 0 0 4px #fff; }
   #page2 .sh .orb::after { content: "✦ ✧ ✦"; position: absolute; top: -14px; font-size: 12px; color: #ff5fa2; animation: stmBob 1.6s ease-in-out infinite; }
   @keyframes orbGlow { 50% { scale: 1.06; } }
@@ -4089,9 +4091,13 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       <div class="sp" hidden></div></section>
     <section class="pw" id="p2links"><div class="bar"><span>links.exe ↗</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"><div class="lk"></div></div></section>
     <section class="pw" id="p2shrine"><div class="bar"><span>shrine.exe ✧</span><b><i>_</i><i>□</i><i>×</i></b></div>
-      <div class="sh-tabs"><button class="on" data-t="illit" type="button">ILLIT</button><button data-t="miku" type="button">MIKU</button></div>
+      <div class="sh-tabs"><button class="on" data-t="bts" type="button">BTS</button><button data-t="illit" type="button">ILLIT</button><button data-t="miku" type="button">MIKU</button></div>
       <div class="in" style="margin-top:0">
-        <div class="sh illit on"><div class="orb">🎀</div><h3>ILLIT shrine</h3>
+        <div class="sh bts on"><div class="orb">💜</div><h3>BTS shrine</h3>
+          <div class="mem"><span>RM</span><span>Jin</span><span>SUGA</span><span>j-hope</span><span>Jimin</span><span>V</span><span>Jung Kook</span></div>
+          <ul><li>debuted June 13, 2013 with "No More Dream"</li><li>BIGHIT MUSIC, under HYBE</li><li>the fandom is ARMY · 보라해 = i purple you</li><li>Spring Day, Dynamite, Butter, Boy With Luv ♡</li><li>Jung Kook = the golden maknae · "Seven" + "GOLDEN"</li></ul>
+          <div class="bias">my bias: <b class="bias-b">Jung Kook</b></div></div>
+        <div class="sh illit"><div class="orb">🎀</div><h3>ILLIT shrine</h3>
           <div class="mem"><span>Yunah</span><span>Minju</span><span>Moka</span><span>Wonhee</span><span>Iroha</span></div>
           <ul><li>debuted March 25, 2024 with "SUPER REAL ME"</li><li>"Magnetic" was their debut title track</li><li>BELIFT LAB, under HYBE</li><li>the fandom is called GLLIT</li><li>Tick-Tack, Cherish, Lucky Girl Syndrome, Jellyous ♡</li></ul>
           <div class="bias">my bias: <b class="bias-i">???</b></div></div>
@@ -4295,7 +4301,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
   function renderShrine(p) {
     const s = sec(p, 'shrine').kv;
-    $('.bias-i').textContent = s.bias || '???';
+    $('.bias-b').textContent = s['bts bias'] || 'Jung Kook';
+    $('.bias-i').textContent = s['illit bias'] || s.bias || '???';
     $('.bias-m').textContent = s['miku song'] || '???';
   }
 
