@@ -4416,6 +4416,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 .stm { display: grid; grid-template-columns: repeat(auto-fill, minmax(99px, 1fr)); gap: 6px; margin-top: 10px; }
   #page2 .stm span { height: 56px; display: grid; place-items: center; text-align: center; padding: 3px; font: 9px/1.2 var(--pix-font); color: #3d2a35; position: relative;
     border: 2px dashed rgba(255,255,255,.9); outline: 1px solid #b88aa2; }
+  /* when the masonry stretches stamps + blinkies, the stamp grid grows to fill the window */
+  #p2stamps.stretch > .in { justify-content: flex-start; }
+  #p2stamps.stretch .stm { flex: 1; grid-auto-rows: minmax(56px, 1fr); }
+  #p2stamps.stretch .stm span { height: auto; }
+  #p2stamps.stretch .blk { gap: 7px; }
+  #p2stamps.stretch .stm span b svg { width: 34px; height: 34px; }
   #page2 .stm span b { font-size: 18px; font-weight: 400; display: block; animation: stmBob 2s ease-in-out infinite; }
   #page2 .stm span:nth-child(even) b { animation-delay: -1s; }
   @keyframes stmBob { 50% { translate: 0 -3px; rotate: 6deg; } }
@@ -4600,7 +4606,18 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
   /* dress-up miku */
   #p3dress .doll { width: 190px; margin: 0 auto; padding: 6px 0 0; border-radius: 12px; background: radial-gradient(60% 50% at 50% 45%, #fff 0%, #ffeef6 60%, #ffe0ee 100%); box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #ffd3e6; }
-  #p3dress .doll svg { width: 100%; height: auto; display: block; overflow: visible; animation: dollBob 2.4s ease-in-out infinite alternate; }
+  #p3dress .doll { position: relative; overflow: hidden; }
+  #p3dress .doll::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 4px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(214,58,134,.25), transparent); pointer-events: none; }
+  #p3dress .dfig svg { width: 100%; height: auto; display: block; overflow: visible; animation: dollBob 2.4s ease-in-out infinite alternate; }
+  #p3dress .dsp { position: absolute; z-index: 1; font-size: 14px; color: #ff8fc4; text-shadow: 0 0 6px #fff; animation: twinkle 2.4s ease-in-out infinite; pointer-events: none; }
+  #p3dress .dsp.a { left: 8%; top: 12%; } #p3dress .dsp.b { right: 9%; top: 22%; color: #39C5BB; animation-delay: -.8s; }
+  #p3dress .dsp.c { left: 11%; bottom: 22%; font-size: 12px; animation-delay: -1.5s; } #p3dress .dsp.d { right: 12%; bottom: 14%; color: #ffd23f; animation-delay: -.4s; }
+  #p3dress .dhead { text-align: center; margin-bottom: 6px; font: 700 15px var(--y2k-font); color: #ff5fa2; text-shadow: 1px 1px 0 #fff, 2px 2px 0 #b9f3ee; }
+  /* when the masonry stretches the window, Miku's stage grows to fill it and she scales up with it */
+  #p3dress.stretch > .in { justify-content: flex-start; }
+  #p3dress.stretch .doll { flex: 1; width: auto; min-height: 0; margin: 0 6px; }
+  #p3dress.stretch .dfig { position: absolute; inset: 8px 0 6px; }
+  #p3dress.stretch .dfig svg { width: 100%; height: 100%; }
   @keyframes dollBob { to { translate: 0 -3px; } }
   #p3dress .dctl { display: grid; gap: 4px; margin-top: 6px; }
   #p3dress .dctl div { display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; gap: 4px; }
@@ -4614,8 +4631,17 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #p3book .book { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; padding: 8px; border-radius: 8px;
     background: repeating-linear-gradient(0deg, #fff 0 19px, #ffe3f0 19px 20px); border: 2px solid #ffc6dc; }
   #p3book .slot2 { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border-radius: 6px; text-align: center; }
-  #p3book .slot2 .s { width: 38px; height: 38px; display: grid; place-items: center; }
-  #p3book .slot2 .s svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(150,40,90,.25)); }
+  #p3book .slot2 .s { width: 42px; height: 42px; display: grid; place-items: center; }
+  #p3book .slot2:not(.no):hover .s { animation: dollBob .5s ease-in-out 2 alternate; }
+  #p3book .bkhead { text-align: center; margin-bottom: 8px; }
+  #p3book .bkhead b { display: inline-block; font: 700 15px var(--y2k-font); color: #ff5fa2; text-shadow: 1px 1px 0 #fff, 2px 2px 0 #b9f3ee; }
+  #p3book .bkbar { height: 10px; margin: 6px 10px 4px; border-radius: 6px; background: #fff0f6; box-shadow: inset 0 0 0 2px #ffc6dc; overflow: hidden; }
+  #p3book .bkbar i { display: block; height: 100%; width: 0; border-radius: 6px; transition: width .6s; background: repeating-linear-gradient(45deg, #ff8fc4 0 6px, #ffb3d6 6px 12px); box-shadow: inset 0 2px 0 rgba(255,255,255,.6); }
+  #p3book .bkhead small { font: 9px var(--pix-font); color: #1a7d76; }
+  /* when the masonry stretches the book, the sticker rows spread out to fill it */
+  #p3book.stretch .book { flex: 1; grid-auto-rows: 1fr; align-items: center; }
+  #p3book.stretch > .in { justify-content: flex-start; }
+  #p3book .slot2 .s svg { width: 100%; height: 100%; overflow: hidden; filter: drop-shadow(0 2px 2px rgba(150,40,90,.25)); }
   #p3book .slot2 small { font: 8px/1.2 var(--pix-font); color: #3d2a35; }
   #p3book .slot2.no .s { border: 2px dashed #e5a9c1; border-radius: 50%; color: #e5a9c1; font: 16px var(--pix-font); }
   #p3book .slot2.no small { color: #b9a0ad; }
@@ -4853,10 +4879,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         <div class="paper" hidden><span class="txt"></span><small class="lucky"></small></div>
         <div class="hint">tap the cookie ♡ one fortune a day</div></div></section>
       <section class="pw" id="p3dress"><div class="bar"><span>dress-up miku ♡</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
-        <div class="doll"></div>
+        <div class="dhead">✧ miku's closet ✧</div>
+        <div class="doll"><span class="dsp a">✦</span><span class="dsp b">✧</span><span class="dsp c">♡</span><span class="dsp d">✦</span><div class="dfig"></div></div>
         <div class="dctl"></div>
         <div class="drow2"><button class="btn98 d-rand" type="button">✦ random</button><button class="btn98 d-reset" type="button">reset</button></div></div></section>
       <section class="pw" id="p3book"><div class="bar"><span>sticker book ★ <em class="cnt"></em></span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
+        <div class="bkhead"><b>★ my sticker collection ★</b><div class="bkbar"><i></i></div><small class="bkcount"></small></div>
         <div class="book"></div>
         <div class="hint">find hidden things all over my site to fill the book ♡</div></div></section>
       <section class="pw" id="p3ring"><div class="bar"><span>mood ring ◇</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
@@ -5279,10 +5307,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     });
     // even bottoms: the last window in each shorter column grows down to the tallest column
     const max = Math.max(...tot);
-    last.forEach((el, c) => {
-      if (!el || !el.classList.contains('pw') || max - tot[c] < 8) return;
-      el.classList.add('stretch'); el.style.minHeight = (el.offsetHeight + max - tot[c]) + 'px';
-    });
+    last.map((el, c) => el && el.classList.contains('pw') && max - tot[c] >= 8 && [el, el.offsetHeight + max - tot[c]])   // measure first, then stretch
+      .forEach((x) => { if (x) { x[0].classList.add('stretch'); x[0].style.minHeight = x[1] + 'px'; } });
     wins.style.height = max + 'px';
   }
   let raf = 0;
@@ -5351,7 +5377,10 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     box.innerHTML = STK.map(([id, name, a, how]) => got.includes(id)
       ? `<div class="slot2${id === fresh ? ' new' : ''}" title="${how}"><span class="s">${art(a)}</span><small>${name}</small></div>`
       : `<div class="slot2 no" title="${how}"><span class="s">?</span><small>${how}</small></div>`).join('');
-    $('#p3book .cnt').textContent = `${got.filter((g) => STK.some((s) => s[0] === g)).length}/${STK.length}`;
+    const n = got.filter((g) => STK.some((s) => s[0] === g)).length;
+    $('#p3book .cnt').textContent = `${n}/${STK.length}`;
+    $('#p3book .bkbar i').style.width = `${Math.round(n / STK.length * 100)}%`;
+    $('#p3book .bkcount').textContent = n === STK.length ? 'all found!! you know me so well ♡' : `${n} of ${STK.length} found · ${STK.length - n} still hiding`;
   }
   let toastT = 0;
   function found(id) {
@@ -5557,7 +5586,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const dctl = $('#p3dress .dctl');
   dctl.innerHTML = DOLL.map(([k]) => `<div><button type="button" data-k="${k}" data-d="-1" aria-label="previous ${k}">◀</button><span><b>${k}:</b> <em></em></span><button type="button" data-k="${k}" data-d="1" aria-label="next ${k}">▶</button></div>`).join('');
   function drawDoll(save) {
-    $('#p3dress .doll').innerHTML = dollSVG(doll);
+    $('#p3dress .dfig').innerHTML = dollSVG(doll);
     dctl.querySelectorAll('span em').forEach((e, i) => { e.style.fontStyle = 'normal'; e.textContent = doll[DOLL[i][0]]; });
     if (save) { store.set('seadiveDoll', doll); found('doll'); }
   }
