@@ -3401,7 +3401,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     width: min(94vw, 780px); height: min(84vh, 540px); display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 10px; box-sizing: border-box;
     border-radius: 14px 20px 20px 14px; background: none; border: 3px solid transparent; box-shadow: none; }
   /* the book's own pink cover lives on ::before so it can be revealed half by half */
-  .diary.book::before { content: ""; position: absolute; inset: -3px; z-index: -1; border-radius: inherit; pointer-events: none;
+  .diary.book::before, .diary.book::after { content: ""; position: absolute; inset: -3px; z-index: -1; border-radius: inherit; pointer-events: none;
     background:
       radial-gradient(circle, rgba(255,255,255,.95) 0 1px, transparent 1.8px) 0 0 / 14px 14px,
       radial-gradient(circle, rgba(255,240,250,.7) 0 1px, transparent 1.6px) 7px 8px / 11px 11px,
@@ -3472,20 +3472,29 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   .diary.book .bcover .cg { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.7) 48%, transparent 60%); translate: -130% 0; animation: shine 3.6s ease-in-out infinite; }
   .diary.book .bcover .bb { opacity: 0; }
   /* the swing is symmetric (ease-in-out), so the faces swap exactly at the half-way (edge-on) point */
-  .diary.book.opened .bcover { animation: cvOpen .6s ease-in-out forwards; opacity: 0; transition: opacity .25s .62s; }
-  .diary.book.opened .bcover .bf { animation: faceOut .6s linear forwards; }
-  .diary.book.opened .bcover .bb { animation: faceIn .6s linear forwards; }
-  .diary.book.closing .bcover { animation: cvOpen .6s ease-in-out reverse both; }
-  .diary.book.closing .bcover .bf { animation: faceOut .6s linear reverse both; }
-  .diary.book.closing .bcover .bb { animation: faceIn .6s linear reverse both; }
-  @keyframes cvOpen { from { transform: perspective(2000px) rotateY(0deg); } to { transform: perspective(2000px) rotateY(-180deg); } }
-  @keyframes faceOut { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
-  @keyframes faceIn { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  /* opening and closing use their own keyframes (re-using one name with "reverse" doesn't restart it, so the close used to jump) */
+  .diary.book.opened .bcover { animation: cvOpen .65s linear forwards; opacity: 0; transition: opacity .2s .62s; }
+  .diary.book.opened .bcover .bf { animation: faceA .65s linear forwards; }
+  .diary.book.opened .bcover .bb { animation: faceB .65s linear forwards; }
+  .diary.book.closing .bcover { animation: cvClose .65s linear both; }
+  .diary.book.closing .bcover .bf { animation: faceB2 .65s linear both; }
+  .diary.book.closing .bcover .bb { animation: faceA2 .65s linear both; }
+  /* each half of the swing has its own easing, so it's edge-on exactly at 50% (where the faces swap) and keeps moving smoothly */
+  @keyframes cvOpen { 0% { transform: perspective(2000px) rotateY(0deg); animation-timing-function: cubic-bezier(.35,0,1,1); }
+    50% { transform: perspective(2000px) rotateY(-90deg); animation-timing-function: cubic-bezier(0,0,.3,1); } 100% { transform: perspective(2000px) rotateY(-180deg); } }
+  @keyframes cvClose { 0% { transform: perspective(2000px) rotateY(-180deg); animation-timing-function: cubic-bezier(.35,0,1,1); }
+    50% { transform: perspective(2000px) rotateY(-90deg); animation-timing-function: cubic-bezier(0,0,.3,1); } 100% { transform: perspective(2000px) rotateY(0deg); } }
+  @keyframes faceA { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes faceB { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  @keyframes faceA2 { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes faceB2 { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
   /* parts that only exist on the left half / outside the cover stay hidden while the book is shut */
-  .diary.book .bpage.l, .diary.book .bspine, .diary.book .bnav, .diary.book .bstk, .diary.book .bx { transition: opacity .25s .55s; }
+  .diary.book .bpage.l, .diary.book .bspine, .diary.book .bnav, .diary.book .bstk, .diary.book .bx { transition: opacity .25s .35s; }
   .diary.book.shut .bpage.l, .diary.book.shut .bspine, .diary.book.shut .bnav, .diary.book.shut .bstk, .diary.book.shut .bx { opacity: 0; transition: opacity .12s; }
-  .diary.book::before { clip-path: inset(-60px -60px -60px -60px); transition: clip-path 0s .58s; }
-  .diary.book.shut::before { clip-path: inset(0 0 0 50%); transition: clip-path 0s .58s; }
+  /* right half of the pink cover always shows (it sits under the closed cover); the left half fades in once the cover has swung past it */
+  .diary.book::before { clip-path: inset(-60px -60px -60px 50%); }
+  .diary.book::after { clip-path: inset(-60px 50% -60px -60px); transition: opacity .2s .3s; }
+  .diary.book.shut::after { opacity: 0; transition: opacity .15s .1s; }
   @media (max-width: 640px) {
     .diary.book { height: min(80vh, 560px); padding: 14px 12px 10px; }
     .diary.book .bpages { grid-template-columns: 1fr; }
@@ -3494,7 +3503,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     .diary.book .bflip { width: 100%; left: 0 !important; transform-origin: 0 50% !important; }
     .diary.book .ribbon { right: 10%; }
     .diary.book .bcover { left: -3px; }
-    .diary.book.shut::before { clip-path: inset(-60px -60px -60px -60px); }
+    .diary.book::before { clip-path: none; }
+    .diary.book::after { display: none; }
     .diary.book.shut .bpage.l, .diary.book.shut .bnav { opacity: 1; }
   }
 </style>
@@ -3644,16 +3654,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       const win = ov.querySelector('.diary');
       let fin = false;
       const done = () => { if (fin) return; fin = true; ov.remove(); journal.classList.remove('open'); journal.style.opacity = ''; };
-      setTimeout(done, 1050);   // in case a busy frame delays the shrink animation's finish event
+      setTimeout(done, 1100);   // in case a busy frame delays the shrink animation's finish event
       // the cover swings shut first, then the closed book shrinks back onto the little diary
       win.classList.remove('opened'); win.classList.add('shut', 'closing');
       setTimeout(() => {
         const from = journalFlip(win);
         ov.style.transition = 'background-color .3s'; ov.style.backgroundColor = 'transparent';
         if (from && win.animate) {
-          win.animate([{ transform: 'none' }, { transform: from }], { duration: 340, easing: 'cubic-bezier(.55,0,.75,.3)', fill: 'forwards' }).onfinish = done;
+          win.animate([{ transform: 'none' }, { transform: from }], { duration: 380, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' }).onfinish = done;
         } else done();
-      }, 620);
+      }, 470);
     };
     const onKey = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' && spread < spreads() - 1) turn(1); else if (e.key === 'ArrowLeft' && spread > 0) turn(-1); e.stopPropagation(); };
     ov.querySelector('.newer').onclick = () => turn(-1);
@@ -3673,9 +3683,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     journal.style.opacity = '0';
     const openCover = () => { if (!closing) { win.classList.remove('shut'); win.classList.add('opened'); } };
     if (from && win.animate) {
-      win.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1.06)' });
+      win.animate([{ transform: from }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.25,.75,.3,1)' });
       ov.animate([{ backgroundColor: 'rgba(255,220,236,0)' }, { backgroundColor: 'rgba(255,220,236,.45)' }], { duration: 400 });
-      setTimeout(openCover, 400);
+      setTimeout(openCover, 250);   // start swinging the cover open while it's still growing, so it never stops in the middle
     } else setTimeout(openCover, 30);
   }
   // transform that maps the diary window onto the journal's spot on screen
