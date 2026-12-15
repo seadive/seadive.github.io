@@ -41,7 +41,6 @@ miku song: World is Mine
 
 [photos]
 # file name (or link) | caption
-| miku day ♡
-| pink 4 life
-| ILLIT era
-| y2k forever
+photos/jk.jpg | the 1997 boy ♡
+photos/illit.jpg | not cute anymore
+photos/miku.jpg | miku kawaii!

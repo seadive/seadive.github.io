@@ -4051,6 +4051,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 .pola .img { aspect-ratio: 1; overflow: hidden; background: linear-gradient(135deg, #ffd1e8, #b9f3ee, #fff6c9, #d6c8ff); background-size: 300% 300%; animation: polaShift 6s ease-in-out infinite;
     display: grid; place-items: center; font-size: 30px; }
   #page2 .pola .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* real photos keep their own shape, so nothing gets cropped */
+  #page2 .pola .img:has(img) { aspect-ratio: auto; animation: none; background: #fff; }
+  #page2 .pola .img:has(img) img { height: auto; object-fit: contain; }
+  /* flex wrap so an odd last polaroid sits centered instead of hanging left */
+  #page2 .pola { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  #page2 .pola > a, #page2 .pola > div.pc { flex: 0 1 calc(50% - 10px); max-width: 190px; box-sizing: border-box; }
   @keyframes polaShift { 50% { background-position: 100% 100%; } }
   #page2 .pola .cap { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 11px "Comic Sans MS", "Chalkboard SE", cursive; color: #d63a86; }
   #page2 .pola .tape { position: absolute; top: -7px; left: 50%; translate: -50% 0; width: 44px; height: 13px; background: rgba(159, 233, 226, .75); rotate: -4deg; }
