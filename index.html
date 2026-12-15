@@ -2453,6 +2453,35 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #deco .pet.bounce .egg { animation: petBoing .5s ease-out; }
   @keyframes petSway { from { rotate: -3deg; } to { rotate: 3deg; } }
   @keyframes petBoing { 0% { scale: 1; } 30% { scale: 1.1 .9; } 60% { scale: .95 1.06; } 100% { scale: 1; } }
+  /* puffy.exe: feed + dress up window */
+  .pet-win { width: min(94vw, 420px); }
+  .pet-win canvas { border: 0 !important; }
+  .pet-win .pw-top { display: flex; gap: 12px; align-items: center; padding: 12px 12px 8px; }
+  .pet-win .pw-lcd { flex: none; width: 160px; height: 120px; border-radius: 14px; background: #bfe6df; display: grid; place-items: center; cursor: pointer;
+    box-shadow: inset 0 0 0 4px #1fa89f, inset 0 4px 10px rgba(0,0,0,.25), 0 0 0 4px #ff9cc6, 0 0 0 6px #fff; margin: 6px; }
+  .pet-win .pw-lcd.bounce { animation: petBoing .5s ease-out; }
+  .pet-win .pw-lcd canvas { width: 144px; height: 108px; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .pet-win .pw-stats { flex: 1; min-width: 0; font-size: 11px; line-height: 1.7; }
+  .pet-win .pw-love { color: #ff3f93; letter-spacing: 1px; }
+  .pet-win .pw-tum i { display: inline-block; width: 9px; height: 9px; margin-right: 2px; border-radius: 50%; border: 1px solid #1fa89f; vertical-align: -1px; }
+  .pet-win .pw-tum i.on { background: radial-gradient(circle at 35% 30%, #fff, #39C5BB 60%, #1fa89f); }
+  .pet-win .pw-say { margin-top: 4px; padding: 4px 6px; background: #fff; border: 1px solid #ffb3d1; border-radius: 8px; color: #d63a86; font-size: 10px; line-height: 1.35; min-height: 2.8em; }
+  .pet-win .pw-tabs { display: flex; gap: 2px; padding: 0 10px; }
+  .pet-win .pw-tabs button { font: 10px var(--pix-font); color: #3d2a35; padding: 3px 10px; cursor: pointer; background: #e8dbe3; border: 2px solid; border-color: #fff #8a6f7d transparent #fff; border-radius: 4px 4px 0 0; }
+  .pet-win .pw-tabs button.on { background: #fff; color: #d63a86; }
+  .pet-win .pw-pane { display: none; margin: 0 10px 12px; padding: 8px; background: #fff; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; max-height: min(40vh, 260px); overflow-y: auto; overscroll-behavior: contain; }
+  .pet-win .pw-pane.on { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .pet-win .pw-pane.dress.on { display: block; }
+  .pet-win .pw-pane button { font: 9px var(--pix-font); color: #3d2a35; cursor: pointer; background: #fdf3f8; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .pet-win .pw-pane button:active { border-color: #8a6f7d #fff #fff #8a6f7d; }
+  .pet-win .pw-pane button.on { background: #ffe0ef; box-shadow: 0 0 0 2px #ff5fa2; }
+  .pet-win .snack { width: 66px; }
+  .pet-win .snack canvas { width: 30px; height: 30px; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .pet-win .snack span { text-align: center; line-height: 1.2; }
+  .pet-win .drow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 7px; }
+  .pet-win .drow b { width: 100%; font: 10px var(--pix-font); color: #1a7d76; }
+  .pet-win .drow canvas { width: 48px; height: 36px; image-rendering: pixelated; image-rendering: crisp-edges; background: #bfe6df; border-radius: 4px; }
+  .pet-win .pw-pane.play .ok { margin: 6px; display: inline-block; flex-direction: row; padding: 6px 14px; font-size: 11px; }
 
   /* ---------- 5. 88x31 webring buttons ---------- */
   #deco .ring { position: absolute; right: 1.5vw; bottom: 26px; display: flex; gap: 6px; }
@@ -2579,7 +2608,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   </div>
 
   <!-- virtual pet -->
-  <div class="pet tap" title="pet puffy">
+  <div class="pet tap" title="play with puffy ♡ feed + dress up">
     <div class="egg"><div class="lcd"><canvas width="32" height="24"></canvas></div><div class="btns"><i></i><i></i><i></i></div></div>
     <div class="name">puffy.exe ♡</div>
   </div>
@@ -2731,7 +2760,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     web(el) { select(el); beep([523, 784], 0.07); },
     secret(el) {
       select(el); beep([880, 660, 990], 0.06);
-      popup('secret.txt - Notepad', `<div class="ico">🔐</div><div class="msg"><strong>✧ top secret ✧</strong>psst... type <b>miku</b> on your keyboard, or tap my name 5 times ♪<br>my pet's name is puffy. feed it puffs ♡</div>`);
+      popup('secret.txt - Notepad', `<div class="ico">🔐</div><div class="msg"><strong>✧ top secret ✧</strong>psst... type <b>miku</b> on your keyboard, or tap my name 5 times ♪<br>my pet's name is puffy. tap it to feed + dress it up ♡</div>`);
     },
     bin(el) {
       select(el); beep([330, 247, 196], 0.1, 'triangle', 0.1);
@@ -2763,10 +2792,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     if (act) act(el);
   });
 
-  /* ---------- virtual pet "puffy" (pixel art on a tiny canvas) ---------- */
+  /* ---------- virtual pet "puffy" (pixel art on a tiny canvas) ----------
+     Tap the pet to open puffy.exe: feed it snacks, dress it up, play with it.
+     Everything is saved per visitor in localStorage (vapeSimPet = love, vapeSimPetData = the rest). */
   const pet = deco.querySelector('.pet');
   const pc = pet.querySelector('canvas').getContext('2d');
-  // 14x11 sprite. X outline, p body, e eye, c closed eye, r blush, m mouth, s sprout
+  // 14x11 sprite. X outline, p body, E eye, r blush, m mouth, s sprout
   const BODY = [
     '......ss......',
     '.....s..s.....',
@@ -2780,66 +2811,244 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     '.XppppppppppX.',
     '..XXX....XXX..',
   ];
-  const COL = { X: '#0b4f4a', p: '#ff9cc6', E: '#0b4f4a', r: '#ff5fa2', m: '#0b4f4a', s: '#1fa89f' };
+  const COL = { X: '#0b4f4a', E: '#0b4f4a', r: '#ff5fa2', m: '#0b4f4a', s: '#1fa89f' };
+  // body colors
+  const SKINS = { pink: '#ff9cc6', miku: '#86e0d8', lilac: '#c9a7ff', butter: '#ffe08a', cloud: '#f4f0ff', cherry: '#ff7aa8' };
+  // wearables: rows of pixels placed at (dx, dy) from the pet's top-left; '.' is see-through
+  const P = { R: '#ff3f93', K: '#3d2a35', Y: '#ffd23f', y: '#e0a400', T: '#39C5BB', t: '#1a7d76', W: '#ffffff', w: '#d9d2e9', P: '#ffb3d1', G: '#4cc26b', g: '#2e8b4a', B: '#7fd6ff', V: '#9b6bff' };
+  const WEAR = {
+    hat: {
+      none: null,
+      bow: { dx: 3, dy: -1, px: ['RR....RR', 'RRRKKRRR', 'RR....RR'] },
+      crown: { dx: 4, dy: -1, px: ['Y.YY.Y', 'YYYYYY', 'YRYYRY'] },
+      bunny: { dx: 3, dy: -1, px: ['WW....WW', 'WP....PW', 'WW....WW'] },
+      phones: { dx: -1, dy: 0, px: ['.....TTTTTT.....', '...TT......TT...', '..T..........T..', '.T............T.', 'tt............tt', 'tt............tt', 'tt............tt'] },
+      miku: { dx: -3, dy: 2, px: ['.RR..............RR.', 'TTT..............TTT', 'TTT..............TTT', 'TTT..............TTT', '.TTT............TTT.', '.TT..............TT.', '..T..............T..'] },
+      halo: { dx: 4, dy: -1, px: ['.YYYY.', 'Y....Y', '.YYYY.'] },
+    },
+    face: {
+      none: null,
+      shades: { dx: 2, dy: 5, px: ['RKKKRRKKKR', '.KKK..KKK.'] },
+      stars: { dx: 1, dy: 7, px: ['Y..........Y'] },
+      hearts: { dx: 2, dy: 7, px: ['R........R'] },
+      tear: { dx: 3, dy: 7, px: ['B'] },
+    },
+    neck: {
+      none: null,
+      pearls: { dx: 2, dy: 9, px: ['.W.W.W.W.W'] },
+      bowtie: { dx: 4, dy: 8, px: ['RR..RR', 'RRKKRR', 'RR..RR'] },
+      scarf: { dx: 1, dy: 8, px: ['TTTTTTTTTTTT', '.tTTTTTTTTt.'] },
+      leek: { dx: 12, dy: 4, px: ['g.', 'G.', 'GW', '.W', '.W'] },
+    },
+  };
+  // 5x5 snacks: [name, pixels, tummy, love, what puffy says]
+  const FOOD = {
+    leek: ['leek', ['...gG', '..gG.', '.WW..', 'WW...', 'W....'], 1, 1, 'leek!! just like miku ♪'],
+    milk: ['strawberry milk', ['.PP..', 'PPPP.', 'PWWP.', 'PWWP.', 'PPPP.'], 1, 1, 'slurp... pink milk ♡'],
+    onigiri: ['onigiri', ['..W..', '.WWW.', 'WWWWW', 'WKKKW', '.KKK.'], 2, 0, 'so full of rice ^-^'],
+    cake: ['cake', ['..R..', 'WWWWW', 'PPPPP', 'WWWWW', 'PPPPP'], 2, 1, 'is it my birthday?? ♡'],
+    candy: ['lollipop', ['.PPP.', 'PWPWP', '.PPP.', '..K..', '..K..'], 1, 2, 'sugar rush!!! ✧'],
+  };
+  const pd = Object.assign({ tummy: 2, hat: 'none', face: 'none', neck: 'none', skin: 'pink', t: Date.now() }, store.get('vapeSimPetData', {}));
+  // tummy empties slowly while you're away (1 per 30 min)
+  pd.tummy = Math.max(0, Math.min(4, pd.tummy - Math.floor((Date.now() - pd.t) / 1800000)));
+  const savePd = () => { pd.t = Date.now(); store.set('vapeSimPetData', pd); };
+  savePd();
   let mood = Math.min(4, store.get('vapeSimPet', 2));   // 0..4 hearts
-  let lastPuff = performance.now(), petAnim = 'idle', petAnimT = 0, frameN = 0;
-  function drawPet() {
-    const g = pc; g.clearRect(0, 0, 32, 24);
-    const sleepy = mood === 0 || performance.now() - lastPuff > 45000;
-    const jump = petAnim === 'happy' ? [0, -2, -3, -2, 0, -1][frameN % 6] : (frameN % 2 ? 0 : -1) * (sleepy ? 0 : 1);
-    const ox = 2 + (petAnim === 'dance' ? [0, 2, 0, -2][frameN % 4] : 0) + (petAnim === 'idle' && !sleepy ? [0, 1, 2, 1][Math.floor(frameN / 3) % 4] : 0);
-    const oy = 1 + jump;
+  let lastPuff = performance.now(), petAnim = 'idle', petAnimT = 0, frameN = 0, eating = null;
+  const isSleepy = () => mood === 0 || performance.now() - lastPuff > 45000;
+  function stamp(g, item, ox, oy) {
+    if (!item) return;
+    item.px.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = row[x]; if (c === '.') continue; g.fillStyle = P[c]; g.fillRect(ox + item.dx + x, oy + item.dy + y, 1, 1); } });
+  }
+  // draws puffy onto a 32x24 canvas. o = outfit override (used for the dress-up previews)
+  function drawPetTo(g, o, still) {
+    o = o || pd;
+    g.clearRect(0, 0, 32, 24);
+    const sleepy = !still && isSleepy() && !eating;
+    const anim = still ? 'idle' : petAnim;
+    const fN = still ? 0 : frameN;
+    const jump = anim === 'happy' ? [0, -2, -3, -2, 0, -1][fN % 6] : anim === 'eat' ? 0 : (fN % 2 ? 0 : -1) * (sleepy ? 0 : 1);
+    const ox = 2 + (anim === 'dance' ? [0, 2, 0, -2][fN % 4] : 0) + (anim === 'idle' && !sleepy && !still ? [0, 1, 2, 1][Math.floor(fN / 3) % 4] : 0);
+    const oy = 3 + jump;   // 2px headroom so hats/ears fit
+    const skin = SKINS[o.skin] || SKINS.pink, hat = WEAR.hat[o.hat];
+    const chomp = anim === 'eat' && fN % 2 === 0;
     BODY.forEach((row, y) => {
       for (let x = 0; x < row.length; x++) {
         let ch = row[x];
         if (ch === '.') continue;
-        if (ch === 'E' && sleepy) { if (y === 5) continue; ch = 'E'; }
-        if (ch === 'E' && petAnim === 'happy' && y === 6) continue;
+        if (ch === 's' && hat) continue;                     // hats replace the sprout
+        if (ch === 'E' && sleepy && y === 5) continue;
+        if (ch === 'E' && anim === 'happy' && y === 6) continue;
         if (ch === 'm' && sleepy) ch = (x === 7 ? 'm' : 'p');
-        g.fillStyle = COL[ch] || COL.p;
+        g.fillStyle = COL[ch] || skin;
         g.fillRect(ox + x, oy + y, 1, 1);
       }
     });
-    // hearts meter (bottom row) or zzz
-    g.fillStyle = '#ff3f93';
+    if (chomp) { g.fillStyle = COL.m; g.fillRect(ox + 6, oy + 8, 2, 1); }  // open mouth while eating
+    stamp(g, WEAR.neck[o.neck], ox, oy);
+    stamp(g, WEAR.face[o.face], ox, oy);
+    stamp(g, hat, ox, oy);
+    if (still) return;
+    // the snack being eaten, a bite at a time
+    if (eating) {
+      const bites = Math.min(5, Math.floor((performance.now() - eating.t0) / 380));
+      FOOD[eating.k][1].forEach((row, y) => { for (let x = bites; x < 5; x++) { const c = row[x]; if (c === '.') continue; g.fillStyle = P[c]; g.fillRect(22 + x - bites, 8 + y, 1, 1); } });
+    }
     if (sleepy) {
       g.fillStyle = '#1fa89f';
-      const z = frameN % 6;
+      const z = fN % 6;
       g.fillRect(20, 3 - (z > 2 ? 1 : 0), 3, 1); g.fillRect(21, 4 - (z > 2 ? 1 : 0), 1, 1); g.fillRect(20, 5 - (z > 2 ? 1 : 0), 3, 1);
       if (z > 2) { g.fillRect(25, 0, 2, 1); g.fillRect(25, 1, 1, 1); g.fillRect(25, 2, 2, 1); }
     }
+    // love meter (bottom row)
     for (let i = 0; i < 4; i++) {
       const hx = 4 + i * 7, hy = 19;
       g.fillStyle = i < mood ? '#ff3f93' : 'rgba(11,79,74,.35)';
       g.fillRect(hx, hy, 2, 1); g.fillRect(hx + 3, hy, 2, 1); g.fillRect(hx, hy + 1, 5, 1); g.fillRect(hx + 1, hy + 2, 3, 1); g.fillRect(hx + 2, hy + 3, 1, 1);
     }
   }
+  const drawPet = () => { drawPetTo(pc); if (win) drawPetTo(win.g); };
   setInterval(() => {
     frameN++;
-    if (petAnim !== 'idle' && performance.now() > petAnimT) petAnim = 'idle';
+    if (petAnim !== 'idle' && performance.now() > petAnimT) { petAnim = 'idle'; eating = null; }
     drawPet();
   }, 220);
-  drawPet();
-  setInterval(() => { // slowly gets hungry for puffs
+  setInterval(() => { // slowly gets hungry for puffs (and snacks)
     if (performance.now() - lastPuff > 40000 && mood > 0) { mood--; store.set('vapeSimPet', mood); }
   }, 40000);
+  setInterval(() => { if (pd.tummy > 0) { pd.tummy--; savePd(); refreshWin(); } }, 180000);
   function petReact(anim, ms) {
     petAnim = anim; petAnimT = performance.now() + ms;
     pet.classList.remove('bounce'); void pet.offsetWidth; pet.classList.add('bounce');
+    if (win) { win.lcd.classList.remove('bounce'); void win.lcd.offsetWidth; win.lcd.classList.add('bounce'); }
   }
+  const love = (n) => { mood = Math.max(0, Math.min(4, mood + n)); store.set('vapeSimPet', mood); };
   function petTap() {
     beep([1047, 1319, 1568], 0.06, 'square', 0.04);
+    lastPuff = performance.now();
     petReact('dance', 1600);
     const r = pet.getBoundingClientRect();
     for (let i = 0; i < 4; i++) addPop(r.left + r.width / 2 + rand(-20, 20), r.top, pick(['♡', '♥']));
-    const sleepy = mood === 0 || performance.now() - lastPuff > 45000;
-    if (window.y2kFxBubble) window.y2kFxBubble(r.left + r.width / 2, r.top - 4, sleepy ? 'puffy is sleepy... take a hit to wake it up' : pick(['puffy loves u ♡', 'more puffs pls ☁', 'nom nom ♪', '(^ω^)', `mood: ${'♥'.repeat(mood)}${'♡'.repeat(4 - mood)}`]));
+    openPetWin();
   }
   function petPuff() {
     lastPuff = performance.now();
-    mood = Math.min(4, mood + 1); store.set('vapeSimPet', mood);
-    setTimeout(() => petReact('happy', 1800), 900);
+    love(1);
+    setTimeout(() => { petReact('happy', 1800); refreshWin(); }, 900);
   }
+
+  /* ---------- puffy.exe window ---------- */
+  let win = null;
+  const ART = (key) => { // tiny pixel icon canvas for a snack
+    const c = document.createElement('canvas'); c.width = 5; c.height = 5;
+    const g = c.getContext('2d');
+    FOOD[key][1].forEach((row, y) => { for (let x = 0; x < 5; x++) { const ch = row[x]; if (ch === '.') continue; g.fillStyle = P[ch]; g.fillRect(x, y, 1, 1); } });
+    return c;
+  };
+  const LABEL = { hat: 'head', face: 'face', neck: 'neck', skin: 'color' };
+  function say(text) { if (win) win.say.textContent = text; }
+  function refreshWin() {
+    if (!win) return;
+    win.love.textContent = '♥'.repeat(mood) + '♡'.repeat(4 - mood);
+    win.tum.innerHTML = '<i class="on"></i>'.repeat(pd.tummy) + '<i></i>'.repeat(4 - pd.tummy);
+    win.el.querySelectorAll('.dress button').forEach((b) => b.classList.toggle('on', pd[b.dataset.slot] === b.dataset.v));
+  }
+  function feed(k) {
+    if (eating) return;
+    const [name, , tum, lv, line] = FOOD[k];
+    lastPuff = performance.now();
+    if (pd.tummy >= 4) { petReact('dance', 900); beep([523, 440], 0.08, 'square', 0.04); return say('i\'m sooo full... maybe later ♡'); }
+    eating = { k, t0: performance.now() };
+    petAnim = 'eat'; petAnimT = performance.now() + 2100;
+    [0, 380, 760, 1140, 1520].forEach((d) => setTimeout(() => beep([330 + Math.random() * 80], 0.05, 'square', 0.035), d));
+    say(`nom nom ${name}...`);
+    setTimeout(() => {
+      pd.tummy = Math.min(4, pd.tummy + tum); savePd(); love(lv);
+      petReact('happy', 1600); beep([784, 988, 1319], 0.07, 'square', 0.04);
+      say(line); refreshWin();
+    }, 2150);
+  }
+  function play() {
+    lastPuff = performance.now();
+    petReact('dance', 2600); love(1); refreshWin();
+    [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => setTimeout(() => beep([[784, 988, 1175, 988, 784, 659, 784, 1047][i]], 0.08, 'square', 0.04), i * 160));
+    const r = win.lcd.getBoundingClientRect();
+    for (let i = 0; i < 6; i++) setTimeout(() => addPop(r.left + rand(10, r.width - 10), r.top + 10, pick(['♪', '♫', '✧'])), i * 200);
+    say(pick(['wheee ♪ dance party!!', 'shake it ♫', 'miku miku beam ✧', 'puffy has moves (◕‿◕✿)']));
+  }
+  function pat() {
+    lastPuff = performance.now();
+    petReact('happy', 1400); love(1); refreshWin();
+    beep([1047, 1319, 1568], 0.06, 'square', 0.04);
+    const r = win.lcd.getBoundingClientRect();
+    for (let i = 0; i < 5; i++) addPop(r.left + rand(20, r.width - 20), r.top + 20, pick(['♡', '♥']));
+    say(pick(['puffy loves u ♡', 'hehe that tickles', '(^ω^)', 'more pats pls ♡']));
+  }
+  function dress(slot, v) {
+    pd[slot] = v; savePd(); refreshWin();
+    lastPuff = performance.now();
+    petReact('happy', 1200); beep([988, 1319], 0.06, 'square', 0.035);
+    say(v === 'none' ? 'back to basics ♡' : pick(['do i look cute?? ♡', 'slay ✧', 'fashion icon (◕‿◕✿)', 'so y2k omg']));
+  }
+  function openPetWin() {
+    if (win) return;
+    const ov = document.createElement('div');
+    ov.className = 'game-overlay pet-ov';
+    ov.innerHTML = `<div class="win98 game-win pet-win" role="dialog" aria-label="puffy.exe">
+      <div class="bar"><span>puffy.exe ♡</span><b title="close">×</b></div>
+      <div class="pw-top"><div class="pw-lcd"><canvas width="32" height="24"></canvas></div>
+        <div class="pw-stats"><div>love <span class="pw-love"></span></div><div>tummy <span class="pw-tum"></span></div><div class="pw-say">hi!! i'm puffy ♡</div></div></div>
+      <div class="pw-tabs"><button class="on" data-t="feed" type="button">feed</button><button data-t="dress" type="button">dress up</button><button data-t="play" type="button">play</button></div>
+      <div class="pw-pane feed on"></div><div class="pw-pane dress"></div>
+      <div class="pw-pane play"><button class="ok pw-dance" type="button">♪ dance party</button><button class="ok pw-pat" type="button">♡ head pats</button></div>
+    </div>`;
+    const el = ov.querySelector('.pet-win');
+    // feed buttons with pixel snack icons
+    const fp = el.querySelector('.pw-pane.feed');
+    Object.keys(FOOD).forEach((k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'snack'; b.title = FOOD[k][0];
+      b.appendChild(ART(k)); b.insertAdjacentHTML('beforeend', `<span>${FOOD[k][0]}</span>`);
+      b.onclick = () => feed(k); fp.appendChild(b);
+    });
+    // dress-up rows, each option shows puffy already wearing it
+    const dp = el.querySelector('.pw-pane.dress');
+    [['hat', Object.keys(WEAR.hat)], ['face', Object.keys(WEAR.face)], ['neck', Object.keys(WEAR.neck)], ['skin', Object.keys(SKINS)]].forEach(([slot, opts]) => {
+      const row = document.createElement('div'); row.className = 'drow';
+      row.innerHTML = `<b>${LABEL[slot]}</b>`;
+      opts.forEach((v) => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.slot = slot; b.dataset.v = v; b.title = v;
+        const c = document.createElement('canvas'); c.width = 32; c.height = 24;
+        drawPetTo(c.getContext('2d'), Object.assign({}, pd, { [slot]: v }), true);
+        b.appendChild(c); b.insertAdjacentHTML('beforeend', `<span>${v}</span>`);
+        b.onclick = () => dress(slot, v); row.appendChild(b);
+      });
+      dp.appendChild(row);
+    });
+    el.querySelector('.pw-dance').onclick = play;
+    el.querySelector('.pw-pat').onclick = pat;
+    el.querySelectorAll('.pw-tabs button').forEach((t) => t.onclick = () => {
+      el.querySelectorAll('.pw-tabs button').forEach((x) => x.classList.toggle('on', x === t));
+      el.querySelectorAll('.pw-pane').forEach((x) => x.classList.toggle('on', x.classList.contains(t.dataset.t)));
+      if (t.dataset.t === 'dress') {   // refresh previews so they show the current outfit
+        dp.querySelectorAll('button').forEach((b) => drawPetTo(b.querySelector('canvas').getContext('2d'), Object.assign({}, pd, { [b.dataset.slot]: b.dataset.v }), true));
+      }
+    });
+    el.querySelector('.pw-lcd').onclick = pat;
+    const close = () => { ov.remove(); win = null; document.removeEventListener('keydown', esc); };
+    const esc = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc);
+    el.querySelector('.bar b').onclick = close;
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    ['pointerdown', 'click', 'touchstart'].forEach((t) => ov.addEventListener(t, (e) => e.stopPropagation()));
+    document.body.appendChild(ov);
+    win = { el, g: el.querySelector('.pw-lcd canvas').getContext('2d'), lcd: el.querySelector('.pw-lcd'), love: el.querySelector('.pw-love'), tum: el.querySelector('.pw-tum'), say: el.querySelector('.pw-say') };
+    if (pd.tummy === 0) say('i\'m hungry... feed me? ☁');
+    else if (mood === 0) say('*yawn* ... hi ♡');
+    refreshWin(); drawPet();
+  }
+  window.y2kPet = { open: openPetWin };
+  drawPet();
 
   /* ---------- flip phone with texts ---------- */
   const phone = deco.querySelector('.phone');
@@ -3920,16 +4129,17 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 .sub { text-align: center; font: 10px var(--pix-font); color: #1a7d76; margin-bottom: 18px; }
 
   /* masonry of windows: 3 columns on big screens, 2 on tablets, 1 on phones */
-  #page2 .wins { column-count: 3; column-gap: 26px; max-width: 1240px; margin: 0 auto; padding: 0 22px; }
-  @media (max-width: 1100px) { #page2 .wins { column-count: 2; } }
-  @media (max-width: 680px) { #page2 .wins { column-count: 1; padding: 0 12px; } }
+  /* JS places each window under the currently shortest column (absolute positions, so iframes are never moved/reloaded) */
+  #page2 .wins { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 22px; }
+  #page2 .wins.mas > * { position: absolute; margin: 0; }
+  @media (max-width: 680px) { #page2 .wins { padding: 0 12px; } }
   #page2 .pw { break-inside: avoid; margin: 0 0 26px; display: block; width: 100%;
     background: #f3e9ef; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 1px 1px 0 #3d2a35, 6px 8px 0 rgba(255,95,162,.3);
     font: 11px/1.4 var(--pix-font); color: #3d2a35; }
-  #page2 .pw:nth-child(3n+2) { box-shadow: 1px 1px 0 #3d2a35, 6px 8px 0 rgba(57,197,187,.3); }
+  #page2 .pw.alt { box-shadow: 1px 1px 0 #3d2a35, 6px 8px 0 rgba(57,197,187,.3); }
   #page2 .pw > .bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 2px 4px 2px 7px; color: #fff; font-size: 10px;
     background: linear-gradient(90deg, #ff5fa2, #39C5BB); }
-  #page2 .pw:nth-child(3n+2) > .bar { background: linear-gradient(90deg, #39C5BB, #ff5fa2); }
+  #page2 .pw.alt > .bar { background: linear-gradient(90deg, #39C5BB, #ff5fa2); }
   #page2 .pw > .bar b { font-weight: 400; display: flex; gap: 2px; }
   #page2 .pw > .bar b i { font-style: normal; width: 13px; height: 11px; display: grid; place-items: center; font-size: 8px; color: #3d2a35; background: #f3e9ef; border: 1px solid; border-color: #fff #8a6f7d #8a6f7d #fff; }
   #page2 .pw .in { margin: 4px; padding: 10px; background: #fff; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
@@ -4497,6 +4707,44 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     addEventListener('keydown', onKey, true);
     reset(); draw(); timer = setInterval(step, 130);
   }
+})();
+</script>
+
+<script>
+/* page 2 masonry: keep each window in reading order, but always put the next one
+   under the currently shortest column (3 columns > 1100px, 2 > 680px, else 1).
+   Windows are positioned absolutely instead of moved, so embedded tweets never reload. */
+(() => {
+  const wins = document.querySelector('#page2 .wins');
+  if (!wins) return;
+  const items = [...wins.children];
+  items.forEach((el, i) => { if (i % 3 === 1) el.classList.add('alt'); });
+  const GAP = 26;
+  function layout() {
+    const w = innerWidth, n = w > 1100 ? 3 : w > 680 ? 2 : 1;
+    if (n === 1) {
+      wins.classList.remove('mas'); wins.style.height = '';
+      items.forEach((el) => { el.style.left = el.style.top = el.style.width = ''; });
+      return;
+    }
+    const cs = getComputedStyle(wins), pl = parseFloat(cs.paddingLeft), inner = wins.clientWidth - pl - parseFloat(cs.paddingRight);
+    const colW = (inner - GAP * (n - 1)) / n, tot = Array(n).fill(0);
+    wins.classList.add('mas');
+    items.forEach((el) => { el.style.width = colW + 'px'; });
+    items.forEach((el) => {
+      const c = tot.indexOf(Math.min(...tot));
+      el.style.left = (pl + c * (colW + GAP)) + 'px'; el.style.top = tot[c] + 'px';
+      tot[c] += el.offsetHeight + (el.offsetHeight ? GAP : 0);
+    });
+    wins.style.height = Math.max(...tot) + 'px';
+  }
+  let raf = 0;
+  const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); };
+  // relayout when windows change size (tweets/images loading, shrine tabs) or the screen changes
+  const ro = new ResizeObserver(soon);
+  items.forEach((el) => ro.observe(el));
+  addEventListener('resize', soon);
+  layout();
 })();
 </script>
 
