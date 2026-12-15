@@ -3642,7 +3642,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       if (closing) return; closing = true;
       removeEventListener('keydown', onKey, true); removeEventListener('resize', onResize);
       const win = ov.querySelector('.diary');
-      const done = () => { ov.remove(); journal.classList.remove('open'); journal.style.opacity = ''; };
+      let fin = false;
+      const done = () => { if (fin) return; fin = true; ov.remove(); journal.classList.remove('open'); journal.style.opacity = ''; };
+      setTimeout(done, 1050);   // in case a busy frame delays the shrink animation's finish event
       // the cover swings shut first, then the closed book shrinks back onto the little diary
       win.classList.remove('opened'); win.classList.add('shut', 'closing');
       setTimeout(() => {
