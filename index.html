@@ -424,15 +424,42 @@
     filter: drop-shadow(0 6px 10px rgba(57,197,187,.4)); animation: hpBob 5s ease-in-out infinite alternate; }
   @keyframes hpBob { from { translate: 0 0; } to { translate: 0 -10px; } }
 
-  /* slogan: "hai im $eadive" as a blobby, melted liquid wordmark (SVG goo + wobble), free-floating */
+  /* Glossy web-show title in the existing responsive slogan slot. */
   #y2k .hi { --w: min(76vw, 360px); position: absolute; left: 47%; top: 14px; translate: -50% 0; text-align: center;
     width: min(44vw, 640px); }
-  #y2k .hi .blobtxt { display: block; width: 100%; height: auto; overflow: visible;
-    filter: drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(255,255,255,.8)) drop-shadow(0 3px 5px rgba(190,40,110,.25)); }
-  /* slogan font: the original chunky rounded Y2K face */
-  #y2k .hi .blobtxt text { font-family: "Arial Rounded MT Bold", "Trebuchet MS", "Verdana", system-ui, sans-serif; font-weight: 900; font-stretch: normal;
-    font-size: 150px; letter-spacing: 0.02em; }
-  #y2k .hi .blobtxt tspan.dol { font-family: inherit; font-weight: inherit; }
+  #y2k .show-title {
+    position: relative; display: block; width: 100%; aspect-ratio: 1600 / 190;
+    filter: drop-shadow(0 2px 2px #bd317740);
+    animation: showEntrance .74s ease-out both;
+  }
+  #y2k .show-title img { display: block; width: 100%; height: 100%; }
+  #y2k .show-shine {
+    position: absolute; inset: 0; overflow: hidden;
+    -webkit-mask: url("showtime.webp") center / 100% 100% no-repeat;
+    mask: url("showtime.webp") center / 100% 100% no-repeat;
+  }
+  #y2k .show-shine::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(113deg, transparent 43%, #fff3 46%, #fffd 49%, #fff2 51%, transparent 52% 53%, #fff9 54%, transparent 56%);
+    transform: translateX(-65%); animation: showSweep 5.6s .8s ease-in-out infinite;
+  }
+  #y2k .show-title i {
+    position: absolute; width: 5%; aspect-ratio: 1; background: white;
+    clip-path: polygon(50% 0,55% 38%,73% 27%,62% 45%,100% 50%,62% 55%,73% 73%,55% 62%,50% 100%,45% 62%,27% 73%,38% 55%,0 50%,38% 45%,27% 27%,45% 38%);
+    left: var(--sx); top: var(--sy); opacity: 0;
+    animation: showGlint 5.6s var(--cue) ease-in-out infinite;
+  }
+  @keyframes showEntrance {
+    0% { transform: translateY(-6%) scale(.84); opacity: .3; }
+    58% { transform: scale(1.018); opacity: 1; }
+    80% { transform: scale(.99); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes showSweep { 0% { transform: translateX(-65%); } 36%,100% { transform: translateX(65%); } }
+  @keyframes showGlint {
+    0%,16%,100% { opacity: 0; transform: translate(-50%,-50%) scale(.08) rotate(-30deg); }
+    7% { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(12deg); }
+  }
   #y2k .hi .sub { display: flex; align-items: center; justify-content: center; gap: .45em; margin-top: -2px; white-space: nowrap; }
   #y2k .hi .emo { font-family: system-ui, "Noto Sans", "Segoe UI Symbol", "Noto Sans Arabic", sans-serif; font-size: clamp(17px, 1.3vw + 6px, 25px); font-weight: 700; color: #ff3f93;
     text-shadow: 0 0 5px #fff, 0 0 2px #fff, 1px 1px 0 #fff, -1px -1px 0 #fff; }
@@ -513,8 +540,6 @@
     #y2k .note { opacity: .8; }
     #y2k .marq .track { transform: none; }
     #y2k .marq .track span:nth-child(n+2) { display: none; }
-    #y2k .hi .blob-anim { display: none; }
-    #y2k .hi .blob-still { display: inline !important; }
     .pill { transition: none; }
   }
 </style>
@@ -589,39 +614,15 @@
   <div class="made">made by $EADIVE ♪</div>
 
   <div class="hi" role="img" aria-label="hai im $eadive ٩(◕‿◕)۶♡">
-    <svg class="blobtxt" viewBox="0 0 1600 190" aria-hidden="true">
-      <defs>
-        <linearGradient id="blobGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="0" spreadMethod="repeat">
-          <stop offset="0" stop-color="#f5277c"/>
-          <stop offset="0.25" stop-color="#ff5fa8"/>
-          <stop offset="0.5" stop-color="#1fb3a9"/>
-          <stop offset="0.75" stop-color="#ff5fa8"/>
-          <stop offset="1" stop-color="#f5277c"/>
-          <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="-1600 0" dur="8s" repeatCount="indefinite"/>
-        </linearGradient>
-    <filter id="blobAnim" x="-6%" y="-25%" width="112%" height="150%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="6 2" result="blur"/>
-      <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="goo"/>
-      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.018" numOctaves="2" seed="4" result="noise">
-        <animate attributeName="baseFrequency" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1" values="0.006 0.018; 0.010 0.030; 0.005 0.024; 0.006 0.018"/>
-      </feTurbulence>
-      <feDisplacementMap in="goo" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G">
-        <animate attributeName="scale" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" values="2.5; 6; 2.5"/>
-      </feDisplacementMap>
-    </filter>
-    <filter id="blobStill" x="-6%" y="-25%" width="112%" height="150%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="6 2" result="blur"/>
-      <feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="goo"/>
-      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.018" numOctaves="2" seed="4" result="noise">
-      </feTurbulence>
-      <feDisplacementMap in="goo" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G">
-      </feDisplacementMap>
-    </filter>
-      </defs>
-      <!-- each letter floats on its own timing (not in sync) -->
-      <g class="blob-anim" filter="url(#blobAnim)"><text x="22" y="140" textLength="1556" lengthAdjust="spacingAndGlyphs" fill="url(#blobGrad)"><tspan y="140"><animate attributeName="y" values="140;126;149;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="2.32s" begin="-0.45s" repeatCount="indefinite"/>h</tspan><tspan y="140"><animate attributeName="y" values="140;128;147;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="1.92s" begin="-1.61s" repeatCount="indefinite"/>a</tspan><tspan y="140"><animate attributeName="y" values="140;131;146;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="1.89s" begin="-1.52s" repeatCount="indefinite"/>i</tspan> <tspan y="140"><animate attributeName="y" values="140;130;146;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="2.49s" begin="-0.21s" repeatCount="indefinite"/>i</tspan><tspan y="140"><animate attributeName="y" values="140;130;146;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="2.48s" begin="-2.48s" repeatCount="indefinite"/>m</tspan> <tspan class="dol" y="140"><animate attributeName="y" values="140;123;150;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="2.16s" begin="-1.88s" repeatCount="indefinite"/>$</tspan><tspan y="140"><animate attributeName="y" values="140;123;150;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="2.72s" begin="-1.19s" repeatCount="indefinite"/>e</tspan><tspan y="140"><animate attributeName="y" values="140;129;147;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="1.87s" begin="-2.58s" repeatCount="indefinite"/>a</tspan><tspan y="140"><animate attributeName="y" values="140;129;147;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="2.03s" begin="-0.35s" repeatCount="indefinite"/>d</tspan><tspan y="140"><animate attributeName="y" values="140;126;148;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="3.11s" begin="-0.54s" repeatCount="indefinite"/>i</tspan><tspan y="140"><animate attributeName="y" values="140;127;148;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="2.82s" begin="-1.12s" repeatCount="indefinite"/>v</tspan><tspan y="140"><animate attributeName="y" values="140;129;146;140" keyTimes="0;0.35;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="1.9s" begin="-0.18s" repeatCount="indefinite"/>e</tspan></text></g>
-      <g class="blob-still" filter="url(#blobStill)" style="display:none"><text x="22" y="140" textLength="1556" lengthAdjust="spacingAndGlyphs" fill="url(#blobGrad)">hai im <tspan class="dol" dx="0.05em">$</tspan><tspan dx="0.03em">eadive</tspan></text></g>
-    </svg>
+    <span class="show-title" aria-hidden="true">
+      <img src="showtime.webp" alt="" fetchpriority="high">
+      <span class="show-shine"></span>
+      <i style="--sx:3%;--sy:36%;--cue:.85s"></i>
+      <i style="--sx:30%;--sy:20%;--cue:1.25s"></i>
+      <i style="--sx:53%;--sy:23%;--cue:1.5s"></i>
+      <i style="--sx:92%;--sy:32%;--cue:1.94s"></i>
+      <i style="--sx:57%;--sy:84%;--cue:3.6s"></i>
+    </span>
     <div class="sub"><span class="sp">✦ ･ ♪</span><span class="emo">٩(◕‿◕)۶♡</span><span class="sp">♫ ･ ✦</span></div>
   </div>
 
@@ -781,11 +782,6 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true 
 const IS_MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
 if (IS_MOBILE) {
   document.documentElement.classList.add('mobile');
-  // The slogan's animated "melt" filter is the heaviest thing on a phone: keep the floating
-  // letters but use the still version of the melt and stop the colour sweep.
-  const g = document.querySelector('#y2k .hi .blob-anim');
-  if (g) g.setAttribute('filter', 'url(#blobStill)');
-  document.querySelectorAll('#blobGrad animateTransform').forEach((a) => a.remove());
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.25 : 2));
 renderer.setClearColor(0x000000, 0); // transparent: the CSS background shows through
