@@ -4410,8 +4410,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page3 .room .hot.rmhit { animation: rmFlash .5s ease-out; }
   @keyframes rmFlash { 40% { filter: brightness(1.15) drop-shadow(0 0 8px #fff) drop-shadow(0 0 4px #ff5fa2); } }
   @keyframes rmPop { 30% { transform: scale(1.08, .94); } 60% { transform: scale(.96, 1.05); } }
-  #page3 .room .pt { font: 700 13px var(--y2k-font); fill: #b01e66; }
-  #page3 .room .pt.sm { font-size: 9px; fill: #1a7d76; }
+  #page3 .room .pt { font: 700 13px var(--y2k-font); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  #page3 .room .pt.sm { font-size: 9px; stroke: rgba(224,82,140,.6); stroke-width: 2px; }
+  #page3 .room .zzz .pt { fill: #8a6fe0; }
+  #page3 .room .spk { animation: twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  #page3 .room .spk:nth-of-type(2n) { animation-delay: -1.3s; }
   #page3 .room .scr { font: 9px var(--pix-font); fill: #ff9cc6; }
   #page3 .room .blink { animation: bootBlink 1s steps(1) infinite; }
   #page3 .room .sky-night, #page3 .room.night .sky-day { display: none; }
@@ -4451,7 +4454,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page3 .hint { margin-top: 6px; font: 9px var(--pix-font); color: #9b7d8c; text-align: center; }
 
   /* dress-up miku */
-  #p3dress .doll { width: 170px; margin: 0 auto; }
+  #p3dress .doll { width: 190px; margin: 0 auto; padding: 6px 0 0; border-radius: 12px; background: radial-gradient(60% 50% at 50% 45%, #fff 0%, #ffeef6 60%, #ffe0ee 100%); box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #ffd3e6; }
   #p3dress .doll svg { width: 100%; height: auto; display: block; overflow: visible; animation: dollBob 2.4s ease-in-out infinite alternate; }
   @keyframes dollBob { to { translate: 0 -3px; } }
   #p3dress .dctl { display: grid; gap: 4px; margin-top: 6px; }
@@ -4527,105 +4530,185 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     <h2>♡ $EADIVE's room ♡</h2>
     <div class="sub">✧ tap things in my room ✧</div>
     <div class="room" id="room">
-      <svg viewBox="0 0 800 420" role="img" aria-label="$EADIVE's bedroom">
-        <defs>
-          <pattern id="rmWall" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#ffe3ef"/><path d="M20 26 C14 22 12 19 12 17 C12 15 14 14 15.5 14 C17 14 19 15 20 17 C21 15 23 14 24.5 14 C26 14 28 15 28 17 C28 19 26 22 20 26Z" fill="#ffc6dc"/><circle cx="2" cy="2" r="1.6" fill="#b9f3ee"/></pattern>
-          <pattern id="rmFloor" width="80" height="24" patternUnits="userSpaceOnUse"><rect width="80" height="24" fill="#f3c3d6"/><path d="M0 23.5 H80 M40 0 V24" stroke="#e5a9c1" stroke-width="1.5"/></pattern>
-          <linearGradient id="rmDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#ffe0f0"/></linearGradient>
-          <linearGradient id="rmNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241c4d"/><stop offset="1" stop-color="#7a4d9a"/></linearGradient>
-          <radialGradient id="rmGlow"><stop offset="0" stop-color="#fff6c9" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect width="800" height="300" fill="url(#rmWall)"/>
-        <rect y="292" width="800" height="10" fill="#fff" opacity=".8"/>
-        <rect y="300" width="800" height="120" fill="url(#rmFloor)"/>
-        <ellipse cx="420" cy="372" rx="185" ry="34" fill="#b9f3ee" stroke="#86CECB" stroke-width="4"/>
-        <ellipse cx="420" cy="372" rx="150" ry="24" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 8"/>
+      <svg viewBox="0 0 800 460" role="img" aria-label="$EADIVE's bedroom">
+<defs>
+ <radialGradient id="rWall" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#fff6f9"/><stop offset=".6" stop-color="#fde3ec"/><stop offset="1" stop-color="#f7c9da"/></radialGradient>
+ <linearGradient id="rFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd6e3"/><stop offset="1" stop-color="#f6c4d6"/></linearGradient>
+ <linearGradient id="gPink" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#ffe0ee"/><stop offset=".55" stop-color="#ff9cc6"/><stop offset="1" stop-color="#ec78ac"/></linearGradient>
+ <linearGradient id="gPinkS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2f8"/><stop offset="1" stop-color="#ffc2da"/></linearGradient>
+ <linearGradient id="gTeal" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#d4fbf7"/><stop offset=".55" stop-color="#7fe0d6"/><stop offset="1" stop-color="#2fb3a8"/></linearGradient>
+ <linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1e1ea"/></linearGradient>
+ <linearGradient id="gSilver" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d9e0"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#b9b9c4"/></linearGradient>
+ <linearGradient id="gGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gRain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1e8"/><stop offset=".25" stop-color="#b9f3ee"/><stop offset=".5" stop-color="#fff6c9"/><stop offset=".75" stop-color="#d6c8ff"/><stop offset="1" stop-color="#ffd1e8"/></linearGradient>
+ <linearGradient id="rDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9e2ff"/><stop offset=".7" stop-color="#e3f4ff"/><stop offset="1" stop-color="#ffe3f0"/></linearGradient>
+ <linearGradient id="rNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20184a"/><stop offset=".7" stop-color="#5b3c86"/><stop offset="1" stop-color="#b0609a"/></linearGradient>
+ <radialGradient id="gEgg" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#ffd3e6"/><stop offset=".75" stop-color="#ff9cc6"/><stop offset="1" stop-color="#f477ad"/></radialGradient>
+ <radialGradient id="gBtn" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#39C5BB"/><stop offset="1" stop-color="#1fa89f"/></radialGradient>
+ <radialGradient id="gPearl" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f6eef4"/><stop offset="1" stop-color="#d9c6d2"/></radialGradient>
+ <radialGradient id="gScreen" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#3a2238"/><stop offset="1" stop-color="#140a14"/></radialGradient>
+ <radialGradient id="gVinyl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#555"/><stop offset=".5" stop-color="#1e1a22"/><stop offset=".8" stop-color="#3a3340"/><stop offset="1" stop-color="#15121a"/></radialGradient>
+ <radialGradient id="gLamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6c9" stop-opacity=".95"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient>
+ <radialGradient id="gBulb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+ <radialGradient id="gShadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#b4386f" stop-opacity=".35"/><stop offset="1" stop-color="#b4386f" stop-opacity="0"/></radialGradient>
+ <filter id="fSh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#b4386f" flood-opacity=".28"/></filter>
+ <filter id="fSoft"><feGaussianBlur stdDeviation="1.2"/></filter>
+ <pattern id="pBow" width="90" height="90" patternUnits="userSpaceOnUse"><g fill="#e98fb2" opacity=".28"><path d="M20 22 C14 14 4 13 5 20 C6 26 15 25 20 22Z M20 22 C26 14 36 13 35 20 C34 26 25 25 20 22Z"/><circle cx="20" cy="22" r="2.6"/><path d="M68 70 C63 66 61 63 61 61 C61 58.5 63 57 65 57 C66.5 57 67.6 58 68 59.2 C68.4 58 69.5 57 71 57 C73 57 75 58.5 75 61 C75 63 73 66 68 70Z"/></g><circle cx="65" cy="20" r="1.6" fill="#39C5BB" opacity=".4"/><circle cx="15" cy="68" r="1.4" fill="#fff"/></pattern>
+ <pattern id="pQuilt" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/><circle cx="0" cy="0" r="1.8" fill="#fff"/></pattern>
+ <clipPath id="cFloor"><rect y="300" width="800" height="160"/></clipPath>
+<linearGradient id="pBtsBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ecff"/><stop offset="1" stop-color="#d9c6ff"/></linearGradient><linearGradient id="pMikuBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafffc"/><stop offset="1" stop-color="#b9f3ee"/></linearGradient></defs>
+<rect width="800" height="300" fill="url(#rWall)"/>
+<rect width="800" height="300" fill="url(#pBow)"/>
 
-        <!-- window: shows the visitor's real day/night -->
-        <g class="hot" data-k="window"><title>window</title>
-          <rect x="40" y="58" width="160" height="150" rx="8" fill="#fff"/>
-          <rect class="sky" x="50" y="68" width="140" height="130" rx="4" fill="url(#rmDay)"/>
-          <g class="sky-day"><circle cx="160" cy="98" r="16" fill="#fff6a8"/><ellipse cx="90" cy="150" rx="26" ry="10" fill="#fff"/><ellipse cx="110" cy="144" rx="16" ry="10" fill="#fff"/></g>
-          <g class="sky-night"><circle cx="155" cy="100" r="15" fill="#fff6c9"/><circle cx="162" cy="95" r="13" fill="#3a2a66"/><g fill="#fff" class="twk"><circle cx="70" cy="90" r="2"/><circle cx="105" cy="120" r="1.6"/><circle cx="85" cy="170" r="1.8"/><circle cx="130" cy="160" r="1.4"/><circle cx="175" cy="140" r="1.8"/></g></g>
-          <path class="shoot" d="M60 80 l40 18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0"/>
-          <path d="M120 68 V198 M50 133 H190" stroke="#fff" stroke-width="6"/>
-          <path d="M34 50 H206" stroke="#e0528c" stroke-width="6" stroke-linecap="round"/>
-          <path d="M40 54 C60 110 52 170 30 214 L40 214 C70 160 76 100 66 54Z" fill="#ff9cc6" stroke="#e0528c" stroke-width="2"/>
-          <path d="M200 54 C180 110 188 170 210 214 L200 214 C170 160 164 100 174 54Z" fill="#ff9cc6" stroke="#e0528c" stroke-width="2"/>
-        </g>
-
-        <!-- posters: each opens its shrine tab -->
-        <g class="hot poster" data-k="bts"><title>BTS poster</title><rect x="240" y="62" width="82" height="108" rx="4" fill="#efe3ff" stroke="#8a5ae0" stroke-width="3" transform="rotate(-3 281 116)"/><g data-art="heart purple" data-box="254 78 54 50"></g><text x="281" y="156" text-anchor="middle" class="pt">BTS</text></g>
-        <g class="hot poster" data-k="illit"><title>ILLIT poster</title><rect x="336" y="56" width="82" height="108" rx="4" fill="#fff0f6" stroke="#e0528c" stroke-width="3" transform="rotate(2 377 110)"/><g data-art="bow" data-box="347 76 60 42"></g><text x="377" y="150" text-anchor="middle" class="pt">ILLIT</text></g>
-        <g class="hot poster" data-k="miku"><title>Miku poster</title><rect x="432" y="64" width="82" height="108" rx="4" fill="#e6fbf9" stroke="#1fa89f" stroke-width="3" transform="rotate(-2 473 118)"/><g data-art="mic" data-box="455 74 36 54"></g><text x="473" y="158" text-anchor="middle" class="pt">MIKU</text></g>
-        <g fill="#86CECB"><circle cx="281" cy="64" r="4"/><circle cx="377" cy="58" r="4"/><circle cx="473" cy="66" r="4"/></g>
-
-        <!-- shelf with the sticker album + CD -->
-        <rect x="570" y="126" width="190" height="10" rx="3" fill="#fff" stroke="#e5a9c1" stroke-width="2"/>
-        <g class="hot" data-k="album"><title>sticker album</title><rect x="584" y="84" width="46" height="42" rx="4" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.5"/><rect x="592" y="92" width="30" height="20" rx="3" fill="#fff"/><path d="M607 108 C602 104 600 102 600 100 C600 98 602 97 603.5 97 C605 97 606.5 98 607 99.5 C607.5 98 609 97 610.5 97 C612 97 614 98 614 100 C614 102 612 104 607 108Z" fill="#ff5fa2"/></g>
-        <g data-art="cd" data-box="646 86 40 40"></g>
-        <g class="hot" data-k="plushie"><title>bunny plush</title><g data-art="bunny" data-box="704 80 40 46"></g></g>
-
-        <!-- vanity mirror: opens dress-up Miku -->
-        <g class="hot" data-k="mirror"><title>mirror</title>
-          <path d="M520 330 L546 330 M533 300 V330" stroke="#e0528c" stroke-width="5" stroke-linecap="round"/>
-          <ellipse cx="533" cy="244" rx="26" ry="58" fill="#fff" stroke="#ff9cc6" stroke-width="6"/>
-          <ellipse cx="533" cy="244" rx="18" ry="48" fill="#dff6ff"/><path d="M522 214 l12 -10 M520 232 l20 -18" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-        </g>
-
-        <!-- desk + computer (diary) + lamp -->
-        <rect x="575" y="262" width="200" height="14" rx="4" fill="#fff" stroke="#e5a9c1" stroke-width="2"/>
-        <path d="M588 276 V350 M762 276 V350" stroke="#e5a9c1" stroke-width="8" stroke-linecap="round"/>
-        <g class="hot" data-k="computer"><title>computer</title>
-          <rect x="628" y="182" width="104" height="80" rx="12" fill="#ffd3e6" stroke="#e0528c" stroke-width="3"/>
-          <rect x="640" y="192" width="80" height="56" rx="6" fill="#2b1830"/>
-          <text x="680" y="216" text-anchor="middle" class="scr">diary.exe</text><text x="680" y="234" text-anchor="middle" class="scr blink">♡ open ♡</text>
-          <rect x="652" y="266" width="56" height="8" rx="3" fill="#ffd3e6" stroke="#e0528c" stroke-width="2"/>
-        </g>
-        <g class="hot" data-k="lamp"><title>lamp</title>
-          <circle class="lampglow" cx="600" cy="214" r="60" fill="url(#rmGlow)"/>
-          <path d="M600 226 V262 M588 262 H612" stroke="#1fa89f" stroke-width="5" stroke-linecap="round"/>
-          <path d="M584 226 L590 196 L610 196 L616 226Z" fill="#b9f3ee" stroke="#1fa89f" stroke-width="3" stroke-linejoin="round"/>
-        </g>
-
-        <!-- record player: play / pause the TV -->
-        <g class="hot" data-k="record"><title>record player</title>
-          <rect x="368" y="292" width="96" height="44" rx="6" fill="#fff" stroke="#e0528c" stroke-width="3"/>
-          <path d="M378 336 V352 M454 336 V352" stroke="#e0528c" stroke-width="5" stroke-linecap="round"/>
-          <g class="vinyl"><ellipse cx="408" cy="302" rx="30" ry="10" fill="#3d2a35"/><ellipse class="groove" cx="408" cy="302" rx="21" ry="7" fill="none" stroke="#7a5a70" stroke-width="1.5"/><ellipse cx="408" cy="302" rx="9" ry="3" fill="#ff8fc4"/></g>
-          <path d="M448 290 L434 304" stroke="#86CECB" stroke-width="4" stroke-linecap="round"/>
-          <text x="416" y="328" text-anchor="middle" class="pt sm">♪ $EADIVE FM</text>
-        </g>
-
-        <!-- bed + puffy plush -->
-        <g class="hot" data-k="bed"><title>bed</title>
-          <path d="M30 230 C30 200 60 190 90 190 C120 190 130 205 130 230Z" fill="#ff9cc6" stroke="#e0528c" stroke-width="3"/>
-          <path d="M80 214 C74 209 71 205 71 202 C71 199 74 197 76.5 197 C78.5 197 80 198.5 80 200 C80 198.5 81.5 197 83.5 197 C86 197 89 199 89 202 C89 205 86 209 80 214Z" fill="#fff"/>
-          <rect x="30" y="228" width="300" height="70" rx="14" fill="#fff" stroke="#e5a9c1" stroke-width="3"/>
-          <rect x="150" y="232" width="180" height="70" rx="14" fill="#ffb3d1" stroke="#e0528c" stroke-width="3"/>
-          <g fill="#fff" opacity=".8"><circle cx="190" cy="258" r="4"/><circle cx="240" cy="280" r="4"/><circle cx="290" cy="254" r="4"/><circle cx="215" cy="288" r="3"/></g>
-          <ellipse cx="86" cy="238" rx="40" ry="16" fill="#fff6fb" stroke="#e5a9c1" stroke-width="2"/>
-          <path d="M40 298 V330 M320 298 V330" stroke="#e0528c" stroke-width="7" stroke-linecap="round"/>
-          <g class="zzz" opacity="0"><text x="96" y="214" class="pt">z</text><text x="108" y="200" class="pt">z</text><text x="122" y="184" class="pt">Z</text></g>
-        </g>
-        <g class="hot" data-k="puffy"><title>puffy plush</title>
-          <ellipse cx="128" cy="234" rx="17" ry="20" fill="#ff9cc6" stroke="#fff" stroke-width="2"/>
-          <rect x="118" y="222" width="20" height="15" rx="4" fill="#bfe6df" stroke="#1fa89f" stroke-width="2"/>
-          <g fill="#0b4f4a"><rect x="123" y="227" width="2" height="2"/><rect x="131" y="227" width="2" height="2"/><rect x="126" y="231" width="4" height="1.5"/></g>
-        </g>
-
-        <!-- fairy lights -->
-        <path class="wire" d="M0 20 Q100 52 200 22 T400 22 T600 22 T800 20" fill="none" stroke="#86CECB" stroke-width="2"/>
-        <g class="lights"></g>
-        <rect class="dim" width="800" height="420" fill="#1c1030" opacity="0" pointer-events="none"/>
-      </svg>
+<g fill="#fff8fb"><circle cx="0" cy="0" r="11"/><circle cx="22" cy="0" r="11"/><circle cx="44" cy="0" r="11"/><circle cx="66" cy="0" r="11"/><circle cx="88" cy="0" r="11"/><circle cx="110" cy="0" r="11"/><circle cx="132" cy="0" r="11"/><circle cx="154" cy="0" r="11"/><circle cx="176" cy="0" r="11"/><circle cx="198" cy="0" r="11"/><circle cx="220" cy="0" r="11"/><circle cx="242" cy="0" r="11"/><circle cx="264" cy="0" r="11"/><circle cx="286" cy="0" r="11"/><circle cx="308" cy="0" r="11"/><circle cx="330" cy="0" r="11"/><circle cx="352" cy="0" r="11"/><circle cx="374" cy="0" r="11"/><circle cx="396" cy="0" r="11"/><circle cx="418" cy="0" r="11"/><circle cx="440" cy="0" r="11"/><circle cx="462" cy="0" r="11"/><circle cx="484" cy="0" r="11"/><circle cx="506" cy="0" r="11"/><circle cx="528" cy="0" r="11"/><circle cx="550" cy="0" r="11"/><circle cx="572" cy="0" r="11"/><circle cx="594" cy="0" r="11"/><circle cx="616" cy="0" r="11"/><circle cx="638" cy="0" r="11"/><circle cx="660" cy="0" r="11"/><circle cx="682" cy="0" r="11"/><circle cx="704" cy="0" r="11"/><circle cx="726" cy="0" r="11"/><circle cx="748" cy="0" r="11"/><circle cx="770" cy="0" r="11"/><circle cx="792" cy="0" r="11"/></g>
+<g fill="#e98fb2" opacity=".35"><circle cx="0" cy="5" r="2"/><circle cx="22" cy="5" r="2"/><circle cx="44" cy="5" r="2"/><circle cx="66" cy="5" r="2"/><circle cx="88" cy="5" r="2"/><circle cx="110" cy="5" r="2"/><circle cx="132" cy="5" r="2"/><circle cx="154" cy="5" r="2"/><circle cx="176" cy="5" r="2"/><circle cx="198" cy="5" r="2"/><circle cx="220" cy="5" r="2"/><circle cx="242" cy="5" r="2"/><circle cx="264" cy="5" r="2"/><circle cx="286" cy="5" r="2"/><circle cx="308" cy="5" r="2"/><circle cx="330" cy="5" r="2"/><circle cx="352" cy="5" r="2"/><circle cx="374" cy="5" r="2"/><circle cx="396" cy="5" r="2"/><circle cx="418" cy="5" r="2"/><circle cx="440" cy="5" r="2"/><circle cx="462" cy="5" r="2"/><circle cx="484" cy="5" r="2"/><circle cx="506" cy="5" r="2"/><circle cx="528" cy="5" r="2"/><circle cx="550" cy="5" r="2"/><circle cx="572" cy="5" r="2"/><circle cx="594" cy="5" r="2"/><circle cx="616" cy="5" r="2"/><circle cx="638" cy="5" r="2"/><circle cx="660" cy="5" r="2"/><circle cx="682" cy="5" r="2"/><circle cx="704" cy="5" r="2"/><circle cx="726" cy="5" r="2"/><circle cx="748" cy="5" r="2"/><circle cx="770" cy="5" r="2"/><circle cx="792" cy="5" r="2"/></g>
+<rect y="300" width="800" height="160" fill="url(#rFloor)"/>
+<g clip-path="url(#cFloor)" stroke="#39C5BB" stroke-opacity=".38" stroke-width="1.3"><path d="M0 300.0 H800"/><path d="M0 308.0 H800"/><path d="M0 318.6 H800"/><path d="M0 332.5 H800"/><path d="M0 350.9 H800"/><path d="M0 375.2 H800"/><path d="M0 407.2 H800"/><path d="M0 449.6 H800"/><path d="M232 300 L-930 470"/><path d="M244 300 L-835 470"/><path d="M256 300 L-740 470"/><path d="M268 300 L-645 470"/><path d="M280 300 L-550 470"/><path d="M292 300 L-455 470"/><path d="M304 300 L-360 470"/><path d="M316 300 L-265 470"/><path d="M328 300 L-170 470"/><path d="M340 300 L-75 470"/><path d="M352 300 L20 470"/><path d="M364 300 L115 470"/><path d="M376 300 L210 470"/><path d="M388 300 L305 470"/><path d="M400 300 L400 470"/><path d="M412 300 L495 470"/><path d="M424 300 L590 470"/><path d="M436 300 L685 470"/><path d="M448 300 L780 470"/><path d="M460 300 L875 470"/><path d="M472 300 L970 470"/><path d="M484 300 L1065 470"/><path d="M496 300 L1160 470"/><path d="M508 300 L1255 470"/><path d="M520 300 L1350 470"/><path d="M532 300 L1445 470"/><path d="M544 300 L1540 470"/><path d="M556 300 L1635 470"/><path d="M568 300 L1730 470"/></g>
+<rect y="288" width="800" height="14" fill="url(#gWhite)"/><path d="M0 288 H800" stroke="#f3c3d6" stroke-width="2"/>
+<g fill="#fff"><circle cx="5" cy="302" r="5"/><circle cx="19" cy="302" r="5"/><circle cx="33" cy="302" r="5"/><circle cx="47" cy="302" r="5"/><circle cx="61" cy="302" r="5"/><circle cx="75" cy="302" r="5"/><circle cx="89" cy="302" r="5"/><circle cx="103" cy="302" r="5"/><circle cx="117" cy="302" r="5"/><circle cx="131" cy="302" r="5"/><circle cx="145" cy="302" r="5"/><circle cx="159" cy="302" r="5"/><circle cx="173" cy="302" r="5"/><circle cx="187" cy="302" r="5"/><circle cx="201" cy="302" r="5"/><circle cx="215" cy="302" r="5"/><circle cx="229" cy="302" r="5"/><circle cx="243" cy="302" r="5"/><circle cx="257" cy="302" r="5"/><circle cx="271" cy="302" r="5"/><circle cx="285" cy="302" r="5"/><circle cx="299" cy="302" r="5"/><circle cx="313" cy="302" r="5"/><circle cx="327" cy="302" r="5"/><circle cx="341" cy="302" r="5"/><circle cx="355" cy="302" r="5"/><circle cx="369" cy="302" r="5"/><circle cx="383" cy="302" r="5"/><circle cx="397" cy="302" r="5"/><circle cx="411" cy="302" r="5"/><circle cx="425" cy="302" r="5"/><circle cx="439" cy="302" r="5"/><circle cx="453" cy="302" r="5"/><circle cx="467" cy="302" r="5"/><circle cx="481" cy="302" r="5"/><circle cx="495" cy="302" r="5"/><circle cx="509" cy="302" r="5"/><circle cx="523" cy="302" r="5"/><circle cx="537" cy="302" r="5"/><circle cx="551" cy="302" r="5"/><circle cx="565" cy="302" r="5"/><circle cx="579" cy="302" r="5"/><circle cx="593" cy="302" r="5"/><circle cx="607" cy="302" r="5"/><circle cx="621" cy="302" r="5"/><circle cx="635" cy="302" r="5"/><circle cx="649" cy="302" r="5"/><circle cx="663" cy="302" r="5"/><circle cx="677" cy="302" r="5"/><circle cx="691" cy="302" r="5"/><circle cx="705" cy="302" r="5"/><circle cx="719" cy="302" r="5"/><circle cx="733" cy="302" r="5"/><circle cx="747" cy="302" r="5"/><circle cx="761" cy="302" r="5"/><circle cx="775" cy="302" r="5"/><circle cx="789" cy="302" r="5"/></g>
+<path class="wire" d="M0 22 Q100 56 200 24 T400 24 T600 24 T800 22" fill="none" stroke="#86CECB" stroke-width="2"/><g class="lights"></g>
+<g class="hot" data-k="window"><title>window</title>
+ <path d="M44 236 V118 A81 81 0 0 1 206 118 V236Z" fill="#fff" filter="url(#fSh)"/>
+ <path class="sky" d="M56 226 V120 A69 69 0 0 1 194 120 V226Z" fill="url(#rDay)"/>
+ <g class="sky-day"><circle cx="160" cy="98" r="15" fill="#fff6a8"/><circle cx="160" cy="98" r="24" fill="#fff6a8" opacity=".3"/>
+  <g fill="#fff"><ellipse cx="92" cy="170" rx="26" ry="9"/><ellipse cx="108" cy="163" rx="15" ry="10"/><ellipse cx="150" cy="196" rx="18" ry="6"/><ellipse cx="160" cy="191" rx="10" ry="7"/></g></g>
+ <g class="sky-night"><circle cx="152" cy="100" r="15" fill="#fff6c9"/><circle cx="159" cy="95" r="13" fill="#3a2a66"/>
+  <g fill="#fff" class="twk"><circle cx="78" cy="128" r="1.8"/><circle cx="104" cy="150" r="1.4"/><circle cx="88" cy="196" r="1.6"/><circle cx="132" cy="178" r="1.3"/><circle cx="176" cy="150" r="1.7"/><circle cx="120" cy="110" r="1.4"/></g></g>
+ <path class="shoot" d="M70 110 l40 18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0"/>
+ <path d="M125 50 V226 M56 156 H194" stroke="url(#gWhite)" stroke-width="7"/>
+ <path d="M56 226 V120 A69 69 0 0 1 194 120 V226Z" fill="none" stroke="#ffd3e6" stroke-width="3"/>
+ <path d="M64 130 A62 62 0 0 1 110 62" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+ <rect x="36" y="232" width="178" height="12" rx="6" fill="url(#gWhite)" filter="url(#fSh)"/>
+ <path d="M28 44 Q125 30 222 44" stroke="url(#gSilver)" stroke-width="6" stroke-linecap="round" fill="none"/>
+ <path d="M30 48 C46 60 40 120 56 160 C64 182 52 214 36 252 L22 252 C34 200 30 120 24 48Z" fill="url(#gPink)" stroke="#e0528c" stroke-width="1.5"/>
+ <path d="M220 48 C204 60 210 120 194 160 C186 182 198 214 214 252 L228 252 C216 200 220 120 226 48Z" fill="url(#gPink)" stroke="#e0528c" stroke-width="1.5"/>
+ <path d="M32 70 C36 120 40 170 30 240 M216 70 C212 120 208 170 218 240" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none"/>
+ <path d="M24 46 Q40 66 56 46 Q72 66 88 46 Q104 66 125 46 Q146 66 162 46 Q178 66 194 46 Q210 66 226 46 L226 40 L24 40Z" fill="url(#gPinkS)" stroke="#e0528c" stroke-width="1.5"/>
+ <g fill="#ff5fa2" stroke="#e0528c" stroke-width="1.2"><path d="M44 160 C36 152 28 154 30 160 C28 166 36 168 44 160 C52 168 60 166 58 160 C60 154 52 152 44 160Z"/><path d="M206 160 C198 152 190 154 192 160 C190 166 198 168 206 160 C214 168 222 166 220 160 C222 154 214 152 206 160Z"/></g>
+</g>
+<g class="hot poster" data-k="bts"><title>BTS poster</title><g transform="rotate(-3 282 118)">
+ <rect x="240" y="62" width="84" height="112" rx="6" fill="#fff" filter="url(#fSh)"/>
+ <rect x="246" y="68" width="72" height="80" rx="4" fill="url(#pBtsBg)"/>
+ <circle cx="282" cy="108" r="30" fill="#fff" opacity=".55"/>
+ <g data-art="heart purple" data-box="256 76 52 50"></g>
+ <path d="M250 76 l14 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+ <text x="282" y="165" text-anchor="middle" class="pt" fill="#8a5ae0">BTS</text>
+ <rect x="266" y="54" width="32" height="14" fill="#9fe9e2" opacity=".75" transform="rotate(-6 282 62)"/></g></g>
+<g class="hot poster" data-k="illit"><title>ILLIT poster</title><g transform="rotate(2 380 112)">
+ <rect x="338" y="56" width="84" height="112" rx="6" fill="#fff" filter="url(#fSh)"/>
+ <rect x="344" y="62" width="72" height="80" rx="4" fill="url(#gPinkS)"/>
+ <circle cx="380" cy="102" r="30" fill="#fff" opacity=".55"/>
+ <g data-art="bow" data-box="349 78 62 44"></g>
+ <path d="M348 70 l14 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+ <text x="380" y="159" text-anchor="middle" class="pt" fill="#e0528c">ILLIT</text>
+ <rect x="364" y="48" width="32" height="14" fill="#9fe9e2" opacity=".75" transform="rotate(-6 380 56)"/></g></g>
+<g class="hot poster" data-k="miku"><title>MIKU poster</title><g transform="rotate(-2 478 120)">
+ <rect x="436" y="64" width="84" height="112" rx="6" fill="#fff" filter="url(#fSh)"/>
+ <rect x="442" y="70" width="72" height="80" rx="4" fill="url(#pMikuBg)"/>
+ <circle cx="478" cy="110" r="30" fill="#fff" opacity=".55"/>
+ <g data-art="mic" data-box="460 74 36 56"></g>
+ <path d="M446 78 l14 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+ <text x="478" y="167" text-anchor="middle" class="pt" fill="#1a7d76">MIKU</text>
+ <rect x="462" y="56" width="32" height="14" fill="#9fe9e2" opacity=".75" transform="rotate(-6 478 64)"/></g></g>
+<rect x="566" y="128" width="200" height="12" rx="5" fill="url(#gWhite)" filter="url(#fSh)"/>
+<path d="M590 140 l8 14 M742 140 l-8 14" stroke="#ff9cc6" stroke-width="5" stroke-linecap="round"/>
+<g class="hot" data-k="album"><title>sticker album</title>
+ <rect x="580" y="80" width="50" height="48" rx="6" fill="url(#gPink)" stroke="#fff" stroke-width="2" filter="url(#fSh)"/>
+ <rect x="586" y="86" width="38" height="28" rx="4" fill="#fff"/><path d="M605 109 C598 103 595 100 595 97 C595 94 597.5 92 600 92 C602 92 604 93 605 95 C606 93 608 92 610 92 C612.5 92 615 94 615 97 C615 100 612 103 605 109Z" fill="#ff5fa2"/>
+ <path d="M584 84 h20" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><text x="605" y="124" text-anchor="middle" class="pt sm" fill="#fff">stickers</text></g>
+<g><circle cx="664" cy="106" r="21" fill="url(#gRain)" stroke="#fff" stroke-width="2" filter="url(#fSh)"/><circle cx="664" cy="106" r="6" fill="#fff" stroke="#d9d9e0"/><path d="M650 96 A17 17 0 0 1 668 89" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g class="hot" data-k="plushie"><title>bunny plush</title><g filter="url(#fSh)">
+ <path d="M708 78 C700 50 706 40 712 42 C718 44 718 62 716 80Z M732 78 C740 50 734 40 728 42 C722 44 722 62 724 80Z" fill="url(#gWhite)" stroke="#f3b9cf" stroke-width="1.5"/>
+ <path d="M710 76 C706 58 709 50 712 50 C714 52 714 66 713 76Z M730 76 C734 58 731 50 728 50 C726 52 726 66 727 76Z" fill="#ffc6dc"/>
+ <ellipse cx="720" cy="108" rx="24" ry="21" fill="url(#gWhite)" stroke="#f3b9cf" stroke-width="1.5"/>
+ <circle cx="712" cy="104" r="2.6" fill="#3d2a35"/><circle cx="728" cy="104" r="2.6" fill="#3d2a35"/><circle cx="711" cy="103" r=".9" fill="#fff"/><circle cx="727" cy="103" r=".9" fill="#fff"/>
+ <ellipse cx="706" cy="112" rx="5" ry="3" fill="#ffb3d1"/><ellipse cx="734" cy="112" rx="5" ry="3" fill="#ffb3d1"/><path d="M717 110 q3 3 6 0" stroke="#e0528c" stroke-width="1.5" fill="none"/>
+ <path d="M720 88 C714 82 708 83 709 88 C708 93 714 94 720 88 C726 94 732 93 731 88 C732 83 726 82 720 88Z" fill="#ff8fc4" stroke="#e0528c" stroke-width="1"/></g></g>
+<g class="hot" data-k="mirror"><title>mirror</title>
+ <ellipse cx="533" cy="380" rx="30" ry="6" fill="url(#gShadow)"/>
+ <path d="M520 378 L546 378 M533 300 V378" stroke="#cfd0da" stroke-width="6" stroke-linecap="round"/>
+ <ellipse cx="533" cy="240" rx="30" ry="64" fill="url(#gPink)" filter="url(#fSh)"/>
+ <ellipse cx="533" cy="240" rx="22" ry="55" fill="url(#rDay)" opacity=".85"/>
+ <path d="M518 206 l18 -22 M516 232 l30 -36 M520 262 l22 -26" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+ <circle cx="563.0" cy="240.0" r="3.6" fill="url(#gPearl)"/><circle cx="562.3" cy="253.3" r="3.6" fill="url(#gPearl)"/><circle cx="560.4" cy="266.0" r="3.6" fill="url(#gPearl)"/><circle cx="557.3" cy="277.6" r="3.6" fill="url(#gPearl)"/><circle cx="553.1" cy="287.6" r="3.6" fill="url(#gPearl)"/><circle cx="548.0" cy="295.4" r="3.6" fill="url(#gPearl)"/><circle cx="542.3" cy="300.9" r="3.6" fill="url(#gPearl)"/><circle cx="536.1" cy="303.6" r="3.6" fill="url(#gPearl)"/><circle cx="529.9" cy="303.6" r="3.6" fill="url(#gPearl)"/><circle cx="523.7" cy="300.9" r="3.6" fill="url(#gPearl)"/><circle cx="518.0" cy="295.4" r="3.6" fill="url(#gPearl)"/><circle cx="512.9" cy="287.6" r="3.6" fill="url(#gPearl)"/><circle cx="508.7" cy="277.6" r="3.6" fill="url(#gPearl)"/><circle cx="505.6" cy="266.0" r="3.6" fill="url(#gPearl)"/><circle cx="503.7" cy="253.3" r="3.6" fill="url(#gPearl)"/><circle cx="503.0" cy="240.0" r="3.6" fill="url(#gPearl)"/><circle cx="503.7" cy="226.7" r="3.6" fill="url(#gPearl)"/><circle cx="505.6" cy="214.0" r="3.6" fill="url(#gPearl)"/><circle cx="508.7" cy="202.4" r="3.6" fill="url(#gPearl)"/><circle cx="512.9" cy="192.4" r="3.6" fill="url(#gPearl)"/><circle cx="518.0" cy="184.6" r="3.6" fill="url(#gPearl)"/><circle cx="523.7" cy="179.1" r="3.6" fill="url(#gPearl)"/><circle cx="529.9" cy="176.4" r="3.6" fill="url(#gPearl)"/><circle cx="536.1" cy="176.4" r="3.6" fill="url(#gPearl)"/><circle cx="542.3" cy="179.1" r="3.6" fill="url(#gPearl)"/><circle cx="548.0" cy="184.6" r="3.6" fill="url(#gPearl)"/><circle cx="553.1" cy="192.4" r="3.6" fill="url(#gPearl)"/><circle cx="557.3" cy="202.4" r="3.6" fill="url(#gPearl)"/><circle cx="560.4" cy="214.0" r="3.6" fill="url(#gPearl)"/><circle cx="562.3" cy="226.7" r="3.6" fill="url(#gPearl)"/>
+ <path d="M533 172 C521 160 507 162 509 172 C507 182 521 184 533 172 C545 184 559 182 557 172 C559 162 545 160 533 172Z" fill="url(#gPink)" stroke="#e0528c" stroke-width="1.5"/><circle cx="533" cy="172" r="4" fill="#ff5fa2"/>
+</g>
+<ellipse cx="672" cy="392" rx="110" ry="9" fill="url(#gShadow)"/>
+<rect x="572" y="262" width="206" height="18" rx="7" fill="url(#gWhite)" filter="url(#fSh)"/>
+<rect x="582" y="280" width="62" height="70" rx="6" fill="url(#gWhite)" stroke="#f3c3d6" stroke-width="1.5"/>
+<path d="M586 314 H640" stroke="#f3c3d6" stroke-width="1.5"/>
+<g fill="#ff8fc4" stroke="#e0528c" stroke-width="1"><path d="M613 299 c-3 -3 -5 -3 -5 -1 c0 2 3 3 5 5 c2 -2 5 -3 5 -5 c0 -2 -2 -2 -5 1Z"/><path d="M613 333 c-3 -3 -5 -3 -5 -1 c0 2 3 3 5 5 c2 -2 5 -3 5 -5 c0 -2 -2 -2 -5 1Z"/></g>
+<path d="M590 350 V388 M770 280 V388" stroke="#cfd0da" stroke-width="7" stroke-linecap="round"/>
+<g class="hot" data-k="computer"><title>computer</title>
+ <rect x="626" y="172" width="112" height="88" rx="22" fill="url(#gPink)" stroke="#fff" stroke-opacity=".7" stroke-width="2" filter="url(#fSh)"/>
+ <path d="M636 186 Q680 170 724 186" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>
+ <rect x="638" y="184" width="76" height="60" rx="12" fill="url(#gScreen)"/>
+ <g opacity=".25" stroke="#000"><path d="M640 186 H712"/><path d="M640 189 H712"/><path d="M640 192 H712"/><path d="M640 195 H712"/><path d="M640 198 H712"/><path d="M640 201 H712"/><path d="M640 204 H712"/><path d="M640 207 H712"/><path d="M640 210 H712"/><path d="M640 213 H712"/><path d="M640 216 H712"/><path d="M640 219 H712"/><path d="M640 222 H712"/><path d="M640 225 H712"/><path d="M640 228 H712"/><path d="M640 231 H712"/><path d="M640 234 H712"/><path d="M640 237 H712"/><path d="M640 240 H712"/></g>
+ <text x="676" y="210" text-anchor="middle" class="scr">diary.exe</text><text x="676" y="228" text-anchor="middle" class="scr blink">♡ open ♡</text>
+ <ellipse cx="660" cy="196" rx="18" ry="8" fill="#fff" opacity=".18"/>
+ <circle cx="726" cy="196" r="4" fill="#7dffb8"/><circle cx="726" cy="214" r="5" fill="url(#gPearl)"/><circle cx="726" cy="230" r="5" fill="url(#gPearl)"/>
+ <rect x="640" y="266" width="76" height="10" rx="4" fill="url(#gPinkS)" stroke="#e0528c" stroke-width="1"/>
+ <g fill="#fff"><rect x="644" y="268" width="5" height="3" rx="1"/><rect x="651" y="268" width="5" height="3" rx="1"/><rect x="658" y="268" width="5" height="3" rx="1"/><rect x="665" y="268" width="5" height="3" rx="1"/><rect x="672" y="268" width="5" height="3" rx="1"/><rect x="679" y="268" width="5" height="3" rx="1"/><rect x="686" y="268" width="5" height="3" rx="1"/><rect x="693" y="268" width="5" height="3" rx="1"/><rect x="700" y="268" width="5" height="3" rx="1"/><rect x="707" y="268" width="5" height="3" rx="1"/></g>
+</g>
+<g class="hot" data-k="lamp"><title>lamp</title>
+ <circle class="lampglow" cx="598" cy="214" r="62" fill="url(#gLamp)"/>
+ <path d="M598 230 V262" stroke="#cfd0da" stroke-width="5"/>
+ <ellipse cx="598" cy="261" rx="14" ry="5" fill="url(#gTeal)"/>
+ <path d="M580 230 L587 194 L609 194 L616 230Z" fill="url(#gPinkS)" stroke="#e0528c" stroke-width="1.5" stroke-linejoin="round"/>
+ <path d="M592 196 L589 228 M598 196 V228 M604 196 L607 228" stroke="#ff9cc6" stroke-width="1.2"/>
+ <path d="M580 230 q4.5 5 9 0 q4.5 5 9 0 q4.5 5 9 0 q4.5 5 9 0" fill="#fff" stroke="#e0528c" stroke-width="1.2"/>
+</g>
+<g class="hot" data-k="record"><title>record player</title>
+ <ellipse cx="418" cy="396" rx="70" ry="8" fill="url(#gShadow)"/>
+ <path d="M372 344 V388 M462 344 V388" stroke="#cfd0da" stroke-width="5" stroke-linecap="round"/>
+ <path d="M356 300 L480 300 L470 286 L366 286Z" fill="url(#gPinkS)" stroke="#e0528c" stroke-width="1.5"/>
+ <rect x="356" y="300" width="124" height="46" rx="8" fill="url(#gPink)" stroke="#fff" stroke-opacity=".7" stroke-width="2" filter="url(#fSh)"/>
+ <path d="M364 308 H472" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+ <g class="vinyl"><ellipse cx="410" cy="292" rx="34" ry="8" fill="url(#gVinyl)"/><ellipse class="groove" cx="410" cy="292" rx="24" ry="5.5" fill="none" stroke="#6a5a72" stroke-width="1.3"/><ellipse cx="410" cy="292" rx="9" ry="2.4" fill="#ff8fc4"/></g>
+ <path d="M464 284 L450 290 L438 294" stroke="url(#gSilver)" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="464" cy="284" r="3.5" fill="url(#gPearl)"/>
+ <g fill="#fff" opacity=".85"><circle cx="372" cy="330" r="7"/><circle cx="464" cy="330" r="7"/></g><g fill="#ff5fa2"><circle cx="372" cy="330" r="3"/><circle cx="464" cy="330" r="3"/></g>
+ <text x="418" y="334" text-anchor="middle" class="pt sm" fill="#fff">♪ $EADIVE FM</text>
+</g>
+<path d="M420 452 C330 420 300 392 320 374 C338 358 380 366 420 384 C460 366 502 358 520 374 C540 392 510 420 420 452Z" fill="url(#gTeal)" stroke="#fff" stroke-width="5" stroke-dasharray="1 7" stroke-linecap="round" opacity=".9"/>
+<g class="hot" data-k="bed"><title>bed</title>
+ <ellipse cx="190" cy="398" rx="170" ry="12" fill="url(#gShadow)"/>
+ <path d="M36 300 C30 238 58 206 100 206 C126 206 140 222 146 238 C152 222 166 206 192 206 C234 206 262 238 256 300Z" fill="url(#gPink)" stroke="#fff" stroke-width="3" filter="url(#fSh)"/>
+ <path d="M48 296 C44 246 66 220 100 220 C122 220 136 234 146 252 C156 234 170 220 192 220 C226 220 248 246 244 296Z" fill="url(#pQuilt)"/>
+ <path d="M60 236 C70 222 88 218 102 220" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>
+ <path d="M36 300 H344 L356 356 H28Z" fill="url(#gWhite)" stroke="#f3c3d6" stroke-width="1.5"/>
+ <path d="M30 344 H354" stroke="#f3c3d6" stroke-width="1.5"/>
+ <path d="M42 382 V356 M342 382 V356" stroke="url(#gTeal)" stroke-width="9" stroke-linecap="round"/>
+ <circle cx="42" cy="384" r="6" fill="url(#gBtn)"/><circle cx="342" cy="384" r="6" fill="url(#gBtn)"/>
+ <ellipse cx="92" cy="292" rx="44" ry="16" fill="url(#gWhite)" stroke="#f3c3d6" stroke-width="1.5"/><path d="M60 286 q30 -10 60 0" stroke="#fff" stroke-width="3" fill="none" opacity=".9"/>
+ <path d="M146 300 C150 290 344 288 348 300 L360 346 C340 354 170 356 140 346Z" fill="url(#gPink)" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+ <path d="M146 300 C150 290 344 288 348 300 L360 346 C340 354 170 356 140 346Z" fill="url(#pQuilt)" opacity=".8"/>
+ <path d="M140 304 C180 296 320 294 350 304 L351 316 C320 306 180 308 140 316Z" fill="#fff"/>
+ <path d="M140 316 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0" fill="#fff" stroke="#f3c3d6" stroke-width="1"/>
+ <path d="M200 282 C192 272 178 274 180 282 C178 290 192 292 200 282Z M200 282 C208 272 222 274 220 282 C222 290 208 292 200 282Z" fill="url(#gTeal)" stroke="#1fa89f" stroke-width="1.2"/><circle cx="200" cy="282" r="3.5" fill="#39C5BB"/>
+ <path d="M248 276 C238 268 232 262 232 256 C232 250 236 247 241 247 C244.5 247 247 249 248 252 C249 249 251.5 247 255 247 C260 247 264 250 264 256 C264 262 258 268 248 276Z" fill="url(#gPink)" stroke="#fff" stroke-width="2" filter="url(#fSh)"/>
+ <g class="zzz" opacity="0"><text x="80" y="268" class="pt">z</text><text x="94" y="252" class="pt">z</text><text x="110" y="234" class="pt">Z</text></g>
+</g>
+<g class="hot" data-k="puffy"><title>puffy</title><g transform="rotate(-10 300 260)" filter="url(#fSh)">
+ <circle cx="300" cy="226" r="6" fill="none" stroke="url(#gSilver)" stroke-width="3"/>
+ <path d="M300 232 C318 232 330 250 330 270 C330 290 318 300 300 300 C282 300 270 290 270 270 C270 250 282 232 300 232Z" fill="url(#gEgg)" stroke="#fff" stroke-width="2"/>
+ <rect x="285" y="248" width="30" height="24" rx="6" fill="#bfe6df" stroke="#1fa89f" stroke-width="2.5"/>
+ <g fill="#ff9cc6"><rect x="294" y="255" width="12" height="9" rx="1"/></g><g fill="#0b4f4a"><rect x="296" y="257" width="2" height="2"/><rect x="302" y="257" width="2" height="2"/><rect x="298" y="261" width="4" height="1"/></g>
+ <circle cx="291" cy="283" r="3.5" fill="url(#gBtn)"/><circle cx="300" cy="286" r="3.5" fill="url(#gBtn)"/><circle cx="309" cy="283" r="3.5" fill="url(#gBtn)"/>
+ <ellipse cx="290" cy="242" rx="7" ry="3.5" fill="#fff" opacity=".7" transform="rotate(-25 290 242)"/></g></g>
+<path class="spk" d="M232 33 C233 39 233 39 239 40 C233 41 233 41 232 47 C231 41 231 41 225 40 C231 39 231 39 232 33Z" fill="#fff"/>
+<path class="spk" d="M560 56 C561 61 561 61 566 62 C561 63 561 63 560 68 C559 63 559 63 554 62 C559 61 559 61 560 56Z" fill="#fff"/>
+<path class="spk" d="M770 193 C771 199 771 199 777 200 C771 201 771 201 770 207 C769 201 769 201 763 200 C769 199 769 199 770 193Z" fill="#fff"/>
+<path class="spk" d="M30 275 C31 279 31 279 35 280 C31 281 31 281 30 285 C29 281 29 281 25 280 C29 279 29 279 30 275Z" fill="#fff"/>
+<path class="spk" d="M500 25 C501 29 501 29 505 30 C501 31 501 31 500 35 C499 31 499 31 495 30 C499 29 499 29 500 25Z" fill="#fff"/>
+<path class="spk" d="M250 207 C251 211 251 211 255 212 C251 213 251 213 250 217 C249 213 249 213 245 212 C249 211 249 211 250 207Z" fill="#fff"/>
+<rect class="dim" width="800" height="460" fill="#1c1030" opacity="0" pointer-events="none"/></svg>
     </div>
 
     <h2>♡ play corner ♡</h2>
     <div class="sub">✧ fortune · dress-up miku · sticker book · mood ring · piano ✧</div>
     <div class="wins w2">
       <section class="pw" id="p3fortune"><div class="bar"><span>fortune.exe ✿</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
-        <button class="cookie" type="button" aria-label="crack the fortune cookie"><svg viewBox="0 0 120 80"><path class="ck-l" d="M60 70 C30 72 6 56 8 36 C10 18 32 8 52 14 C46 28 50 52 60 70Z" fill="#ffd68a" stroke="#d99a2b" stroke-width="3"/><path class="ck-r" d="M60 70 C90 72 114 56 112 36 C110 18 88 8 68 14 C74 28 70 52 60 70Z" fill="#ffcc70" stroke="#d99a2b" stroke-width="3"/><path d="M24 34 C30 30 36 30 40 32 M80 32 C86 30 92 30 98 34" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/></svg></button>
+        <button class="cookie" type="button" aria-label="crack the fortune cookie"><svg viewBox="0 0 120 80"><defs><linearGradient id="ckG" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#e9a540"/></linearGradient></defs><ellipse cx="60" cy="76" rx="40" ry="4" fill="#b4386f" opacity=".15"/><path class="ck-l" d="M60 70 C30 72 6 56 8 36 C10 18 32 8 52 14 C46 28 50 52 60 70Z" fill="url(#ckG)" stroke="#fff" stroke-width="2.5"/><path class="ck-r" d="M60 70 C90 72 114 56 112 36 C110 18 88 8 68 14 C74 28 70 52 60 70Z" fill="url(#ckG)" stroke="#fff" stroke-width="2.5"/><path d="M60 22 C66 34 66 50 60 66" stroke="#ff8fc4" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M24 34 C30 30 36 30 40 32 M80 32 C86 30 92 30 98 34" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/></svg></button>
         <div class="paper" hidden><span class="txt"></span><small class="lucky"></small></div>
         <div class="hint">tap the cookie ♡ one fortune a day</div></div></section>
       <section class="pw" id="p3dress"><div class="bar"><span>dress-up miku ♡</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
@@ -5155,7 +5238,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   if (wire && wire.getTotalLength) {
     const L = wire.getTotalLength(), cols = ['#ff5fa2', '#39C5BB', '#ffd23f', '#b9a4ff'];
     let html = '';
-    for (let i = 1; i < 26; i++) { const p = wire.getPointAtLength(L * i / 26); const c = cols[i % 4]; html += `<circle cx="${p.x.toFixed(1)}" cy="${(p.y + 5).toFixed(1)}" r="4.5" fill="${c}" color="${c}" style="animation-delay:${(-i * 0.37).toFixed(2)}s"/>`; }
+    for (let i = 1; i < 26; i++) { const p = wire.getPointAtLength(L * i / 26); const c = cols[i % 4], x = p.x.toFixed(1), y = (p.y + 6).toFixed(1), d = (-i * 0.37).toFixed(2); html += `<g style="color:${c}"><circle cx="${x}" cy="${y}" r="10" fill="url(#gBulb)" opacity=".55" style="animation-delay:${d}s"/><path d="M${x} ${(p.y + 1).toFixed(1)} v3" stroke="#86CECB" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="3.4" ry="4.4" fill="${c}" stroke="#fff" stroke-width="1"/></g>`; }
     lights.innerHTML = html;
   }
   let sleepT = 0;
@@ -5210,56 +5293,116 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   });
 
   /* ---------------- dress-up miku (hand-drawn chibi doll, saved per visitor) ---------------- */
-  const HAIR = { 'miku teal': ['#39C5BB', '#1fa89f'], pink: ['#ff8fc4', '#e0528c'], lavender: ['#b9a4ff', '#8a6fe0'], blonde: ['#ffe08a', '#e0b13a'], black: ['#4a3550', '#2a1d2e'], snow: ['#f4f0ff', '#c9c0e0'] };
+  const HAIR = { 'miku teal': ['#8af0e6', '#39C5BB', '#16857e'], pink: ['#ffc8df', '#ff8fc4', '#d14f8b'], lavender: ['#e2d8ff', '#b9a4ff', '#7a5cd3'], blonde: ['#fff6c8', '#ffd97a', '#cf9b2e'], black: ['#8a7397', '#4a3550', '#22152a'], snow: ['#ffffff', '#ebe6fa', '#a99fcc'] };
+  const SKIN = 'url(#dmSkin)';
+  const shoes = (c1, c2) => `<path d="M88 284 h20 v6 q0 4 -4 4 h-18 q-4 0 -3 -4Z M112 284 h20 v6 q1 4 -3 4 h-18 q-4 0 -4 -4Z" fill="${c1}" stroke="${c2}" stroke-width="1.5"/>`;
+  const socks = '<path d="M92 262 h14 v24 h-14Z M114 262 h14 v24 h-14Z" fill="#fff" stroke="#e5d6e0" stroke-width="1.2"/><path d="M92 266 h14 M114 266 h14" stroke="#ff9cc6" stroke-width="2"/>';
   const OUTFIT = {
-    classic: (h) => `<path d="M76 146 H124 L130 196 H70Z" fill="#d7dbe0" stroke="#8a8f99" stroke-width="2"/><path d="M96 146 L100 176 L104 146Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="1.5"/><path d="M66 194 H134 L142 222 H58Z" fill="#3d3d4a"/><path d="M58 222 H142" stroke="${h[0]}" stroke-width="4"/>`,
-    'pink dress': () => `<path d="M76 146 H124 L146 222 H54Z" fill="#ff9cc6" stroke="#e0528c" stroke-width="2"/><path d="M80 146 Q100 160 120 146" fill="#fff" stroke="#e0528c" stroke-width="2"/><path d="M100 160 C92 152 84 154 86 160 C84 166 92 168 100 160 C108 168 116 166 114 160 C116 154 108 152 100 160Z" fill="#fff" stroke="#e0528c" stroke-width="1.5"/><path d="M58 214 Q78 224 100 214 Q122 224 142 214" fill="none" stroke="#fff" stroke-width="3"/>`,
-    school: () => `<path d="M76 146 H124 L130 196 H70Z" fill="#fff" stroke="#8a8f99" stroke-width="2"/><path d="M76 146 L100 170 L124 146 L118 146 L100 162 L82 146Z" fill="#2d3a6b"/><path d="M92 168 L100 176 L108 168 L100 172Z" fill="#e0528c"/><path d="M66 194 H134 L142 222 H58Z" fill="#2d3a6b"/><path d="M80 196 L76 222 M100 196 V222 M120 196 L124 222" stroke="#1d2650" stroke-width="2"/>`,
-    hoodie: () => `<path d="M72 146 H128 L134 204 H66Z" fill="#c9b4ff" stroke="#8a6fe0" stroke-width="2"/><path d="M84 146 Q100 166 116 146" fill="#b39cf5"/><path d="M92 152 V170 M108 152 V170" stroke="#fff" stroke-width="2"/><rect x="84" y="182" width="32" height="14" rx="4" fill="#b39cf5"/><path d="M70 202 H130 L134 222 H66Z" fill="#fff" stroke="#ccc" stroke-width="1.5"/>`,
-    'star idol': (h) => `<path d="M76 146 H124 L132 196 H68Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="2"/><path d="M62 194 H138 L150 224 H50Z" fill="#ff8fc4" stroke="#e0528c" stroke-width="2"/><path d="M50 224 Q100 210 150 224" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 6"/><path d="M100 160 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#fff6a8" stroke="#e0b13a" stroke-width="1"/>`,
+    classic: (h) => `<path d="M90 246 h16 v42 h-16Z M114 246 h16 v42 h-16Z" fill="url(#dmDark)"/><path d="M90 248 h16 M114 248 h16" stroke="${h[1]}" stroke-width="3"/>${shoes('#3a3a48', '#24242e')}
+      <path d="M84 160 Q110 154 136 160 L143 214 Q110 220 77 214Z" fill="url(#dmGrey)" stroke="#9aa0ab" stroke-width="1.5"/>
+      <path d="M92 160 Q110 176 128 160" fill="none" stroke="${h[1]}" stroke-width="3"/>
+      <path d="M105 166 L110 172 L115 166 L113 196 L110 202 L107 196Z" fill="${h[1]}" stroke="${h[2]}" stroke-width="1.2"/>
+      <path d="M76 212 Q110 220 144 212 L158 250 Q110 260 62 250Z" fill="url(#dmDark)"/>
+      <path d="M62 250 Q110 260 158 250" fill="none" stroke="${h[1]}" stroke-width="3"/><path d="M90 216 L84 254 M110 218 V258 M130 216 L136 254" stroke="#55556a" stroke-width="1.5"/>
+      <path d="M62 196 l-6 26 h16 l4 -24Z M158 196 l6 26 h-16 l-4 -24Z" fill="url(#dmGrey)" stroke="#9aa0ab" stroke-width="1.2"/><path d="M56 222 h16 M148 222 h16" stroke="${h[1]}" stroke-width="3"/>`,
+    'pink dress': () => `${socks}${shoes('#ff8fc4', '#e0528c')}
+      <path d="M86 160 Q110 154 134 160 L138 206 Q110 212 82 206Z" fill="url(#dmPink)" stroke="#e0528c" stroke-width="1.5"/>
+      <path d="M82 204 Q110 212 138 204 L162 254 Q110 266 58 254Z" fill="url(#dmPink)" stroke="#e0528c" stroke-width="1.5"/>
+      <path d="M58 254 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 v-6 H58Z" fill="#fff" stroke="#f3c3d6" stroke-width="1"/>
+      <path d="M70 236 Q110 246 150 236" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>
+      <path d="M90 160 Q100 172 110 166 Q120 172 130 160" fill="#fff" stroke="#f3c3d6" stroke-width="1.2"/>
+      <path d="M110 180 C100 170 88 172 90 180 C88 188 100 190 110 180 C120 190 132 188 130 180 C132 172 120 170 110 180Z" fill="#fff" stroke="#e0528c" stroke-width="1.2"/><circle cx="110" cy="180" r="3.5" fill="#ff5fa2"/>
+      <circle cx="80" cy="166" r="11" fill="url(#dmPink)" stroke="#e0528c" stroke-width="1.2"/><circle cx="140" cy="166" r="11" fill="url(#dmPink)" stroke="#e0528c" stroke-width="1.2"/>`,
+    school: () => `${socks}${shoes('#7a4a5a', '#4a2a36')}
+      <path d="M84 160 Q110 154 136 160 L142 214 Q110 220 78 214Z" fill="url(#dmWhite)" stroke="#c9c3d0" stroke-width="1.5"/>
+      <path d="M84 160 L110 190 L136 160 L144 168 L110 200 L76 168Z" fill="#2d3a6b" stroke="#1d2650" stroke-width="1.2"/><path d="M80 168 L110 196 L140 168" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <path d="M110 198 C102 192 94 194 96 200 C94 206 102 207 110 200 C118 207 126 206 124 200 C126 194 118 192 110 198Z M106 200 L100 216 M114 200 L120 216" fill="#ff5f7a" stroke="#d1344f" stroke-width="1.5"/>
+      <path d="M76 212 Q110 220 144 212 L156 250 Q110 260 64 250Z" fill="#2d3a6b"/><path d="M86 216 L80 252 M98 218 L96 256 M110 218 V258 M122 218 L124 256 M134 216 L140 252" stroke="#1d2650" stroke-width="1.5"/>`,
+    hoodie: () => `${socks}${shoes('#fff', '#c9c3d0')}
+      <path d="M78 212 Q110 220 142 212 L150 244 Q110 252 70 244Z" fill="url(#dmWhite)" stroke="#c9c3d0" stroke-width="1.2"/><path d="M90 216 L86 246 M110 218 V250 M130 216 L134 246" stroke="#ddd6e4" stroke-width="1.5"/>
+      <path d="M80 160 Q110 152 140 160 L148 220 Q110 228 72 220Z" fill="url(#dmLav)" stroke="#8a6fe0" stroke-width="1.5"/>
+      <path d="M84 158 Q110 186 136 158" fill="#cdbdff" stroke="#8a6fe0" stroke-width="1.2"/><path d="M100 172 V194 M120 172 V194" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="195" r="2.4" fill="#fff"/><circle cx="120" cy="195" r="2.4" fill="#fff"/>
+      <path d="M90 202 h40 l-4 14 h-32Z" fill="#c9b4ff" stroke="#8a6fe0" stroke-width="1.2"/><path d="M110 206 C106 202 102 203 103 206 C102 209 106 210 110 206 C114 210 118 209 117 206 C118 203 114 202 110 206Z" fill="#ff8fc4"/>`,
+    'star idol': (h) => `<path d="M90 246 h16 v40 h-16Z M114 246 h16 v40 h-16Z" fill="url(#dmWhite)" stroke="#c9c3d0" stroke-width="1.2"/><path d="M90 250 h16 M114 250 h16" stroke="#ff8fc4" stroke-width="3"/>${shoes('#fff', '#c9c3d0')}
+      <path d="M84 160 Q110 154 136 160 L140 210 Q110 216 80 210Z" fill="url(#dmTealC)" stroke="${h[2]}" stroke-width="1.5"/>
+      <path d="M96 166 L110 204 L124 166" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 4"/>
+      <path d="M72 208 Q110 216 148 208 L170 246 Q110 262 50 246Z" fill="#ffc2dc" opacity=".85" stroke="#ff8fc4" stroke-width="1.5"/>
+      <path d="M78 214 Q110 222 142 214 L160 252 Q110 266 60 252Z" fill="url(#dmPink)" opacity=".9" stroke="#e0528c" stroke-width="1.5"/>
+      ${[[76, 236], [100, 246], [124, 244], [146, 234], [110, 226]].map(([x, y]) => `<path d="M${x} ${y - 5} l1.6 3.4 3.6 .4 -2.7 2.4 .8 3.6 -3.3 -1.8 -3.3 1.8 .8 -3.6 -2.7 -2.4 3.6 -.4Z" fill="#fff6a8" stroke="#e0b13a" stroke-width=".8"/>`).join('')}
+      <path d="M110 170 l4 8 9 1 -7 6 2 9 -8 -4 -8 4 2 -9 -7 -6 9 -1Z" fill="#fff6a8" stroke="#e0b13a" stroke-width="1.2"/>`,
   };
+  const eyeOpen = (cx, cy, h) => `<ellipse cx="${cx}" cy="${cy}" rx="10.5" ry="13" fill="#fff"/><ellipse cx="${cx}" cy="${cy + 1}" rx="9" ry="12" fill="url(#dmIris)"/><ellipse cx="${cx}" cy="${cy + 2}" rx="4.4" ry="6" fill="${h[2]}" opacity=".85"/>
+    <ellipse cx="${cx - 3}" cy="${cy - 4}" rx="3.6" ry="4.6" fill="#fff"/><circle cx="${cx + 3.5}" cy="${cy + 6}" r="1.7" fill="#fff"/>
+    <path d="${cx < 110 ? `M${cx + 13} ${cy - 5} Q${cx} ${cy - 18} ${cx - 13} ${cy - 4} l-3 -3` : `M${cx - 13} ${cy - 5} Q${cx} ${cy - 18} ${cx + 13} ${cy - 4} l3 -3`}" fill="none" stroke="#3d2a35" stroke-width="3.4" stroke-linecap="round"/><path d="M${cx - 7} ${cy + 13} h14" stroke="#3d2a35" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>`;
+  const eyeShut = (cx, cy) => `<path d="M${cx - 11} ${cy + 2} Q${cx} ${cy - 9} ${cx + 11} ${cy + 2}" fill="none" stroke="#3d2a35" stroke-width="3.4" stroke-linecap="round"/><path d="M${cx + 10} ${cy} l4 -3" stroke="#3d2a35" stroke-width="2" stroke-linecap="round"/>`;
+  const blush = '<ellipse cx="84" cy="120" rx="9" ry="4.5" fill="#ff9cc6" opacity=".55"/><ellipse cx="136" cy="120" rx="9" ry="4.5" fill="#ff9cc6" opacity=".55"/><path d="M80 118 l-2 4 M85 118 l-2 4 M90 118 l-2 4 M132 118 l-2 4 M137 118 l-2 4 M142 118 l-2 4" stroke="#ff7fb0" stroke-width="1.2" stroke-linecap="round"/>';
+  const brows = (h) => `<path d="M83 76 Q92 72 100 75 M120 75 Q128 72 137 76" fill="none" stroke="${h[2]}" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>`;
   const FACE = {
-    happy: '<path d="M78 98 Q84 90 90 98 M110 98 Q116 90 122 98" stroke="#3d2a35" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M94 112 Q100 118 106 112" stroke="#3d2a35" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
-    sparkly: (h) => `<ellipse cx="84" cy="98" rx="7" ry="9" fill="${h[1]}"/><ellipse cx="116" cy="98" rx="7" ry="9" fill="${h[1]}"/><circle cx="82" cy="95" r="3" fill="#fff"/><circle cx="114" cy="95" r="3" fill="#fff"/><circle cx="87" cy="102" r="1.5" fill="#fff"/><circle cx="119" cy="102" r="1.5" fill="#fff"/><path d="M96 113 Q100 116 104 113" stroke="#3d2a35" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
-    wink: (h) => `<ellipse cx="84" cy="98" rx="7" ry="9" fill="${h[1]}"/><circle cx="82" cy="95" r="3" fill="#fff"/><path d="M110 99 Q116 93 122 99" stroke="#3d2a35" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M94 111 Q100 119 106 111Z" fill="#e0528c"/>`,
-    pout: (h) => `<ellipse cx="84" cy="99" rx="6" ry="7" fill="${h[1]}"/><ellipse cx="116" cy="99" rx="6" ry="7" fill="${h[1]}"/><circle cx="83" cy="97" r="2" fill="#fff"/><circle cx="115" cy="97" r="2" fill="#fff"/><path d="M76 88 L90 91 M124 88 L110 91" stroke="#3d2a35" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="114" r="3" fill="#e0528c"/>`,
-    sleepy: '<path d="M78 100 H90 M110 100 H122" stroke="#3d2a35" stroke-width="3" stroke-linecap="round"/><ellipse cx="100" cy="114" rx="3" ry="2" fill="#3d2a35"/><text x="130" y="70" font-size="14" fill="#8a6fe0" font-family="sans-serif">z</text>',
+    sparkly: (h) => brows(h) + eyeOpen(92, 104, h) + eyeOpen(128, 104, h) + blush + '<path d="M104 126 Q110 132 116 126" fill="none" stroke="#c0446f" stroke-width="2" stroke-linecap="round"/>',
+    happy: (h) => brows(h) + eyeShut(92, 106) + eyeShut(128, 106) + blush + '<path d="M102 124 Q110 136 118 124Z" fill="#e0528c" stroke="#c0446f" stroke-width="1.5" stroke-linejoin="round"/><path d="M106 130 q4 3 8 0" fill="#ff9cc6"/>',
+    wink: (h) => brows(h) + eyeOpen(92, 104, h) + eyeShut(128, 106) + blush + '<path d="M103 125 Q110 133 117 125" fill="none" stroke="#c0446f" stroke-width="2" stroke-linecap="round"/><path d="M112 129 q3 5 5 0" fill="#ff7fb0"/>',
+    pout: (h) => eyeOpen(92, 104, h) + eyeOpen(128, 104, h) + blush + `<path d="M80 84 L100 88 M140 84 L120 88" stroke="${h[2]}" stroke-width="2.5" stroke-linecap="round"/><path d="M104 128 Q110 124 116 128" fill="none" stroke="#c0446f" stroke-width="2" stroke-linecap="round"/><path d="M146 116 q6 4 0 8" fill="none" stroke="#f0b8a8" stroke-width="1.5"/>`,
+    sleepy: (h) => brows(h) + eyeOpen(92, 106, h) + eyeOpen(128, 106, h) + `<path d="M79 106 Q92 88 105 106 V90 H79Z M115 106 Q128 88 141 106 V90 H115Z" fill="url(#dmSkin)"/><path d="M80 105 Q92 100 104 105 M116 105 Q128 100 140 105" fill="none" stroke="#3d2a35" stroke-width="3" stroke-linecap="round"/>` + blush + '<ellipse cx="110" cy="128" rx="3" ry="2.4" fill="#c0446f"/><text x="150" y="70" font-size="16" fill="#8a6fe0" font-family="Fredoka, sans-serif" font-weight="700">z</text><text x="162" y="56" font-size="12" fill="#8a6fe0" font-family="Fredoka, sans-serif" font-weight="700">z</text>',
   };
   const ACC = {
+    headset: (h) => `<path d="M66 92 C62 30 158 30 154 92" fill="none" stroke="#4a4a58" stroke-width="4.5"/><rect x="56" y="84" width="14" height="32" rx="6" fill="url(#dmDark)" stroke="#24242e" stroke-width="1.2"/><rect x="150" y="84" width="14" height="32" rx="6" fill="url(#dmDark)" stroke="#24242e" stroke-width="1.2"/><path d="M60 92 v16 M160 92 v16" stroke="${h[1]}" stroke-width="2.5" stroke-linecap="round"/><path d="M158 114 Q154 132 132 132" fill="none" stroke="#4a4a58" stroke-width="2.5"/><circle cx="130" cy="132" r="3.5" fill="#4a4a58"/>`,
     none: () => '',
-    'big bow': () => '<path d="M100 40 C84 24 64 26 68 40 C70 50 88 48 100 40Z M100 40 C116 24 136 26 132 40 C130 50 112 48 100 40Z" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.5"/><circle cx="100" cy="40" r="6" fill="#ff5fa2" stroke="#e0528c" stroke-width="2"/>',
-    'cat ears': (h) => `<path d="M62 56 L64 26 L86 44Z M138 56 L136 26 L114 44Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="2.5" stroke-linejoin="round"/><path d="M67 48 L68 34 L80 44Z M133 48 L132 34 L120 44Z" fill="#ffb3d1"/>`,
-    crown: () => '<path d="M76 44 L80 22 L92 36 L100 18 L108 36 L120 22 L124 44Z" fill="#ffe08a" stroke="#e0b13a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="34" r="3.5" fill="#ff5fa2"/>',
-    headphones: () => '<path d="M54 92 C50 40 150 40 146 92" fill="none" stroke="#3d3d4a" stroke-width="6"/><rect x="44" y="80" width="16" height="30" rx="6" fill="#ff5fa2" stroke="#3d3d4a" stroke-width="2.5"/><rect x="140" y="80" width="16" height="30" rx="6" fill="#ff5fa2" stroke="#3d3d4a" stroke-width="2.5"/>',
-    'flower crown': () => '<g stroke="#e0528c" stroke-width="1.5">' + [64, 80, 100, 120, 136].map((x, i) => `<circle cx="${x}" cy="${50 - (i === 2 ? 8 : i % 2 ? 5 : 0)}" r="8" fill="${['#ffb3d6', '#fff6a8', '#b9f3ee', '#fff6a8', '#ffb3d6'][i]}"/>`).join('') + '</g>',
+    'big bow': () => '<path d="M110 44 C92 26 68 28 72 44 C74 56 94 54 110 44Z M110 44 C128 26 152 28 148 44 C146 56 126 54 110 44Z" fill="url(#dmPink)" stroke="#e0528c" stroke-width="2"/><path d="M80 38 q8 -6 16 0 M140 38 q-8 -6 -16 0" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><path d="M104 48 L96 66 M116 48 L124 66" stroke="#e0528c" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="44" r="7" fill="#ff5fa2" stroke="#e0528c" stroke-width="1.5"/>',
+    'cat ears': (h) => `<path d="M70 66 L70 28 L96 52Z M150 66 L150 28 L124 52Z" fill="url(#dmHair)" stroke="${h[2]}" stroke-width="2" stroke-linejoin="round"/><path d="M75 56 L75 38 L88 50Z M145 56 L145 38 L132 50Z" fill="#ffc2dc"/>`,
+    crown: () => '<path d="M84 50 L88 24 L100 40 L110 18 L120 40 L132 24 L136 50Z" fill="url(#dmGold)" stroke="#d9a93a" stroke-width="2" stroke-linejoin="round"/><circle cx="110" cy="36" r="4" fill="#ff5fa2" stroke="#fff" stroke-width="1"/><circle cx="96" cy="44" r="2.5" fill="#39C5BB"/><circle cx="124" cy="44" r="2.5" fill="#39C5BB"/>',
+    'flower crown': () => [[72, 62, '#ffb3d6'], [88, 50, '#fff6a8'], [110, 46, '#b9f3ee'], [132, 50, '#fff6a8'], [148, 62, '#ffb3d6']].map(([x, y, c]) => `<g><circle cx="${x - 5}" cy="${y}" r="5" fill="${c}"/><circle cx="${x + 5}" cy="${y}" r="5" fill="${c}"/><circle cx="${x}" cy="${y - 5}" r="5" fill="${c}"/><circle cx="${x}" cy="${y + 5}" r="5" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#ffd23f"/></g>`).join(''),
   };
   const ITEM = {
+    leek: () => '<path d="M150 224 L180 160" stroke="url(#dmWhite)" stroke-width="10" stroke-linecap="round"/><path d="M152 220 L178 164" stroke="#e8e8ee" stroke-width="2"/><path d="M180 160 C182 140 190 128 200 120 M180 160 C188 146 200 142 210 140 M180 160 C178 142 180 126 186 116" stroke="#4cc26b" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M181 150 C186 140 192 134 198 128" stroke="#9be7a6" stroke-width="2" fill="none"/>',
+    mic: () => '<path d="M150 226 L164 182" stroke="#4a4a58" stroke-width="7" stroke-linecap="round"/><circle cx="167" cy="174" r="12" fill="url(#dmPink)" stroke="#e0528c" stroke-width="2"/><path d="M159 170 h16 M158 176 h18 M160 182 h14" stroke="#fff" stroke-width="1.2" opacity=".7"/><circle cx="163" cy="168" r="3" fill="#fff" opacity=".8"/>',
+    heart: () => '<path d="M166 228 C146 214 138 204 138 194 C138 185 145 180 152 180 C158 180 163 184 166 189 C169 184 174 180 180 180 C187 180 194 185 194 194 C194 204 186 214 166 228Z" fill="url(#dmPink)" stroke="#fff" stroke-width="2.5"/><path d="M146 192 q2 -6 8 -6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>',
+    'puffy plush': () => '<path d="M166 178 C182 178 190 192 190 206 C190 222 180 230 166 230 C152 230 142 222 142 206 C142 192 150 178 166 178Z" fill="url(#dmEgg)" stroke="#fff" stroke-width="2"/><rect x="154" y="190" width="24" height="18" rx="5" fill="#bfe6df" stroke="#1fa89f" stroke-width="2"/><rect x="160" y="196" width="3" height="3" fill="#0b4f4a"/><rect x="169" y="196" width="3" height="3" fill="#0b4f4a"/><circle cx="158" cy="218" r="3" fill="#39C5BB"/><circle cx="166" cy="221" r="3" fill="#39C5BB"/><circle cx="174" cy="218" r="3" fill="#39C5BB"/>',
     none: () => '',
-    leek: () => '<path d="M150 150 L176 112" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M150 150 L176 112" stroke="#e6e6e6" stroke-width="2"/><path d="M176 112 L188 84 M176 112 L194 96 M176 112 L182 82" stroke="#4cc26b" stroke-width="5" stroke-linecap="round"/>',
-    mic: () => '<path d="M152 156 L164 124" stroke="#3d3d4a" stroke-width="6" stroke-linecap="round"/><circle cx="166" cy="118" r="10" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.5"/>',
-    heart: () => '<path d="M162 152 C146 140 140 132 140 124 C140 116 146 112 152 112 C156 112 160 115 162 119 C164 115 168 112 172 112 C178 112 184 116 184 124 C184 132 178 140 162 152Z" fill="#ff5fa2" stroke="#fff" stroke-width="2.5"/>',
-    'puffy plush': () => '<ellipse cx="166" cy="140" rx="16" ry="19" fill="#ff9cc6" stroke="#fff" stroke-width="2"/><rect x="156" y="128" width="20" height="15" rx="4" fill="#bfe6df" stroke="#1fa89f" stroke-width="2"/><rect x="161" y="133" width="2" height="2" fill="#0b4f4a"/><rect x="169" y="133" width="2" height="2" fill="#0b4f4a"/>',
   };
   const DOLL = [['hair', HAIR], ['outfit', OUTFIT], ['face', FACE], ['extra', ACC], ['hold', ITEM]];
-  const DEF = { hair: 'miku teal', outfit: 'classic', face: 'happy', extra: 'none', hold: 'leek' };
+  const DEF = { hair: 'miku teal', outfit: 'classic', face: 'sparkly', extra: 'headset', hold: 'leek' };
   let doll = Object.assign({}, DEF, store.get('seadiveDoll', {}));
-  const val = (map, v, h) => { const f = map[v]; return typeof f === 'function' ? f(h) : f; };
+  Object.keys(DEF).forEach((k) => { const map = DOLL.find((x) => x[0] === k)[1]; if (!(doll[k] in map)) doll[k] = DEF[k]; });
+  const val = (map, v, h) => { const f = map[v]; return typeof f === 'function' ? f(h) : (f || ''); };
   function dollSVG(d) {
     const h = HAIR[d.hair] || HAIR['miku teal'];
-    return `<svg viewBox="0 0 200 262" aria-label="dress-up miku">
-      <path d="M58 70 C24 96 18 176 34 238 C46 206 54 150 76 104Z M142 70 C176 96 182 176 166 238 C154 206 146 150 124 104Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="2.5"/>
-      <rect x="52" y="64" width="12" height="14" rx="3" fill="#ff5fa2" transform="rotate(-20 58 71)"/><rect x="136" y="64" width="12" height="14" rx="3" fill="#ff5fa2" transform="rotate(20 142 71)"/>
-      <path d="M86 222 V248 M114 222 V248" stroke="#ffe6dc" stroke-width="10" stroke-linecap="round"/><path d="M80 246 H92 M108 246 H120" stroke="#3d3d4a" stroke-width="9" stroke-linecap="round"/>
-      <path d="M78 150 L60 186 M122 150 L140 186" stroke="#ffe6dc" stroke-width="9" stroke-linecap="round"/>
+    const tail = (m) => { const X = (x) => (m ? 220 - x : x); return `<path d="M${X(62)} 66 C${X(28)} 82 ${X(14)} 146 ${X(18)} 206 C${X(20)} 240 ${X(30)} 266 ${X(24)} 292 C${X(46)} 266 ${X(50)} 232 ${X(52)} 200 C${X(56)} 150 ${X(60)} 110 ${X(78)} 84Z" fill="url(#dmHair)" stroke="${h[2]}" stroke-width="1.5"/>
+      <path d="M${X(50)} 96 C${X(36)} 146 ${X(34)} 206 ${X(36)} 262 M${X(60)} 100 C${X(48)} 150 ${X(44)} 200 ${X(44)} 240" fill="none" stroke="${h[0]}" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+      <g transform="rotate(${m ? 22 : -22} ${X(60)} 70)"><rect x="${X(60) - 9}" y="58" width="18" height="22" rx="4" fill="#3d3d4a"/><rect x="${X(60) - 9}" y="66" width="18" height="5" fill="#ff5fa2"/></g>`; };
+    return `<svg viewBox="0 0 220 300" aria-label="dress-up miku">
+      <defs>
+        <linearGradient id="dmHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h[0]}"/><stop offset=".35" stop-color="${h[1]}"/><stop offset="1" stop-color="${h[2]}"/></linearGradient>
+        <linearGradient id="dmIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h[2]}"/><stop offset=".6" stop-color="${h[1]}"/><stop offset="1" stop-color="${h[0]}"/></linearGradient>
+        <linearGradient id="dmSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4ee"/><stop offset="1" stop-color="#ffe0d2"/></linearGradient>
+        <linearGradient id="dmGrey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f8"/><stop offset="1" stop-color="#bcc1ca"/></linearGradient>
+        <linearGradient id="dmDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55556a"/><stop offset="1" stop-color="#2c2c38"/></linearGradient>
+        <linearGradient id="dmPink" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#ffe0ee"/><stop offset=".55" stop-color="#ff9cc6"/><stop offset="1" stop-color="#ec78ac"/></linearGradient>
+        <linearGradient id="dmWhite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ebe3ee"/></linearGradient>
+        <linearGradient id="dmLav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece4ff"/><stop offset="1" stop-color="#b9a4ff"/></linearGradient>
+        <linearGradient id="dmTealC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h[0]}"/><stop offset="1" stop-color="${h[1]}"/></linearGradient>
+        <linearGradient id="dmGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient>
+        <radialGradient id="dmEgg" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#ffd3e6"/><stop offset="1" stop-color="#f477ad"/></radialGradient>
+        <filter id="dmSh" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#b4386f" flood-opacity=".25"/></filter>
+      </defs>
+      <ellipse cx="110" cy="294" rx="52" ry="5" fill="#b4386f" opacity=".15"/>
+      <g filter="url(#dmSh)">
+      ${tail(false)}${tail(true)}
+      <path d="M64 100 C58 40 162 40 156 100 L160 150 C146 130 74 130 60 150Z" fill="${h[1]}"/>
+      <path d="M96 250 v36 M124 250 v36" stroke="${SKIN}" stroke-width="13" stroke-linecap="round"/>
+      <path d="M84 166 Q70 190 66 220 M136 166 Q150 190 154 220" stroke="url(#dmSkin)" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <circle cx="66" cy="224" r="6.5" fill="url(#dmSkin)"/>
       ${val(OUTFIT, d.outfit, h)}
-      <rect x="94" y="128" width="12" height="20" fill="#ffe6dc"/>
-      <circle cx="100" cy="92" r="46" fill="#ffe6dc" stroke="#f0c2b0" stroke-width="2"/>
-      <path d="M54 92 C50 50 76 40 100 40 C124 40 150 50 146 92 C140 72 130 66 122 64 C118 76 110 80 100 74 C92 82 80 82 76 66 C66 70 58 80 54 92Z" fill="${h[0]}" stroke="${h[1]}" stroke-width="2.5"/>
-      <path d="M56 90 C54 104 58 118 64 126 M144 90 C146 104 142 118 136 126" stroke="${h[0]}" stroke-width="8" stroke-linecap="round"/>
-      <ellipse cx="76" cy="110" rx="7" ry="4" fill="#ff9cc6" opacity=".7"/><ellipse cx="124" cy="110" rx="7" ry="4" fill="#ff9cc6" opacity=".7"/>
+      <rect x="103" y="140" width="14" height="22" fill="url(#dmSkin)"/><path d="M103 150 Q110 156 117 150" fill="none" stroke="#f0c2b0" stroke-width="2"/>
+      <path d="M66 96 C66 54 154 54 154 96 C154 132 134 152 110 152 C86 152 66 132 66 96Z" fill="url(#dmSkin)" stroke="#f0c2b0" stroke-width="1.5"/>
       ${val(FACE, d.face, h)}
+      <path d="M64 100 C60 56 86 42 110 42 C134 42 160 56 156 100 L150 82 L146 102 L136 74 L128 94 L119 68 L110 90 L101 68 L92 94 L84 74 L74 102 L70 82Z" fill="url(#dmHair)" stroke="${h[2]}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M66 92 C60 112 62 142 72 160 L78 152 C72 132 72 112 74 98Z M154 92 C160 112 158 142 148 160 L142 152 C148 132 148 112 146 98Z" fill="url(#dmHair)" stroke="${h[2]}" stroke-width="1.2"/>
+      <path d="M80 60 Q110 46 140 60" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+      <path d="M92 52 L96 80 M110 48 V78 M128 52 L124 80" stroke="${h[0]}" stroke-width="1.6" opacity=".7"/>
       ${val(ACC, d.extra, h)}
       ${val(ITEM, d.hold, h)}
+      <circle cx="154" cy="224" r="6.5" fill="url(#dmSkin)"/>
+      </g>
     </svg>`;
   }
   const dctl = $('#p3dress .dctl');
