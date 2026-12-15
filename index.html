@@ -3448,6 +3448,28 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   @keyframes flipNext { to { transform: rotateY(-180deg); } }
   @keyframes flipPrev { to { transform: rotateY(180deg); } }
   .diary.book .bstk { position: absolute; z-index: 6; font-size: 22px; color: #fff6c9; text-shadow: 0 0 6px #fff, 0 0 2px #ff5fa2; pointer-events: none; animation: twinkle 2.4s ease-in-out infinite; }
+  /* closed front cover: same look as the little diary, sits over the right page and swings open on the spine */
+  .diary.book .bcover { position: absolute; z-index: 8; left: 50%; right: -3px; top: -3px; bottom: -3px; transform-origin: 0 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 8px 22px 22px 8px; overflow: hidden; pointer-events: none;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.95) 0 2px, transparent 3px) 0 0 / 22px 22px,
+      radial-gradient(circle, rgba(255,240,250,.7) 0 1.5px, transparent 2.6px) 10px 12px / 17px 17px,
+      linear-gradient(160deg, #ffc2dd, #ff7eb6 55%, #f1589b);
+    border: 4px solid #fff; box-shadow: inset 22px 0 0 rgba(214,58,134,.35), inset 0 -14px 24px rgba(170,30,100,.25), 0 22px 50px rgba(150,40,90,.42);
+    outline: 3px dashed rgba(255,255,255,.85); outline-offset: -18px;
+    transition: transform .6s cubic-bezier(.45,.05,.35,1), opacity .1s; }
+  .diary.book .bcover .ct { position: absolute; left: 14%; right: 18%; top: 15%; text-align: center; font: 700 clamp(34px, 8vw, 58px)/1.05 var(--y2k-font); color: #fff;
+    text-shadow: 0 3px 0 #d63a86, 0 0 16px rgba(214,58,134,.6); letter-spacing: .03em; }
+  .diary.book .bcover .cl { position: absolute; right: -2px; top: 50%; translate: 0 -50%; width: 40px; height: 56px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 24px; color: #ff3f93; background: linear-gradient(180deg, #b9f3ee, #39C5BB); border: 3px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+  .diary.book .bcover .cs { position: absolute; left: 22%; bottom: 14%; font-size: 48px; line-height: 1; color: #fff6c9; text-shadow: 0 0 14px #fff; animation: twinkle 2.2s ease-in-out infinite; }
+  .diary.book .bcover .cg { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.7) 48%, transparent 60%); translate: -130% 0; animation: shine 3.6s ease-in-out infinite; }
+  .diary.book.opened .bcover { transform: perspective(2000px) rotateY(-180deg); opacity: 0; transition: transform .6s cubic-bezier(.45,.05,.35,1), opacity .2s .4s; }
+  /* while shut only the cover shows; the open spread fades in as the cover swings */
+  .diary.book > :not(.bcover) { transition: opacity .35s .12s; }
+  .diary.book { transition: background-color .3s, border-color .3s, box-shadow .35s .1s, outline-color .3s; }
+  .diary.book.shut { background: transparent; border-color: transparent; outline-color: transparent; box-shadow: none; }
+  .diary.book.shut > :not(.bcover) { opacity: 0; transition: none; }
   @media (max-width: 640px) {
     .diary.book { height: min(80vh, 560px); padding: 14px 12px 10px; }
     .diary.book .bpages { grid-template-columns: 1fr; }
@@ -3455,6 +3477,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     .diary.book .bpage.l { border-radius: 8px; box-shadow: 3px 3px 0 #ffe3f0, 5px 5px 0 #fff; padding: 20px 14px 30px 40px; }
     .diary.book .bflip { width: 100%; left: 0 !important; transform-origin: 0 50% !important; }
     .diary.book .ribbon { right: 10%; }
+    .diary.book .bcover { left: -3px; }
   }
 </style>
 <div id="status" class="tap" title="read my diary ♡">
@@ -3555,7 +3578,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const n = data.entries.length;
     const ov = document.createElement('div');
     ov.className = 'game-overlay diary-ov';
-    ov.innerHTML = `<div class="diary book" role="dialog" aria-label="$EADIVE's diary">
+    ov.innerHTML = `<div class="diary book shut" role="dialog" aria-label="$EADIVE's diary">
+      <div class="bcover"><span class="ct">my<br>diary</span><span class="cl">♥</span><span class="cs">✦</span><span class="cg"></span></div>
       <button class="bx" type="button" title="close">×</button>
       <div class="bpages"><div class="bpage l"></div><div class="bspine">${'<i></i>'.repeat(13)}</div><div class="bpage r"></div><div class="ribbon"></div></div>
       <div class="bnav"><button class="newer" type="button" title="newer">◂</button><span class="pg"></span><button class="older" type="button" title="older">▸</button></div>
@@ -3600,12 +3624,17 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       if (closing) return; closing = true;
       removeEventListener('keydown', onKey, true); removeEventListener('resize', onResize);
       const win = ov.querySelector('.diary');
-      const from = journalFlip(win);
-      ov.style.transition = 'background-color .3s'; ov.style.backgroundColor = 'transparent';
-      const done = () => { ov.remove(); journal.classList.remove('open'); };
-      if (from && win.animate) {
-        win.animate([{ transform: 'none', opacity: 1 }, { transform: from, opacity: 0.2 }], { duration: 300, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).onfinish = done;
-      } else done();
+      const done = () => { ov.remove(); journal.classList.remove('open'); journal.style.opacity = ''; };
+      // the cover swings shut first, then the closed book shrinks back onto the little diary
+      win.classList.remove('opened');
+      setTimeout(() => {
+        win.classList.add('shut');
+        const from = journalFlip(win);
+        ov.style.transition = 'background-color .3s'; ov.style.backgroundColor = 'transparent';
+        if (from && win.animate) {
+          win.animate([{ transform: 'none' }, { transform: from }], { duration: 340, easing: 'cubic-bezier(.55,0,.75,.3)', fill: 'forwards' }).onfinish = done;
+        } else done();
+      }, 520);
     };
     const onKey = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' && spread < spreads() - 1) turn(1); else if (e.key === 'ArrowLeft' && spread > 0) turn(-1); e.stopPropagation(); };
     ov.querySelector('.newer').onclick = () => turn(-1);
@@ -3618,22 +3647,29 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     document.body.appendChild(ov);
     show();
     // grow out of the journal into the window
+    // the closed book grows straight out of the little diary (same cover), then the cover swings open
     const win = ov.querySelector('.diary');
     const from = journalFlip(win);
+    win.style.animation = 'none';
+    journal.style.opacity = '0';
+    const openCover = () => { if (!closing) { win.classList.remove('shut'); win.classList.add('opened'); } };
     if (from && win.animate) {
-      win.style.animation = 'none';
-      win.animate([{ transform: from, opacity: 0.3, borderRadius: '14px' }, { transform: 'none', opacity: 1, borderRadius: '0px' }],
-        { duration: 460, easing: 'cubic-bezier(.2,.9,.25,1.08)' });
+      win.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1.06)' });
       ov.animate([{ backgroundColor: 'rgba(255,220,236,0)' }, { backgroundColor: 'rgba(255,220,236,.45)' }], { duration: 400 });
-    }
+      setTimeout(openCover, 400);
+    } else setTimeout(openCover, 30);
   }
   // transform that maps the diary window onto the journal's spot on screen
   function journalFlip(win) {
     if (!journal.isConnected || getComputedStyle(journal).visibility === 'hidden') return null;
-    const a = journal.querySelector('.jbook').getBoundingClientRect(), b = win.getBoundingClientRect();
+    const a = journal.querySelector('.jbook').getBoundingClientRect(), w = win.getBoundingClientRect();
+    const b = (win.querySelector('.bcover') || win).getBoundingClientRect();
     if (!a.width || !b.width) return null;
-    const dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top + b.height / 2);
-    return `translate(${dx}px, ${dy}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+    // scale about the window's centre so the cover's centre lands on the little diary's centre
+    const sx = a.width / b.width, sy = a.height / b.height;
+    const wc = [w.left + w.width / 2, w.top + w.height / 2], bc = [b.left + b.width / 2, b.top + b.height / 2];
+    const dx = (a.left + a.width / 2) - wc[0] - sx * (bc[0] - wc[0]), dy = (a.top + a.height / 2) - wc[1] - sy * (bc[1] - wc[1]);
+    return `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
   }
   // tap the journal: the cover flips open with sparkles, then the window grows out of it
   let busy = false;
@@ -3654,7 +3690,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         setTimeout(() => c.close(), 900);
       } catch (_) {}
     }
-    setTimeout(() => { busy = false; openDiary(); }, 520);
+    busy = false; openDiary();
   }
   window.y2kDiary = openJournal;
   deco.addEventListener('click', (e) => {
@@ -4278,7 +4314,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     break-inside: avoid; margin: 0 0 26px; box-shadow: 1px 1px 0 #3d2a35, 6px 8px 0 rgba(57,197,187,.3); }
   #page2 #tweets .feed { height: auto; }
   #page2 .up { display: block; margin: 8px auto 0; padding: 6px 14px; font: 11px var(--pix-font); color: #b01e66; background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; cursor: inherit; }
-  #page2 .foot { text-align: center; font: 9px var(--pix-font); color: #9b7d8c; margin-top: 14px; }
+  #page2 .foot { text-align: center; font: 9px var(--pix-font); color: #9b7d8c; margin-top: 14px; padding: 0 14px; line-height: 1.6; }
 
   /* about.exe */
   #page2 .ab-top { display: flex; gap: 12px; align-items: flex-start; }
@@ -4572,9 +4608,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   @keyframes beam { 50% { box-shadow: 0 0 0 4px #39C5BB, 0 0 24px #39C5BB; } }
 
   /* bottom of the internet */
-  #page3 .bottom { position: relative; overflow: hidden; margin: 30px auto 0; max-width: 980px; padding: 46px 16px 40px; text-align: center; border-radius: 22px 22px 0 0;
-    background: linear-gradient(180deg, rgba(255,227,240,0), #ffd0e6 30%, #d6c8ff 70%, #b9f3ee); }
-  #page3 .bsky { position: absolute; inset: 0; pointer-events: none; }
+  #page3 .bottom { position: relative; margin: 34px auto 26px; max-width: 760px; padding: 26px 16px 18px; text-align: center; }
+  #page3 .bsky { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 35%, transparent 72%); mask-image: radial-gradient(ellipse at 50% 50%, #000 35%, transparent 72%); }
   #page3 .bsky i { position: absolute; top: -10px; color: #fff; font-style: normal; animation: bFall linear infinite; text-shadow: 0 0 6px #ff5fa2; }
   @keyframes bFall { to { transform: translateY(260px) rotate(180deg); opacity: 0; } }
   #page3 .bsign { position: relative; display: inline-block; padding: 8px 16px; font: 16px var(--y2k-font); color: #fff; background: linear-gradient(90deg, #ff5fa2, #39C5BB);
