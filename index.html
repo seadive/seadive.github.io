@@ -3029,7 +3029,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status.compact .rows .st { flex: 1 1 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #status.compact .rows .st::after { content: none; }
   #status.compact .rows .l { display: inline-block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
-  #status.compact .upd, #status.compact .tod { display: none; }
+  #status.compact .upd, #status.compact.notod .tod { display: none; }
+  #status.compact .tod { padding: 0 7px 3px; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #status .tod { font-size: 8px; color: #1a7d76; padding: 0 8px 1px; }
   #status .mood { cursor: inherit; }
   #status .m.kao { color: #ff5fa2; display: inline-block; animation: kaoPop .35s ease; }
@@ -3385,8 +3386,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const ICON_COL  = { setup: () => { icons.style.flexDirection = 'column'; icons.style.flexWrap = 'nowrap'; icons.style.width = ''; } };
   const PLAIN = { setup: () => {} };
   // status bubble: full AIM window, or a slim one-line strip for phones
-  const ST_FULL = { setup: () => { const sb = statusBox(); sb.classList.remove('compact', 'one'); sb.style.width = ''; } };
-  const stCompact = (wd, one) => ({ setup: () => { const sb = statusBox(); sb.classList.add('compact'); sb.classList.toggle('one', !!one); sb.style.width = Math.round(wd) + 'px'; } });
+  const ST_FULL = { setup: () => { const sb = statusBox(); sb.classList.remove('compact', 'one', 'notod'); sb.style.width = ''; } };
+  const stCompact = (wd, one, notod) => ({ setup: () => { const sb = statusBox(); sb.classList.add('compact'); sb.classList.toggle('one', !!one); sb.classList.toggle('notod', !!notod); sb.style.width = Math.round(wd) + 'px'; } });
   const noLabels = (on) => icons.classList.toggle('nolabel', on);
   const ICON_COL_NL = { setup: () => { noLabels(true); ICON_COL.setup(); } };
   const ICON_ROW_NL = { setup: () => { noLabels(true); ICON_ROW.setup(); } };
@@ -3473,7 +3474,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         // phones: a slim strip in the gap between the TV and the slogan
         const gapMid = (h) => tv && hi && hi.top > tv.bottom ? tv.bottom + (hi.top - tv.bottom - h) / 2 : null;
         const sw2 = Math.min(W - 24, 330);
-        const st = place(sb, [stCompact(sw2), stCompact(Math.min(W - 16, 380), true), ST_FULL], [
+        const st = place(sb, [stCompact(sw2), stCompact(Math.min(W - 16, 380), true), stCompact(Math.min(W - 16, 380), true, true), ST_FULL], [
           (w, h) => gapMid(h) != null && ({ x: W / 2 - w / 2, y: gapMid(h) }),
           (w, h) => tv && ({ x: W / 2 - w / 2, y: tv.bottom + 2 }),
           (w, h) => hi && ({ x: W / 2 - w / 2, y: hi.bottom + 4 }),
