@@ -497,6 +497,61 @@
 </style>
 </head>
 <body>
+<!-- =====================================================================
+     BOOT SCREEN: a short "$EADIVE OS" start-up, first visit only.
+     Tap to skip. Add ?boot to the address to see it again.
+     ===================================================================== -->
+<style>
+  #boot { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #1b0f18;
+    font: 12px/1.6 "Silkscreen", "Courier New", monospace; color: #ffb3d6; transition: opacity .45s ease; cursor: pointer; }
+  #boot.bye { opacity: 0; pointer-events: none; }
+  #boot .box { width: min(84vw, 360px); }
+  #boot .logo { text-align: center; font-size: 26px; letter-spacing: .04em; color: #ff5fa2; text-shadow: 0 0 10px #ff5fa2, 2px 2px 0 #39C5BB; margin-bottom: 4px; }
+  #boot .sub { text-align: center; color: #86CECB; font-size: 10px; margin-bottom: 14px; }
+  #boot .log div { opacity: 0; white-space: nowrap; overflow: hidden; }
+  #boot .log div.on { opacity: 1; }
+  #boot .log b { color: #39C5BB; font-weight: 400; }
+  #boot .barw { margin-top: 12px; height: 14px; border: 2px solid #ff5fa2; padding: 2px; }
+  #boot .barf { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #ff5fa2 0 10px, #ffb3d6 10px 12px); transition: width .2s steps(4); }
+  #boot .skip { margin-top: 10px; text-align: center; font-size: 9px; color: #9b7d8c; animation: bootBlink 1s steps(1) infinite; }
+  @keyframes bootBlink { 50% { opacity: 0; } }
+</style>
+<div id="boot" hidden>
+  <div class="box">
+    <div class="logo">♡ $EADIVE OS ♡</div>
+    <div class="sub">version 39 · est. 2002 · (◕‿◕✿)</div>
+    <div class="log">
+      <div>checking pink levels ......... <b>ok</b></div>
+      <div>loading miku.dll ............. <b>ok</b></div>
+      <div>charging the vape ............ <b>ok</b></div>
+      <div>tuning $EADIVE TV ............ <b>ok</b></div>
+      <div>waking up puffy .............. <b>ok</b></div>
+      <div>welcome ♡</div>
+    </div>
+    <div class="barw"><div class="barf"></div></div>
+    <div class="skip">tap anywhere to skip</div>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('boot');
+  var seen = false;
+  try { seen = localStorage.getItem('seadiveBooted') === '1'; } catch (_) {}
+  if (seen && !/[?&]boot\b/.test(location.search)) { el.remove(); return; }
+  try { localStorage.setItem('seadiveBooted', '1'); } catch (_) {}
+  el.hidden = false;
+  var lines = el.querySelectorAll('.log div'), bar = el.querySelector('.barf'), i = 0, done = false;
+  var step = setInterval(function () {
+    if (i < lines.length) { lines[i].classList.add('on'); bar.style.width = Math.round((i + 1) / lines.length * 100) + '%'; i++; }
+    else finish();
+  }, 380);
+  function finish() {
+    if (done) return; done = true; clearInterval(step);
+    el.classList.add('bye'); setTimeout(function () { el.remove(); }, 500);
+  }
+  el.addEventListener('pointerdown', function (e) { e.stopPropagation(); finish(); });
+})();
+</script>
   <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="pattern"></div><div class="lace top"></div><div class="lace bottom"></div></div>
 
 <div id="y2k" aria-hidden="true">
@@ -2974,7 +3029,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status.compact .rows .st { flex: 1 1 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #status.compact .rows .st::after { content: none; }
   #status.compact .rows .l { display: inline-block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
-  #status.compact .upd { display: none; }
+  #status.compact .upd, #status.compact .tod { display: none; }
+  #status .tod { font-size: 8px; color: #1a7d76; padding: 0 8px 1px; }
+  #status .mood { cursor: inherit; }
+  #status .m.kao { color: #ff5fa2; display: inline-block; animation: kaoPop .35s ease; }
+  @keyframes kaoPop { 0% { scale: .4; } 60% { scale: 1.25; } 100% { scale: 1; } }
   /* tightest phone version: one line, no title bar */
   #status.compact.one .bar { display: none; }
   #status.compact.one .rows { flex-wrap: nowrap; padding: 3px 8px; }
@@ -3056,7 +3115,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 </style>
 <div id="status" class="tap" title="read my diary ♡">
   <div class="bar"><span>✉ $EADIVE's away msg</span><i>●</i></div>
-  <div class="rows"><div><b>♡ mood:</b> <span class="m"></span></div><div><b>♪ listening:</b> <span class="l"></span></div><div class="st"></div></div>
+  <div class="rows"><div class="mood" title="tap my mood ♡"><b>♡ mood:</b> <span class="m"></span></div><div><b>♪ listening:</b> <span class="l"></span></div><div class="st"></div></div>
+  <div class="tod"></div>
   <div class="upd"></div>
 </div>
 <script>
@@ -3098,6 +3158,25 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
 
   let data = { status: {}, entries: [] };
+  // visitor's own time of day (a small extra line, never touches the status itself)
+  function updateTod() {
+    const d = new Date(), h = d.getHours();
+    const t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+    const g = h >= 5 && h < 12 ? '☀ good morning' : h < 17 && h >= 12 ? '☁ good afternoon' : h >= 17 && h < 21 ? '✧ good evening' : '☾ up late? same';
+    statusEl.querySelector('.tod').textContent = `${g} · it's ${t} for u`;
+  }
+  setInterval(updateTod, 60000);
+  // tap the mood: it turns into a random kaomoji for a moment
+  const KAO = ['(◕‿◕✿)', '٩(◕‿◕)۶', '(｡♥‿♥｡)', '(づ｡◕‿‿◕｡)づ', '(≧◡≦) ♡', '(っ˘ω˘ς )', 'ʕ•ᴥ•ʔ', '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧', '(˶ᵔ ᵕ ᵔ˶)', '(*^▽^*)', '( ˘ ³˘)♥', '(=^･ω･^=)', '♪(´ε` )', '(✿◠‿◠)', '(⁄ ⁄•⁄ω⁄•⁄ ⁄)', '₍ᐢ. ̫.ᐢ₎'];
+  let kaoT = 0, lastKao = '';
+  function moodKaomoji() {
+    const m = statusEl.querySelector('.m');
+    let k; do { k = KAO[Math.floor(Math.random() * KAO.length)]; } while (k === lastKao);
+    lastKao = k;
+    m.textContent = k; m.classList.remove('kao'); void m.offsetWidth; m.classList.add('kao');
+    clearTimeout(kaoT);
+    kaoT = setTimeout(() => { m.textContent = statusEl.dataset.mood || '♡'; m.classList.remove('kao'); }, 2200);
+  }
   function renderStatus() {
     const s = data.status;
     statusEl.querySelector('.m').textContent = s.mood || '♡';
@@ -3106,6 +3185,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const newest = data.entries[0];
     statusEl.querySelector('.upd').textContent = newest && newest.date ? `diary updated ${fmtDate(newest.date)} ♡` : 'tap to read my diary ♡';
     window.y2kStatus = s.status || '';
+    statusEl.dataset.mood = s.mood || '♡';
+    updateTod();
     statusEl.classList.add('ready');
     if (window.y2kLayout) window.y2kLayout();
   }
@@ -3197,6 +3278,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
   window.y2kDiary = openJournal;
   deco.addEventListener('click', (e) => {
+    if (e.target.closest('#status .mood')) { moodKaomoji(); return; }
     const t = e.target.closest('#journal, #status');
     if (!t) return;
     openJournal();
@@ -3455,10 +3537,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   (function start() {
     if (!(window.vapeSim && window.vapeSim.getVapeRect) && tries++ < 50) return setTimeout(start, 100);
     setTimeout(layout, 300);
+    setTimeout(layout, 2500);   // once more after everything has settled
   })();
   let rt = 0;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 250); });
   addEventListener('orientationchange', () => setTimeout(layout, 400));
+  // Miku and the fonts can finish loading after the first layout and change sizes, so lay out again then
+  const mikuImg = document.getElementById('miku');
+  if (mikuImg && !mikuImg.complete) mikuImg.addEventListener('load', () => setTimeout(layout, 50), { once: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(layout, 50));
   window.y2kLayout = layout;
 })();
 </script>
@@ -3624,5 +3711,43 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 })();
 </script>
 
+<script>
+/* =====================================================================
+   CLICK FEEDBACK: everything you can click squishes when pressed, and
+   (with a mouse) does a tiny wiggle when you hover it, so visitors can
+   tell what's interactive. Uses the separate scale/rotate properties so
+   it never fights the layout's own transforms.
+   ===================================================================== */
+(() => {
+  const SEL = '#deco .tap, #deco .ico, #deco .b88, button, .swatch, .win98 .ok, #status, #journal';
+  const HOT = ['#y2k .cd', '#y2k .hp-big', '#y2k .hp-mini', '#miku'];   // these sit under other layers, so hit-test by position
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const squish = (el) => {
+    if (reduce || !el.animate) return;
+    el.animate([{ scale: '1' }, { scale: '0.9' }, { scale: '1.06' }, { scale: '1' }], { duration: 280, easing: 'ease-out' });
+  };
+  const within = (el, x, y) => {
+    if (!el || getComputedStyle(el).visibility === 'hidden') return false;
+    const r = el.getBoundingClientRect();
+    return r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  };
+  document.addEventListener('pointerdown', (e) => {
+    let el = e.target.closest && e.target.closest(SEL);
+    if (el && el.closest('#remote')) el = null;          // remote buttons already have their own press look
+    if (!el && !e.target.closest('.game-overlay, .tvbig-ov, .remote-pop, #boot')) {
+      for (const s of HOT) { const h = document.querySelector(s); if (within(h, e.clientX, e.clientY)) { el = h; break; } }
+    }
+    if (el) squish(el);
+  }, true);
+  // hover wiggle (mouse only), skipped on things that already have their own animation
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse' || reduce) return;
+    const el = e.target.closest && e.target.closest('#deco .tap, #deco .ico, #deco .b88, #status, #journal');
+    if (!el || el.contains(e.relatedTarget) || !el.animate) return;
+    if (el.getAnimations().some((a) => a.playState === 'running' && !(a instanceof CSSTransition))) return;
+    el.animate([{ rotate: '0deg' }, { rotate: '-3deg' }, { rotate: '3deg' }, { rotate: '-1.5deg' }, { rotate: '0deg' }], { duration: 420, easing: 'ease-in-out' });
+  });
+})();
+</script>
 </body>
 </html>
