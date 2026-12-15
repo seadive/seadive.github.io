@@ -3857,6 +3857,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #tweets .bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 6px; color: #fff; font-size: 9px;
     background: linear-gradient(90deg, #39C5BB, #ff5fa2); }
   #tweets .feed { height: 300px; overflow-y: auto; overscroll-behavior: contain; background: #fff; margin: 4px; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
+  #tweets .twt { padding: 4px 6px; }
+  #tweets .tcard { display: block; margin: 4px 2px 8px; padding: 8px 10px; text-decoration: none; color: #3d2a35; background: #fff5fa; border: 2px solid #ffb3d6; border-radius: 10px; box-shadow: 2px 2px 0 #b8ebe7; }
+  #tweets .tcard b { display: block; font-weight: 400; color: #d63a86; margin-bottom: 4px; }
+  #tweets .tcard .tx { display: block; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; white-space: pre-wrap; word-break: break-word; }
+  #tweets .tcard i { display: block; margin-top: 6px; font-style: normal; font-size: 9px; color: #1a7d76; }
   #tweets .msg { padding: 14px 10px; text-align: center; color: #b01e66; }
   #tweets .go { display: block; margin: 0 4px 5px; padding: 4px; text-align: center; color: #b01e66; text-decoration: none; font-size: 9px;
     background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; }
@@ -3915,21 +3920,52 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const sc = document.createElement('script'); sc.src = 'https://platform.twitter.com/widgets.js'; sc.async = true;
     sc.onload = () => res(window.twttr); sc.onerror = () => res(null); document.head.appendChild(sc);
   }));
-  function fallback() { feed.innerHTML = '<div class="msg">X didn\'t load the feed here ☹<br>tap the button below to see my posts ♡</div>'; }
+  // tweets.txt (in the repo) lists the tweets to show: one tweet link per line, newest at the top.
+  // Each one is drawn as a real tweet card by X's widget; if X's script is blocked we draw a pink card ourselves.
+  let tweetIds = null;
+  const loadList = () => fetch('tweets.txt', { cache: 'no-cache' }).then((r) => r.ok ? r.text() : '').catch(() => '')
+    .then((t) => (tweetIds = t.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+      .map((l) => (l.match(/status(?:es)?\/(\d+)/) || l.match(/^(\d{6,})$/) || [])[1]).filter(Boolean)));
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let jsonpN = 0;
+  function oembed(id) {   // JSONP: works without X's widget script, gives the tweet text + date
+    return new Promise((res) => {
+      const cb = '__tw' + (++jsonpN), sc = document.createElement('script');
+      const done = (d) => { delete window[cb]; sc.remove(); res(d); };
+      window[cb] = done; setTimeout(() => window[cb] && done(null), 8000);
+      sc.onerror = () => done(null);
+      sc.src = `https://publish.twitter.com/oembed?omit_script=true&dnt=true&url=${encodeURIComponent(`https://x.com/${X_HANDLE || 'x'}/status/${id}`)}&callback=${cb}`;
+      document.head.appendChild(sc);
+    });
+  }
+  function ownCard(id, holder) {
+    holder.innerHTML = `<a class="tcard" href="https://x.com/${X_HANDLE || 'x'}/status/${id}" target="_blank" rel="noopener"><b>@${esc(X_HANDLE)}</b><span class="tx">♡ ♡ ♡</span><i>view on X ↗</i></a>`;
+    oembed(id).then((d) => {
+      if (!d || !d.html) return;
+      const doc = new DOMParser().parseFromString(d.html, 'text/html');
+      const p = doc.querySelector('blockquote p'), links = doc.querySelectorAll('blockquote > a');
+      holder.querySelector('.tx').textContent = p ? p.textContent : '';
+      const date = links.length ? links[links.length - 1].textContent : '';
+      if (date) holder.querySelector('i').textContent = `${date} · view on X ↗`;
+    });
+  }
   function draw() {
-    if (!X_HANDLE) return;
     const host = tw.parentElement;
     if (drawnIn === host) return;
     drawnIn = host;
     feed.innerHTML = '<div class="msg">loading tweets… ♡</div>';
-    loadScript().then((tw2) => {
-      if (!tw2 || !tw2.widgets) return fallback();
-      const box = document.createElement('div');
-      tw2.widgets.createTimeline({ sourceType: 'profile', screenName: X_HANDLE }, box,
-        { chrome: 'noheader nofooter noborders transparent', theme: 'light', dnt: true, height: feed.clientHeight || 300 })
-        .then((el) => { if (el) { feed.innerHTML = ''; feed.appendChild(box); } else fallback(); })
-        .catch(fallback);
-      setTimeout(() => { if (!box.isConnected && feed.querySelector('.msg')) fallback(); }, 12000);
+    (tweetIds ? Promise.resolve(tweetIds) : loadList()).then((ids) => {
+      if (!ids.length) { feed.innerHTML = '<div class="msg">no tweets here yet ♡<br>tap the button below to see my posts</div>'; return; }
+      feed.innerHTML = '';
+      const holders = ids.map((id) => { const h = document.createElement('div'); h.className = 'twt'; feed.appendChild(h); return h; });
+      loadScript().then((t) => {
+        holders.forEach((h, i) => {
+          if (!t || !t.widgets) return ownCard(ids[i], h);
+          t.widgets.createTweet(ids[i], h, { theme: 'light', dnt: true, conversation: 'none', align: 'center', width: 550 })
+            .then((el) => { if (!el) ownCard(ids[i], h); })
+            .catch(() => ownCard(ids[i], h));
+        });
+      });
     });
   }
 

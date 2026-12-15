@@ -1,0 +1,4 @@
+# tweets.exe on the site shows the tweets listed here.
+# Put one tweet link per line, newest at the top, like:
+# https://x.com/seadive/status/1234567890123456789
+# Lines starting with # are ignored.
