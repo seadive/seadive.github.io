@@ -1361,7 +1361,7 @@ window.onYouTubeIframeAPIReady = () => {
     events: {
       onReady: () => {
         ytReady = true;
-        player.setVolume(Math.round((matchMedia('(pointer: coarse)').matches ? CONFIG.tv.mobileVolume : CONFIG.tv.volume) * 100));
+        player.setVolume(tvVol);
         if (pendingStart) { pendingStart = false; playFromStart(); }
       },
       // A video that can't be embedded (or was removed) is skipped automatically
@@ -1405,6 +1405,14 @@ function showChannel() {
 // the TV starts muted and shows a small "tap for TV sound" button. Puff sounds stay on.
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let tvMuted = IS_IOS;
+// TV volume (0-100): starts at the CONFIG level, or whatever this visitor last picked on the big-TV slider
+let tvVol = Math.round((matchMedia('(pointer: coarse)').matches ? CONFIG.tv.mobileVolume : CONFIG.tv.volume) * 100);
+try { const v = parseInt(localStorage.getItem('seadiveTvVol'), 10); if (v >= 0 && v <= 100) tvVol = v; } catch (_) {}
+function setTVVolume(v) {
+  tvVol = Math.max(0, Math.min(100, Math.round(v)));
+  try { localStorage.setItem('seadiveTvVol', String(tvVol)); } catch (_) {}
+  if (player && ytReady) player.setVolume(tvVol);
+}
 const tvSndBtn = document.createElement('button');
 tvSndBtn.className = 'tv-snd pill';
 tvSndBtn.textContent = '🔈 tap for TV sound';
@@ -1727,6 +1735,7 @@ window.vapeSim = {
     get on() { return tvStarted; }, get off() { return tvEl.classList.contains('off'); },
     get tvMuted() { return tvMuted; }, unmuteTV() { tvMuted = false; if (muted) { muted = false; renderMute(); } applyTVSound(); },
     get channel() { return channel; },
+    get volume() { return tvVol; }, setVolume: setTVVolume, ios: IS_IOS,
     get count() { try { return (player.getPlaylist() || []).length; } catch (_) { return 0; } },
     get title() { try { return (player.getVideoData() || {}).title || ''; } catch (_) { return ''; } },
   },
@@ -3611,6 +3620,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   .tvbig .vid { width: 100%; aspect-ratio: 16 / 9; max-height: 68vh; background: #1a0f1a; }
   .tvbig .ctl { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px; background: #f8eef3; flex-wrap: wrap; }
   .tvbig .ctl .ok { margin: 0 !important; padding: 4px 12px; min-width: 40px; font-size: 13px; }
+  /* Win98 volume slider */
+  .tvbig .vol { display: flex; align-items: center; gap: 6px; font: 11px var(--pix-font); color: #b01e66; padding: 2px 8px; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; background: #fdf6fa; }
+  .tvbig .vol b { font-weight: 400; min-width: 22px; text-align: right; }
+  .tvbig .vol.ios b { min-width: 0; font-size: 9px; color: #9b7d8c; }
+  .tvbig .vol.ios input { display: none; }
+  .tvbig .vol input { -webkit-appearance: none; appearance: none; width: 120px; height: 18px; background: transparent; margin: 0; cursor: inherit; }
+  .tvbig .vol input::-webkit-slider-runnable-track { height: 6px; border: 1px solid; border-color: #8a6f7d #fff #fff #8a6f7d; background: linear-gradient(90deg, #ff5fa2 var(--p, 50%), #e8d6df var(--p, 50%)); }
+  .tvbig .vol input::-moz-range-track { height: 6px; border: 1px solid; border-color: #8a6f7d #fff #fff #8a6f7d; background: linear-gradient(90deg, #ff5fa2 var(--p, 50%), #e8d6df var(--p, 50%)); }
+  .tvbig .vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 18px; margin-top: -7px; background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 1px 1px 0 #3d2a35; }
+  .tvbig .vol input::-moz-range-thumb { width: 9px; height: 16px; border-radius: 0; background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 1px 1px 0 #3d2a35; }
   .tvbig .ctl .ch { font: 11px var(--pix-font); color: #b01e66; min-width: 54px; text-align: center; }
   @media (max-width: 600px), (max-aspect-ratio: 4/5) { .tvbig .ctl .ok { padding: 6px 10px; } }
 </style>
@@ -3645,12 +3664,23 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ov.className = 'tvbig-ov out';
     ov.innerHTML = `<div class="win98 tvbig"><div class="bar"><span>tv.exe ♡</span><b>×</b></div><div class="vid"></div>
       <div class="ctl"><button class="ok" data-k="prev" title="previous channel">◂ CH</button><span class="ch"></span><button class="ok" data-k="next" title="next channel">CH ▸</button>
-      <button class="ok" data-k="pwr" title="pause / play">❚❚</button><button class="ok" data-k="shuf" title="random">✦</button><button class="ok" data-k="mute" title="mute">♪</button></div></div>`;
+      <button class="ok" data-k="pwr" title="pause / play">❚❚</button><button class="ok" data-k="shuf" title="random">✦</button><button class="ok" data-k="mute" title="mute">♪</button>
+      <label class="vol" title="TV volume"><span>🔈</span><input type="range" min="0" max="100" step="1" aria-label="TV volume"><b></b></label></div></div>`;
     document.body.appendChild(ov);
     const win = ov.querySelector('.tvbig');
     ['pointerdown', 'click', 'touchstart'].forEach((ev) => ov.addEventListener(ev, (e) => e.stopPropagation()));
     ov.addEventListener('pointerdown', (e) => { if (e.target === ov) closeBig(); });
     win.querySelector('.bar b').onclick = closeBig;
+    // volume slider, wired to the YouTube player (iPhones/iPads only allow the phone's own buttons)
+    const vol = win.querySelector('.vol'), range = vol.querySelector('input'), volTxt = vol.querySelector('b');
+    const showVol = (v) => { volTxt.textContent = v; range.style.setProperty('--p', v + '%'); vol.querySelector('span').textContent = v == 0 ? '🔇' : v < 50 ? '🔈' : '🔊'; };
+    if (tvApi().ios) { vol.classList.add('ios'); vol.title = 'use your phone volume buttons ♡'; range.disabled = true; volTxt.textContent = 'use phone buttons'; }
+    else { range.value = tvApi().volume; showVol(range.value); }
+    range.addEventListener('input', () => {
+      const tv = tvApi(); const v = +range.value;
+      tv.setVolume(v); showVol(v);
+      if (v > 0 && document.getElementById('mute').getAttribute('aria-label') === 'Unmute sound') document.getElementById('mute').click();
+    });
     win.querySelector('.ctl').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       const tv = tvApi(); const k = b.dataset.k;
