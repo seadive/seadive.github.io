@@ -1602,7 +1602,7 @@ function hitAt(x, y) {
 }
 canvas.addEventListener('pointerdown', (e) => hitAt(e.clientX, e.clientY));
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); startHit(); }
+  if ((e.code === 'Space' || e.code === 'Enter') && scrollY < innerHeight * 0.5) { e.preventDefault(); startHit(); }
 });
 
 /* =====================================================================
@@ -3228,6 +3228,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     window.y2kStatus = s.status || '';
     statusEl.dataset.mood = s.mood || '♡';
     updateTod();
+    window.y2kDiaryData = () => data;
+    dispatchEvent(new Event('y2kdiary'));   // page 2 shows the entries too
     statusEl.classList.add('ready');
     if (window.y2kLayout) window.y2kLayout();
   }
@@ -3887,29 +3889,225 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #tweets iframe, #tweets .twt > div { visibility: inherit !important; }          /* on the desktop: just your newest tweet, no scrolling */
   #tweets .twt > div, #tweets .twt iframe { margin: 0 auto !important; }
 
-  /* phones: the page scrolls, and your tweets live on a second "page" under the vape */
+  /* =====================================================================
+     PAGE 2: the page scrolls (desktop + phones) down to more windows.
+     ===================================================================== */
   #page2 { display: none; }
   html.scrollpage, html.scrollpage body { height: auto; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
   html.scrollpage canvas#scene { touch-action: pan-y; }
   html.scrollpage #y2k .marq { visibility: hidden; }
   html.scrollpage #page2 { display: block; position: relative; z-index: 9; margin-top: calc(100vh - 18px - env(safe-area-inset-bottom));
     margin-top: calc(100svh - 18px - env(safe-area-inset-bottom)); min-height: 100svh;
-    background: linear-gradient(#ffe3f0, #ffd0e6 40%, #e9fbf9); box-shadow: 0 -4px 14px rgba(214,58,134,.25); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-  #page2 .tab { height: 18px; display: flex; justify-content: center; align-items: center; gap: 8px; font: 11px var(--pix-font); color: #b01e66;
-    background: #ffd0e6; border-top: 3px solid; border-image: repeating-linear-gradient(90deg, #ff5fa2 0 8px, #39C5BB 8px 16px) 3; }
-  #page2 .tab i { font-style: normal; display: inline-block; animation: p2bob 1.2s ease-in-out infinite; }
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,255,255,.7) 0 2px, transparent 3px) 0 0 / 46px 46px,
+      radial-gradient(circle at 70% 60%, rgba(57,197,187,.25) 0 1.5px, transparent 2.5px) 0 0 / 38px 38px,
+      linear-gradient(#ffe3f0, #ffd0e6 35%, #fde4ee 70%, #e9fbf9);
+    box-shadow: 0 -4px 14px rgba(214,58,134,.25); padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+  /* the strip at the bottom of the first screen: the now-playing ticker + a "more below" badge */
+  #page2 .tab { position: relative; height: 18px; overflow: hidden; cursor: inherit; }
+  #page2 .marq { position: absolute; inset: 0; height: 18px; overflow: hidden;
+    background: linear-gradient(180deg, #ffe2ef, #ffb7d4 50%, #ff9cc6); border-top: 2px solid #fff; box-shadow: 0 -2px 10px rgba(255,95,162,.35); }
+  #page2 .marq::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: repeating-linear-gradient(90deg, #39C5BB 0 6px, transparent 6px 10px, #fff 10px 16px, transparent 16px 20px); }
+  #page2 .marq .track { display: inline-flex; white-space: nowrap; padding-top: 3px; animation: marq 38s linear infinite; }
+  #page2 .marq .track span { font: 12px/15px var(--pix-font); color: #b01e66; text-shadow: 0 1px 0 #fff; padding-right: 2em; }
+  #page2 .marq .track i { font-style: normal; color: #1a9d94; }
+  #page2 .more { position: absolute; z-index: 2; left: 50%; top: 2px; translate: -50% 0; padding: 0 10px; height: 15px; display: flex; align-items: center; gap: 6px;
+    font: 10px var(--pix-font); color: #fff; background: linear-gradient(90deg, #ff5fa2, #39C5BB); border-radius: 8px; box-shadow: 0 0 0 2px #fff; white-space: nowrap; }
+  #page2 .more i { font-style: normal; display: inline-block; animation: p2bob 1.2s ease-in-out infinite; }
   @keyframes p2bob { 50% { translate: 0 2px; } }
-  #page2 h2 { margin: 18px 0 10px; text-align: center; font: 22px var(--y2k-font); color: #ff5fa2; text-shadow: 2px 2px 0 #fff, 3px 3px 0 #39C5BB; }
-  #page2 .slot { display: flex; justify-content: center; padding: 0 12px; }
-  #page2 #tweets { position: relative !important; left: auto !important; top: auto !important; transform: none !important; visibility: visible !important; width: min(94vw, 520px); }
+  #page2 h2 { margin: 22px 0 6px; text-align: center; font: 26px var(--y2k-font); color: #ff5fa2; text-shadow: 2px 2px 0 #fff, 3px 3px 0 #39C5BB; }
+  #page2 .sub { text-align: center; font: 10px var(--pix-font); color: #1a7d76; margin-bottom: 18px; }
+
+  /* masonry of windows: 3 columns on big screens, 2 on tablets, 1 on phones */
+  #page2 .wins { column-count: 3; column-gap: 26px; max-width: 1240px; margin: 0 auto; padding: 0 22px; }
+  @media (max-width: 1100px) { #page2 .wins { column-count: 2; } }
+  @media (max-width: 680px) { #page2 .wins { column-count: 1; padding: 0 12px; } }
+  #page2 .pw { break-inside: avoid; margin: 0 0 26px; display: block; width: 100%;
+    background: #f3e9ef; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 1px 1px 0 #3d2a35, 6px 8px 0 rgba(255,95,162,.3);
+    font: 11px/1.4 var(--pix-font); color: #3d2a35; }
+  #page2 .pw:nth-child(3n+2) { box-shadow: 1px 1px 0 #3d2a35, 6px 8px 0 rgba(57,197,187,.3); }
+  #page2 .pw > .bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 2px 4px 2px 7px; color: #fff; font-size: 10px;
+    background: linear-gradient(90deg, #ff5fa2, #39C5BB); }
+  #page2 .pw:nth-child(3n+2) > .bar { background: linear-gradient(90deg, #39C5BB, #ff5fa2); }
+  #page2 .pw > .bar b { font-weight: 400; display: flex; gap: 2px; }
+  #page2 .pw > .bar b i { font-style: normal; width: 13px; height: 11px; display: grid; place-items: center; font-size: 8px; color: #3d2a35; background: #f3e9ef; border: 1px solid; border-color: #fff #8a6f7d #8a6f7d #fff; }
+  #page2 .pw .in { margin: 4px; padding: 10px; background: #fff; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
+  #page2 .btn98 { display: inline-block; padding: 4px 10px; font: 10px var(--pix-font); color: #b01e66; text-decoration: none; background: #f8eef3; cursor: inherit;
+    border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; }
+  #page2 .btn98:active { border-color: #8a6f7d #fff #fff #8a6f7d; }
+  #page2 #tweets { position: relative !important; left: auto !important; top: auto !important; transform: none !important; visibility: visible !important; width: 100% !important;
+    break-inside: avoid; margin: 0 0 26px; box-shadow: 1px 1px 0 #3d2a35, 6px 8px 0 rgba(57,197,187,.3); }
   #page2 #tweets .feed { height: auto; }
-  #page2 .up { display: block; margin: 16px auto 0; padding: 6px 14px; font: 11px var(--pix-font); color: #b01e66; background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; cursor: inherit; }
+  #page2 .up { display: block; margin: 8px auto 0; padding: 6px 14px; font: 11px var(--pix-font); color: #b01e66; background: #f8eef3; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; cursor: inherit; }
+  #page2 .foot { text-align: center; font: 9px var(--pix-font); color: #9b7d8c; margin-top: 14px; }
+
+  /* about.exe */
+  #page2 .ab-top { display: flex; gap: 12px; align-items: flex-start; }
+  #page2 .ab-pic { flex: 0 0 96px; height: 96px; border: 3px solid #fff; box-shadow: 0 0 0 2px #ff5fa2, 3px 3px 0 2px #39C5BB; overflow: hidden; position: relative;
+    background: conic-gradient(from 0deg, #ffd1e8, #b9f3ee, #fff6c9, #d6c8ff, #ffd1e8); animation: abSpin 8s linear infinite; }
+  #page2 .ab-pic img { width: 100%; height: 100%; object-fit: cover; display: block; animation: abSpin 8s linear infinite reverse; }
+  #page2 .ab-pic .ph { position: absolute; inset: 0; display: grid; place-items: center; font: 40px var(--y2k-font); color: #ff5fa2; text-shadow: 2px 2px 0 #fff; animation: abSpin 8s linear infinite reverse; }
+  @keyframes abSpin { to { background-position: 0 0; filter: hue-rotate(360deg); } }
+  #page2 .ab-name { font: 20px var(--y2k-font); color: #d63a86; line-height: 1.1; }
+  #page2 .ab-name small { display: block; font: 10px var(--pix-font); color: #1a7d76; margin-top: 3px; }
+  #page2 .ab-online { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 9px; color: #1a9d94; }
+  #page2 .ab-online::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #39C5BB; box-shadow: 0 0 6px #39C5BB; animation: blinkie 1s steps(1) infinite; }
+  #page2 .ab-rows { margin: 10px 0 0; display: grid; gap: 3px; }
+  #page2 .ab-rows div b { color: #d63a86; font-weight: 400; }
+  #page2 .ab-bio { margin-top: 8px; padding: 6px 8px; background: #fff5fa; border: 1px dashed #ffb3d6; white-space: pre-wrap; font: 12px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #page2 .ab-h { margin: 12px 0 6px; padding: 2px 6px; color: #fff; background: #ff9cc6; font-size: 10px; }
+  #page2 .ab-obs { display: flex; flex-wrap: wrap; gap: 5px; }
+  #page2 .ab-obs span { padding: 2px 7px; border-radius: 10px; background: #e3f8f6; color: #1a7d76; border: 1px solid #9fe0da; font-size: 10px; }
+  #page2 .top8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  #page2 .top8 a { text-decoration: none; color: #3d2a35; text-align: center; font-size: 9px; display: block; }
+  #page2 .top8 .t8 { aspect-ratio: 1; border: 2px solid #ffb3d6; background: #fff5fa; display: grid; place-items: center; overflow: hidden; font-size: 22px; margin-bottom: 3px; transition: transform .2s; }
+  #page2 .top8 .t8 img { width: 100%; height: 100%; object-fit: cover; }
+  #page2 .top8 a:hover .t8 { transform: rotate(-4deg) scale(1.06); border-color: #39C5BB; }
+
+  /* diary on the page */
+  #page2 .dy-list { max-height: 340px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px;
+    background: repeating-linear-gradient(#fff 0 21px, #ffd6e8 21px 22px); }
+  #page2 .dy-e { padding: 6px 4px 10px; border-bottom: 2px dotted #ffb3d6; }
+  #page2 .dy-e .dt { color: #1a7d76; font-size: 10px; }
+  #page2 .dy-e .tt { color: #d63a86; font-size: 12px; margin: 2px 0; }
+  #page2 .dy-e p { margin: 3px 0; font: 13px/22px "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive; color: #3d2a35; white-space: pre-wrap; word-break: break-word; }
+  #page2 .dy-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+
+  /* links.exe: 88x31 buttons */
+  #page2 .lk { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  #page2 .lk a { width: 88px; height: 31px; display: grid; place-items: center; text-align: center; text-decoration: none; font: 8px/1.1 var(--pix-font); color: #fff;
+    border: 1px solid #3d2a35; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); text-shadow: 1px 1px 0 rgba(0,0,0,.35); background-size: 200% 100%; animation: lkShine 3s linear infinite; }
+  #page2 .lk a:hover { transform: translateY(-2px); }
+  @keyframes lkShine { to { background-position: -200% 0; } }
+
+  /* stamps + blinkies */
+  #page2 .blk { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+  #page2 .blk span { width: 150px; height: 20px; display: grid; place-items: center; font: 9px var(--pix-font); color: #fff; border: 1px solid #3d2a35; overflow: hidden;
+    text-shadow: 1px 1px 0 rgba(0,0,0,.4); background-size: 300% 100%; animation: lkShine 2.4s linear infinite, blkBlink 1.6s steps(1) infinite; }
+  #page2 .blk span:nth-child(odd) { animation-duration: 3.2s, 2.2s; }
+  @keyframes blkBlink { 50% { filter: brightness(1.25) saturate(1.3); } }
+  #page2 .stm { display: grid; grid-template-columns: repeat(auto-fill, minmax(99px, 1fr)); gap: 6px; margin-top: 10px; }
+  #page2 .stm span { height: 56px; display: grid; place-items: center; text-align: center; padding: 3px; font: 9px/1.2 var(--pix-font); color: #3d2a35; position: relative;
+    border: 2px dashed rgba(255,255,255,.9); outline: 1px solid #b88aa2; }
+  #page2 .stm span b { font-size: 18px; font-weight: 400; display: block; animation: stmBob 2s ease-in-out infinite; }
+  #page2 .stm span:nth-child(even) b { animation-delay: -1s; }
+  @keyframes stmBob { 50% { translate: 0 -3px; rotate: 6deg; } }
+
+  /* shrine.exe */
+  #page2 .sh-tabs { display: flex; gap: 2px; margin: 4px 4px 0; }
+  #page2 .sh-tabs button { all: unset; padding: 3px 10px; font: 10px var(--pix-font); color: #3d2a35; background: #e8d6df; border: 2px solid; border-color: #fff #8a6f7d transparent #fff; cursor: inherit; }
+  #page2 .sh-tabs button.on { background: #fff; color: #d63a86; }
+  #page2 .sh { display: none; text-align: center; }
+  #page2 .sh.on { display: block; }
+  #page2 .sh h3 { margin: 2px 0 6px; font: 20px var(--y2k-font); background: linear-gradient(90deg, #ff5fa2, #39C5BB, #ff5fa2); background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: lkShine 4s linear infinite; }
+  #page2 .sh .orb { width: 92px; height: 92px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; position: relative;
+    background: radial-gradient(circle at 35% 30%, #fff, #ffd1e8 40%, #ff9cc6); box-shadow: 0 0 18px #ff9cc6, 0 0 0 4px #fff; animation: orbGlow 2.4s ease-in-out infinite; }
+  #page2 .sh.miku .orb { background: radial-gradient(circle at 35% 30%, #fff, #b9f3ee 40%, #39C5BB); box-shadow: 0 0 18px #39C5BB, 0 0 0 4px #fff; }
+  #page2 .sh .orb::after { content: "✦ ✧ ✦"; position: absolute; top: -14px; font-size: 12px; color: #ff5fa2; animation: stmBob 1.6s ease-in-out infinite; }
+  @keyframes orbGlow { 50% { scale: 1.06; } }
+  #page2 .sh ul { text-align: left; margin: 6px 0 0; padding-left: 18px; }
+  #page2 .sh li { margin: 3px 0; }
+  #page2 .sh li::marker { content: "♡ "; color: #ff5fa2; }
+  #page2 .sh.miku li::marker { content: "♪ "; color: #39C5BB; }
+  #page2 .sh .bias { margin-top: 8px; display: inline-block; padding: 3px 10px; background: #fff5fa; border: 1px solid #ffb3d6; color: #d63a86; }
+  #page2 .sh .mem { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 6px 0; }
+  #page2 .sh .mem span { padding: 2px 7px; background: #ffe3f0; border: 1px solid #ffb3d6; border-radius: 9px; font-size: 10px; }
+
+  /* music.exe: winamp-ish */
+  #page2 .wa { background: linear-gradient(#3d2a35, #22161e); color: #9ff3ea; padding: 8px; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; margin: 4px; }
+  #page2 .wa .lcd { display: flex; gap: 8px; align-items: stretch; }
+  #page2 .wa .time { font: 22px var(--pix-font); color: #39C5BB; text-shadow: 0 0 6px #39C5BB; min-width: 78px; }
+  #page2 .wa .ttl { flex: 1; overflow: hidden; white-space: nowrap; font-size: 10px; color: #ffb3d6; align-self: center; }
+  #page2 .wa .ttl span { display: inline-block; padding-left: 100%; animation: waScroll 12s linear infinite; }
+  @keyframes waScroll { to { transform: translateX(-100%); } }
+  #page2 .wa .viz { display: flex; align-items: flex-end; gap: 2px; height: 34px; margin: 8px 0; }
+  #page2 .wa .viz i { flex: 1; background: linear-gradient(#ff5fa2, #ffb3d6 40%, #39C5BB); height: 20%; transition: height .12s; }
+  #page2 .wa .ctl { display: flex; gap: 4px; justify-content: center; }
+  #page2 .wa .ctl button { all: unset; width: 34px; height: 20px; display: grid; place-items: center; font-size: 11px; color: #3d2a35; background: linear-gradient(#f8eef3, #d9c4cf); border: 1px solid; border-color: #fff #5c4652 #5c4652 #fff; cursor: inherit; }
+  #page2 .wa .ctl button:active { border-color: #5c4652 #fff #fff #5c4652; }
+  #page2 .wa .note { margin-top: 6px; text-align: center; font-size: 9px; color: #c9a7b8; }
+  #page2 .sp { margin: 0 4px 4px; }
+  #page2 .sp iframe { width: 100%; height: 152px; border: 0; border-radius: 12px; display: block; }
+
+  /* photos.exe: polaroid wall */
+  #page2 .pola { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px 10px; padding: 6px 2px; }
+  #page2 .pola a, #page2 .pola div.pc { display: block; background: #fff; padding: 6px 6px 18px; box-shadow: 0 3px 8px rgba(61,42,53,.25); text-decoration: none; color: #3d2a35;
+    rotate: var(--r, -3deg); transition: rotate .25s, scale .25s; position: relative; }
+  #page2 .pola a:hover, #page2 .pola div.pc:hover { rotate: 0deg; scale: 1.06; z-index: 2; }
+  #page2 .pola .img { aspect-ratio: 1; overflow: hidden; background: linear-gradient(135deg, #ffd1e8, #b9f3ee, #fff6c9, #d6c8ff); background-size: 300% 300%; animation: polaShift 6s ease-in-out infinite;
+    display: grid; place-items: center; font-size: 30px; }
+  #page2 .pola .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes polaShift { 50% { background-position: 100% 100%; } }
+  #page2 .pola .cap { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 11px "Comic Sans MS", "Chalkboard SE", cursive; color: #d63a86; }
+  #page2 .pola .tape { position: absolute; top: -7px; left: 50%; translate: -50% 0; width: 44px; height: 13px; background: rgba(159, 233, 226, .75); rotate: -4deg; }
+
+  /* arcade.exe */
+  #page2 .arc { text-align: center; background: linear-gradient(#ffd0e6, #ff9cc6); padding: 10px; margin: 4px; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
+  #page2 .arc .mq { font: 18px var(--y2k-font); color: #fff; text-shadow: 0 0 6px #ff5fa2, 2px 2px 0 #39C5BB; animation: blkBlink 1.2s steps(1) infinite; }
+  #page2 .arc .hs { font-size: 9px; color: #6b2a4a; margin: 4px 0 8px; }
+  #page2 .arc .gms { display: grid; gap: 8px; }
+  #page2 .arc .gms button { all: unset; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff5fa; color: #3d2a35; font: 11px var(--pix-font); cursor: inherit;
+    border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 0 3px 0 #b01e66; }
+  #page2 .arc .gms button:active { translate: 0 2px; box-shadow: 0 1px 0 #b01e66; }
+  #page2 .arc .gms button b { font-size: 22px; font-weight: 400; }
+  #page2 .arc .gms button small { display: block; font-size: 9px; color: #9b7d8c; }
+
+  /* leek snake game window */
+  .snake-ov .snake { width: min(92vw, 360px); }
+  .snake-ov canvas { display: block; width: 100%; aspect-ratio: 1; background: #fff5fa; image-rendering: pixelated; touch-action: none; }
+  .snake-ov .sinfo { display: flex; justify-content: space-between; padding: 4px 8px; font: 11px var(--pix-font); background: #f8eef3; }
+  .snake-ov .pad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 34px); gap: 4px; justify-content: center; padding: 6px; background: #f8eef3; }
+  .snake-ov .pad button { all: unset; display: grid; place-items: center; background: #fff; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; font-size: 14px; cursor: inherit; }
+  .snake-ov .pad button:active { border-color: #8a6f7d #fff #fff #8a6f7d; }
+  .snake-ov .pad [data-d="u"] { grid-column: 2; }
+  .snake-ov .pad [data-d="l"] { grid-column: 1; grid-row: 2; }
+  .snake-ov .pad [data-d="d"] { grid-column: 2; grid-row: 2; }
+  .snake-ov .pad [data-d="r"] { grid-column: 3; grid-row: 2; }
+  @media (pointer: fine) { .snake-ov .pad { display: none; } }
+  #page2 .slot { break-inside: avoid; display: block; }
 </style>
-<div id="page2" aria-label="my tweets">
-  <div class="tab"><i>▾</i> scroll for my tweets <i>▾</i></div>
-  <h2>♡ latest tweets ♡</h2>
-  <div class="slot"></div>
+<div id="page2" aria-label="more of my page">
+  <div class="tab"><span class="more"><i>▾</i> scroll for more ♡ <i>▾</i></span></div>
+  <h2>♡ $EADIVE's world ♡</h2>
+  <div class="sub">✧ about me · tweets · diary · music · shrine · pics · arcade ✧</div>
+  <div class="wins">
+    <section class="pw" id="p2about"><div class="bar"><span>about.exe ♡</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"></div></section>
+    <div class="slot" id="p2tweets"></div>
+    <section class="pw" id="p2diary"><div class="bar"><span>diary.exe ♡ all entries</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
+      <div class="dy-list"><p class="dy-e">loading my diary… ♡</p></div>
+      <div class="dy-foot"><span class="dy-n"></span><button class="btn98 dy-open" type="button">open my diary ♡</button></div></div></section>
+    <section class="pw" id="p2music"><div class="bar"><span>music.exe ♪</span><b><i>_</i><i>□</i><i>×</i></b></div>
+      <div class="wa"><div class="lcd"><div class="time">00:00</div><div class="ttl"><span>♪ $EADIVE TV ♪ take a hit to start the music ♡</span></div></div>
+        <div class="viz"></div>
+        <div class="ctl"><button data-k="prev" title="previous">⏮</button><button data-k="play" title="play / pause">⏯</button><button data-k="next" title="next">⏭</button><button data-k="shuf" title="shuffle">✦</button><button data-k="big" title="watch big">⛶</button></div>
+        <div class="note">plays through $EADIVE TV ♡</div></div>
+      <div class="sp" hidden></div></section>
+    <section class="pw" id="p2links"><div class="bar"><span>links.exe ↗</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"><div class="lk"></div></div></section>
+    <section class="pw" id="p2shrine"><div class="bar"><span>shrine.exe ✧</span><b><i>_</i><i>□</i><i>×</i></b></div>
+      <div class="sh-tabs"><button class="on" data-t="illit" type="button">ILLIT</button><button data-t="miku" type="button">MIKU</button></div>
+      <div class="in" style="margin-top:0">
+        <div class="sh illit on"><div class="orb">🎀</div><h3>ILLIT shrine</h3>
+          <div class="mem"><span>Yunah</span><span>Minju</span><span>Moka</span><span>Wonhee</span><span>Iroha</span></div>
+          <ul><li>debuted March 25, 2024 with "SUPER REAL ME"</li><li>"Magnetic" was their debut title track</li><li>BELIFT LAB, under HYBE</li><li>the fandom is called GLLIT</li><li>Tick-Tack, Cherish, Lucky Girl Syndrome, Jellyous ♡</li></ul>
+          <div class="bias">my bias: <b class="bias-i">???</b></div></div>
+        <div class="sh miku"><div class="orb">🎤</div><h3>MIKU shrine</h3>
+          <ul><li>Hatsune Miku = "first sound of the future"</li><li>released August 31, 2007 by Crypton Future Media</li><li>39 = mi-ku, which is why it's everywhere on this site</li><li>her signature item is a leek (negi)</li><li>voiced by Saki Fujita · forever 16</li></ul>
+          <div class="bias">fave miku song: <b class="bias-m">???</b></div></div>
+      </div></section>
+    <section class="pw" id="p2photos"><div class="bar"><span>photos.exe 📷</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"><div class="pola"></div></div></section>
+    <section class="pw" id="p2stamps"><div class="bar"><span>stamps + blinkies ✦</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"><div class="blk"></div><div class="stm"></div></div></section>
+    <section class="pw" id="p2arcade"><div class="bar"><span>arcade.exe 🕹</span><b><i>_</i><i>□</i><i>×</i></b></div>
+      <div class="arc"><div class="mq">★ $EADIVE ARCADE ★</div><div class="hs">insert coin ♡ free play</div>
+        <div class="gms">
+          <button data-g="beat" type="button"><b>💿</b><span>BEAT TAP<small>tap to the beat</small></span></button>
+          <button data-g="pop" type="button"><b>🫧</b><span>SPARKLE POP<small>pop bubbles for 20s</small></span></button>
+          <button data-g="snake" type="button"><b>🥬</b><span>LEEK SNAKE<small>eat leeks, don't bonk · best: <i class="snb">0</i></small></span></button>
+        </div></div></section>
+  </div>
   <button class="up" type="button">▴ back to the vape ▴</button>
+  <div class="foot">♡ made by $EADIVE · est. 2002 · edit profile.txt to change this page ♡</div>
 </div>
 <script>
 (() => {
@@ -3917,7 +4115,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const X_HANDLE = 'seadive';
   /* ===================================================== */
 
-  const deco = document.getElementById('deco'), page2 = document.getElementById('page2'), slot = page2.querySelector('.slot');
+  const deco = document.getElementById('deco'), page2 = document.getElementById('page2'), slot = page2.querySelector('#p2tweets');
   const tw = document.createElement('div');
   tw.id = 'tweets';
   const profile = X_HANDLE ? `https://x.com/${X_HANDLE}` : 'https://x.com';
@@ -3989,10 +4187,10 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
 
   // phones: window lives on page 2 and the page scrolls; computers: window lives on the desktop
-  function mount(phone) {
-    document.documentElement.classList.toggle('scrollpage', phone);
-    if (phone && tw.parentElement !== slot) { closeOverlay(); slot.appendChild(tw); btn.style.visibility = 'hidden'; drawnIn = null; draw(); }
-    if (!phone && tw.parentElement === slot) { deco.appendChild(tw); drawnIn = null; window.scrollTo(0, 0); }
+  // tweets.exe now lives on page 2 everywhere (the whole site scrolls, desktop + phones)
+  function mount() {
+    document.documentElement.classList.add('scrollpage');
+    if (tw.parentElement !== slot) { closeOverlay(); slot.appendChild(tw); btn.style.display = 'none'; drawnIn = null; draw(); }
   }
   // on computers with no room: the button opens it as a pop-up window
   let ov = null;
@@ -4014,10 +4212,241 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   btn.addEventListener('click', openOverlay);
   addEventListener('keydown', (e) => { if (ov && e.key === 'Escape') closeOverlay(); }, true);
   page2.querySelector('.up').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  page2.querySelector('.tab').addEventListener('click', () => window.scrollTo({ top: page2.offsetTop, behavior: 'smooth' }));
+  page2.querySelector('.tab').addEventListener('click', () => window.scrollTo({ top: page2.offsetTop + 18, behavior: 'smooth' }));
 
   window.y2kTweets = { mount, shown: draw, handle: X_HANDLE };
   mount(matchMedia('(max-width: 600px), (max-aspect-ratio: 4/5)').matches);
+})();
+</script>
+
+<script>
+/* =====================================================================
+   PAGE 2 windows: about.exe, diary.exe, music.exe, links.exe, shrine.exe,
+   photos.exe, stamps + blinkies, arcade.exe (+ Leek Snake).
+   Content comes from profile.txt (and diary.txt) in the repo.
+   ===================================================================== */
+(() => {
+  const page2 = document.getElementById('page2');
+  const $ = (s) => page2.querySelector(s);
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const safeUrl = (u) => (/^(https?:\/\/|[\w.\-\/]+\.(png|jpe?g|gif|webp|avif)$)/i.test(u || '') ? u : '');
+  const isImg = (u) => /\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(u || '') || /^https?:\/\/.*(img|image|pbs\.twimg|i\.imgur)/i.test(u || '');
+
+  // move the now-playing ticker into the strip at the bottom of the first screen
+  const marq = document.querySelector('#y2k .marq');
+  if (marq) $('.tab').prepend(marq.cloneNode(false)), $('.tab .marq').appendChild(marq.querySelector('.track'));
+
+  // ---------- profile.txt ----------
+  function parseProfile(t) {
+    const out = {}; let sec = null;
+    t.replace(/\r/g, '').split('\n').forEach((line) => {
+      if (!line.trim() || line.trim().startsWith('#')) return;
+      const h = line.match(/^\s*\[(\w+)\]\s*$/); if (h) { sec = h[1].toLowerCase(); out[sec] = out[sec] || { kv: {}, rows: [] }; return; }
+      if (!sec) return;
+      if (['top8', 'links', 'photos'].includes(sec)) out[sec].rows.push(line.split('|').map((x) => x.trim()));
+      else { const m = line.match(/^\s*([^:]+?)\s*:\s*(.*)$/); if (m) out[sec].kv[m[1].toLowerCase()] = m[2].trim(); }
+    });
+    return out;
+  }
+  const sec = (p, k) => p[k] || { kv: {}, rows: [] };
+
+  function renderAbout(p) {
+    const a = sec(p, 'about').kv;
+    const pic = safeUrl(a.pic);
+    const rows = Object.entries(a).filter(([k]) => !['name', 'tagline', 'pic', 'bio', 'obsessed'].includes(k) && a[k]);
+    const top8 = sec(p, 'top8').rows.slice(0, 8);
+    $('#p2about .in').innerHTML = `
+      <div class="ab-top"><div class="ab-pic">${pic ? `<img src="${esc(pic)}" alt="">` : '<span class="ph">♡</span>'}</div>
+        <div><div class="ab-name">${esc(a.name || '$EADIVE')}<small>${esc(a.tagline || '')}</small></div><div class="ab-online">online now!</div>
+        <div class="ab-rows">${rows.map(([k, v]) => `<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join('')}</div></div></div>
+      ${a.bio ? `<div class="ab-bio">${esc(a.bio)}</div>` : ''}
+      ${a.obsessed ? `<div class="ab-h">♡ currently obsessed with</div><div class="ab-obs">${a.obsessed.split(',').map((x) => x.trim()).filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+      ${top8.length ? `<div class="ab-h">♡ ${esc(a.name || '$EADIVE')}'s top 8</div><div class="top8">${top8.map(([n, link, pic2]) => {
+        const l = safeUrl(link), im = safeUrl(pic2) && isImg(pic2) ? `<img src="${esc(pic2)}" alt="">` : esc(pic2 || '♡');
+        return `<a ${l ? `href="${esc(l)}" target="_blank" rel="noopener"` : ''}><div class="t8">${im}</div>${esc(n)}</a>`;
+      }).join('')}</div>` : ''}`;
+  }
+
+  const LINK_COLORS = ['linear-gradient(90deg,#ff5fa2,#ffb3d6,#ff5fa2)', 'linear-gradient(90deg,#39C5BB,#9ff3ea,#39C5BB)', 'linear-gradient(90deg,#b388ff,#ffd1e8,#b388ff)', 'linear-gradient(90deg,#3d2a35,#b01e66,#3d2a35)'];
+  function renderLinks(p) {
+    const rows = sec(p, 'links').rows.filter((r) => safeUrl(r[1]));
+    $('#p2links .lk').innerHTML = rows.map(([n, l], i) => `<a href="${esc(l)}" target="_blank" rel="noopener" style="background-image:${LINK_COLORS[i % LINK_COLORS.length]}">${esc(n)}<br>♡ ↗</a>`).join('')
+      || '<span>links coming soon ♡</span>';
+  }
+
+  const POLA_EMO = ['🎀', '💿', '🫧', '🎤', '🍒', '🦋', '⭐', '💌'];
+  function renderPhotos(p) {
+    const rows = sec(p, 'photos').rows;
+    $('#p2photos .pola').innerHTML = rows.map(([src, cap], i) => {
+      const u = safeUrl(src), r = (i % 2 ? 1 : -1) * (2 + (i * 7) % 4);
+      const img = u ? `<img src="${esc(u)}" alt="" loading="lazy">` : POLA_EMO[i % POLA_EMO.length];
+      const inner = `<span class="tape"></span><div class="img">${img}</div><div class="cap">${esc(cap || '')}</div>`;
+      return u ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="--r:${r}deg">${inner}</a>` : `<div class="pc" style="--r:${r}deg">${inner}</div>`;
+    }).join('') || '<span>pics coming soon ♡</span>';
+  }
+
+  function renderMusic(p) {
+    const sp = (sec(p, 'music').kv.spotify || '').match(/open\.spotify\.com\/(?:intl-\w+\/)?(playlist|album|track|artist)\/([A-Za-z0-9]+)/);
+    const box = $('#p2music .sp');
+    if (sp) { box.hidden = false; box.innerHTML = `<iframe src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}?theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="spotify"></iframe>`; }
+  }
+  function renderShrine(p) {
+    const s = sec(p, 'shrine').kv;
+    $('.bias-i').textContent = s.bias || '???';
+    $('.bias-m').textContent = s['miku song'] || '???';
+  }
+
+  fetch('profile.txt', { cache: 'no-cache' }).then((r) => r.ok ? r.text() : '').catch(() => '').then((t) => {
+    const p = parseProfile(t || '');
+    renderAbout(p); renderLinks(p); renderPhotos(p); renderMusic(p); renderShrine(p);
+  });
+
+  // ---------- diary on the page ----------
+  const fmt = (d) => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase(); };
+  function renderDiary() {
+    const d = window.y2kDiaryData && window.y2kDiaryData();
+    if (!d) return;
+    const list = $('#p2diary .dy-list');
+    list.innerHTML = d.entries.length ? d.entries.map((e) => `<div class="dy-e"><div class="dt">${esc(fmt(e.date))} ${esc(e.mood || '')}</div>${e.title ? `<div class="tt">${esc(e.title)}</div>` : ''}${e.paras.map((x) => `<p>${esc(x)}</p>`).join('')}</div>`).join('')
+      : '<p class="dy-e">no entries yet ♡</p>';
+    $('#p2diary .dy-n').textContent = `${d.entries.length} entr${d.entries.length === 1 ? 'y' : 'ies'} ♡`;
+  }
+  addEventListener('y2kdiary', renderDiary); renderDiary();
+  $('#p2diary .dy-open').addEventListener('click', () => window.y2kDiary && window.y2kDiary());
+
+  // ---------- stamps + blinkies (all made here, all animated) ----------
+  const BLINKIES = [
+    ['miku miku beam ♪', '#39C5BB,#9ff3ea,#39C5BB'], ['i ♡ ILLIT', '#ff5fa2,#ffd1e8,#ff5fa2'], ['y2k forever ✧', '#b388ff,#ffd1e8,#b388ff'],
+    ['pink 4 life ♡', '#ff9cc6,#fff,#ff9cc6'], ['GLLIT ♡ gang', '#ff5fa2,#39C5BB,#ff5fa2'], ['leek enjoyer 🥬', '#7ed957,#e8ffd9,#7ed957'],
+    ['online 24/7 ☆', '#3d2a35,#b01e66,#3d2a35'], ['cute but psycho', '#ff5fa2,#3d2a35,#ff5fa2'], ['kpop is my life', '#ffd166,#ff5fa2,#ffd166'],
+    ['vape cloud 9 ☁', '#9ff3ea,#ffd1e8,#9ff3ea'], ['best viewed in pink', '#ff9cc6,#b388ff,#ff9cc6'], ['$EADIVE was here', '#39C5BB,#ff5fa2,#39C5BB'],
+  ];
+  $('#p2stamps .blk').innerHTML = BLINKIES.map(([t, c]) => `<span style="background-image:linear-gradient(90deg,${c})">${esc(t)}</span>`).join('');
+  const STAMPS = [
+    ['🎀', 'bow supremacy', '#ffe3f0'], ['💿', 'cd collector', '#e3f8f6'], ['🐰', 'bunny hours', '#fff6c9'], ['🍒', 'cherry on top', '#ffd1e8'],
+    ['🎤', 'diva mode', '#e3f8f6'], ['🦋', 'butterfly club', '#efe3ff'], ['📟', 'page me', '#fff5fa'], ['🌸', 'flower girl', '#ffe3f0'],
+  ];
+  $('#p2stamps .stm').innerHTML = STAMPS.map(([e, t, c]) => `<span style="background:${c}"><b>${e}</b>${esc(t)}</span>`).join('');
+
+  // ---------- shrine tabs ----------
+  page2.querySelectorAll('.sh-tabs button').forEach((b) => b.addEventListener('click', () => {
+    page2.querySelectorAll('.sh-tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    page2.querySelectorAll('.sh').forEach((x) => x.classList.toggle('on', x.classList.contains(b.dataset.t)));
+  }));
+
+  // ---------- music.exe: a little winamp that drives $EADIVE TV ----------
+  const viz = $('#p2music .viz');
+  for (let i = 0; i < 24; i++) viz.appendChild(document.createElement('i'));
+  const bars = [...viz.children], ttl = $('#p2music .ttl span'), clock = $('#p2music .time');
+  let lastTitle = '', vizOn = false;
+  function waTick() {
+    const tv = window.vapeSim && window.vapeSim.tv;
+    const on = tv && tv.on && !tv.off;
+    let cur = 0;
+    try { const pl = window.vapeSim.player; if (on && pl && pl.getCurrentTime) cur = pl.getCurrentTime() || 0; } catch (_) {}
+    clock.textContent = `${String(Math.floor(cur / 60)).padStart(2, '0')}:${String(Math.floor(cur % 60)).padStart(2, '0')}`;
+    const t = on ? `♪ CH ${String(tv.channel + 1).padStart(2, '0')} · ${tv.title || 'now playing'} ♪` : '♪ $EADIVE TV ♪ press ⏯ or take a hit to start the music ♡';
+    if (t !== lastTitle) { lastTitle = t; ttl.textContent = t; }
+    vizOn = on;
+  }
+  setInterval(waTick, 1000); waTick();
+  (function dance() {
+    // only animate while page 2 is on screen
+    if (scrollY > innerHeight * 0.4) bars.forEach((b, i) => { b.style.height = (vizOn ? 15 + Math.random() * 85 * (0.6 + 0.4 * Math.sin(Date.now() / 300 + i)) : 8 + Math.random() * 6) + '%'; });
+    setTimeout(() => requestAnimationFrame(dance), 130);
+  })();
+  $('#p2music .ctl').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const tv = window.vapeSim && window.vapeSim.tv; if (!tv) return;
+    const k = b.dataset.k;
+    if (!tv.on) { window.vapeSim.startHit(); setTimeout(waTick, 1500); return; }      // the TV wakes up on the first hit
+    if (k === 'prev' || k === 'next') tv.step(k === 'next' ? 1 : -1);
+    else if (k === 'play') tv.power();
+    else if (k === 'shuf') { const c = tv.count || 15; let n; do { n = Math.floor(Math.random() * c); } while (c > 1 && n === tv.channel); tv.tuneTo(n); }
+    else if (k === 'big') { scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => window.y2kBigTV && window.y2kBigTV(), 600); }
+    setTimeout(waTick, 400);
+  });
+
+  // ---------- arcade.exe ----------
+  const best = () => { try { return +localStorage.getItem('seadiveSnakeBest') || 0; } catch (_) { return 0; } };
+  $('.snb').textContent = best();
+  $('#p2arcade .gms').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const g = window.y2kGames || {};
+    if (b.dataset.g === 'beat' && g.beatTap) g.beatTap();
+    else if (b.dataset.g === 'pop' && g.sparklePop) g.sparklePop();
+    else if (b.dataset.g === 'snake') leekSnake();
+  });
+
+  // ---------- Leek Snake: eat leeks, grow, don't bonk into yourself ----------
+  function leekSnake() {
+    if (document.querySelector('.snake-ov')) return;
+    const N = 16;
+    const ov = document.createElement('div');
+    ov.className = 'game-overlay snake-ov';
+    ov.innerHTML = `<div class="win98 snake" style="position:relative;left:auto;top:auto;translate:none"><div class="bar"><span>leek_snake.exe 🥬</span><b>×</b></div>
+      <div class="sinfo"><span>score <b class="sc">0</b></span><span class="msg">arrows / wasd / swipe</span><span>best <b class="bs">${best()}</b></span></div>
+      <canvas width="320" height="320"></canvas>
+      <div class="pad"><button data-d="u">▲</button><button data-d="l">◀</button><button data-d="d">▼</button><button data-d="r">▶</button></div></div>`;
+    ['pointerdown', 'click', 'touchstart'].forEach((t) => ov.addEventListener(t, (e) => e.stopPropagation()));
+    document.body.appendChild(ov);
+    const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'), C = 320 / N;
+    let snake, dir, next, food, score, dead, timer;
+    const DIRS = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+    const place = () => { let p; do { p = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)]; } while (snake.some((s) => s[0] === p[0] && s[1] === p[1])); return p; };
+    function reset() { snake = [[8, 8], [7, 8], [6, 8]]; dir = 'r'; next = 'r'; score = 0; dead = false; food = place(); ov.querySelector('.sc').textContent = 0; ov.querySelector('.msg').textContent = 'arrows / wasd / swipe'; }
+    function turn(d) { const opp = { u: 'd', d: 'u', l: 'r', r: 'l' }; if (dead) { reset(); return; } if (d !== opp[dir]) next = d; }
+    function step() {
+      if (dead) return draw();
+      dir = next;
+      const h = [snake[0][0] + DIRS[dir][0], snake[0][1] + DIRS[dir][1]];
+      h[0] = (h[0] + N) % N; h[1] = (h[1] + N) % N;     // walls wrap around (cuter)
+      if (snake.some((s) => s[0] === h[0] && s[1] === h[1])) {
+        dead = true;
+        if (score > best()) { try { localStorage.setItem('seadiveSnakeBest', score); } catch (_) {} ov.querySelector('.bs').textContent = score; $('.snb').textContent = score; }
+        ov.querySelector('.msg').textContent = 'bonk! tap/key to retry';
+        return draw();
+      }
+      snake.unshift(h);
+      if (h[0] === food[0] && h[1] === food[1]) { score++; ov.querySelector('.sc').textContent = score; food = place(); } else snake.pop();
+      draw();
+    }
+    function draw() {
+      ctx.fillStyle = '#fff5fa'; ctx.fillRect(0, 0, 320, 320);
+      ctx.fillStyle = '#ffe3f0'; for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if ((x + y) % 2) ctx.fillRect(x * C, y * C, C, C);
+      // leek: white stalk + green leaves
+      const [fx, fy] = food;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(fx * C + C * 0.35, fy * C + C * 0.4, C * 0.3, C * 0.55);
+      ctx.fillStyle = '#7ed957'; ctx.fillRect(fx * C + C * 0.2, fy * C + C * 0.05, C * 0.25, C * 0.45); ctx.fillRect(fx * C + C * 0.55, fy * C + C * 0.05, C * 0.25, C * 0.45);
+      ctx.strokeStyle = '#3d2a35'; ctx.lineWidth = 1; ctx.strokeRect(fx * C + C * 0.35, fy * C + C * 0.4, C * 0.3, C * 0.55);
+      // snake: miku-teal body, pink head
+      snake.forEach((s, i) => {
+        ctx.fillStyle = i === 0 ? '#ff5fa2' : (i % 2 ? '#39C5BB' : '#86CECB');
+        ctx.fillRect(s[0] * C + 1, s[1] * C + 1, C - 2, C - 2);
+      });
+      const [hx, hy] = snake[0];
+      ctx.fillStyle = '#fff'; ctx.fillRect(hx * C + C * 0.25, hy * C + C * 0.3, C * 0.15, C * 0.15); ctx.fillRect(hx * C + C * 0.6, hy * C + C * 0.3, C * 0.15, C * 0.15);
+      if (dead) { ctx.fillStyle = 'rgba(61,42,53,.55)'; ctx.fillRect(0, 0, 320, 320); ctx.fillStyle = '#fff'; ctx.font = '20px Silkscreen, monospace'; ctx.textAlign = 'center'; ctx.fillText('BONK ♡ ' + score, 160, 160); }
+    }
+    const onKey = (e) => {
+      const m = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }[e.code];
+      if (e.key === 'Escape') return close();
+      if (m || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); turn(m || dir); }
+    };
+    let sx = 0, sy = 0;
+    cv.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+    cv.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) { if (dead) reset(); return; }
+      turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'));
+    });
+    ov.querySelector('.pad').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) turn(b.dataset.d); });
+    function close() { clearInterval(timer); removeEventListener('keydown', onKey, true); ov.remove(); }
+    ov.querySelector('.bar b').onclick = close;
+    ov.addEventListener('pointerdown', (e) => { if (e.target === ov) close(); });
+    addEventListener('keydown', onKey, true);
+    reset(); draw(); timer = setInterval(step, 130);
+  }
 })();
 </script>
 

@@ -1,0 +1,45 @@
+# profile.txt: everything on page 2 of the site (about.exe, links.exe, photos.exe, music.exe, shrine.exe).
+# Edit it on GitHub and the site updates. Lines starting with # are ignored.
+# It's a public repo, so only put things here you're OK with anyone seeing.
+
+[about]
+name: $EADIVE
+tagline: pink, miku + kpop brainrot ♡
+pic:
+# pic: the file name of a picture you upload next to index.html (like me.jpg), or a link to one
+mood: ✧ check my away msg
+fave color: pink (and miku teal)
+listening: ILLIT ♪
+bio: hai im seadive (◕‿◕✿) welcome to my lil corner of the internet. take a hit, watch some mvs, read my diary, stay a while ♡
+obsessed: ILLIT, Hatsune Miku, pink everything, y2k, vapes (the cute kind)
+
+[top8]
+# name | link (optional) | picture or emoji (optional)
+ILLIT | https://www.youtube.com/@ILLIT_official | 🎀
+Hatsune Miku | https://piapro.net | 🎤
+NAYEON | | 🐰
+aespa | | 🦋
+TUIDE | | 🌊
+puffy | | 🫧
+your spot ♡ | | ♡
+your spot ♡ | | ♡
+
+[links]
+# name | link
+X / twitter | https://x.com/seadive
+WEB playlist | https://www.youtube.com/playlist?list=PLTqlyOppQY3A
+
+[music]
+# paste a Spotify playlist link to put a Spotify player under music.exe
+spotify:
+
+[shrine]
+bias: ???
+miku song: ???
+
+[photos]
+# file name (or link) | caption
+| miku day ♡
+| pink 4 life
+| ILLIT era
+| y2k forever
