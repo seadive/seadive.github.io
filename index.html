@@ -3345,6 +3345,28 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status.compact.one .rows .m::before { content: "✉ "; color: #ff5fa2; }
   #status.compact.one .rows .l::before { content: "♪ "; color: #d63a86; }
   #status.compact.one .rows .st { flex: 1 1 auto; }
+  /* the away message, tapped open big */
+  .away-big { position: relative; width: min(92vw, 420px); font: 11px/1.4 var(--pix-font); color: #3d2a35; background: #f3e9ef;
+    border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 1px 1px 0 #3d2a35, 8px 10px 0 rgba(255,95,162,.35), 0 20px 50px rgba(150,40,90,.35); }
+  .away-big .abar { display: flex; justify-content: space-between; align-items: center; padding: 3px 4px 3px 8px; color: #fff; font-size: 10px; background: linear-gradient(90deg, #ff5fa2, #39C5BB); }
+  .away-big .ax { width: 18px; height: 16px; padding: 0; font: 10px var(--pix-font); color: #3d2a35; background: #f3e9ef; border: 1px solid; border-color: #fff #8a6f7d #8a6f7d #fff; cursor: pointer; }
+  .away-big .abody { margin: 5px; padding: 14px 16px 10px; background: #fff; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
+  .away-big .ahead { display: flex; align-items: center; gap: 12px; }
+  .away-big .abuddy { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; color: #fff;
+    background: radial-gradient(circle at 35% 30%, #fff 0 8%, #ff9cc6 40%, #ff5fa2 100%); border: 3px solid #fff; box-shadow: 0 0 0 2px #ffc6dc, 0 4px 8px rgba(214,58,134,.3); animation: dollBob 2s ease-in-out infinite alternate; }
+  .away-big .ahead b { font: 700 20px var(--y2k-font); color: #ff5fa2; text-shadow: 1px 1px 0 #fff, 2px 2px 0 #b9f3ee; }
+  .away-big .ahead small { display: block; font-size: 9px; color: #1a7d76; }
+  .away-big .amsg { position: relative; margin: 14px 0 12px; padding: 12px 14px; font: 15px/1.45 "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #1a7d76; white-space: pre-wrap; word-wrap: break-word;
+    background: #fff6fa; border: 2px dashed #ffb3d6; border-radius: 12px; }
+  .away-big .amsg::before { content: ""; position: absolute; left: 20px; top: -9px; width: 14px; height: 14px; background: #fff6fa; border-left: 2px dashed #ffb3d6; border-top: 2px dashed #ffb3d6; rotate: 45deg; }
+  .away-big .amsg i { font-style: normal; color: #ff5fa2; animation: blinkie 1s steps(1) infinite; }
+  .away-big .arows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .away-big .arows div { padding: 7px 9px; border-radius: 8px; background: linear-gradient(180deg, #fff, #ffeef6); box-shadow: inset 0 0 0 2px #ffd3e6; min-width: 0; }
+  .away-big .arows b { display: block; font-weight: 400; font-size: 9px; color: #d63a86; }
+  .away-big .arows span { display: block; font: 13px/1.3 "Fredoka", "Trebuchet MS", sans-serif; color: #3d2a35; word-wrap: break-word; }
+  .away-big .aupd { margin-top: 10px; text-align: right; font-size: 8px; color: #9b7d8c; }
+  .away-big .asp { position: absolute; font-size: 20px; color: #fff6c9; text-shadow: 0 0 6px #fff, 0 0 2px #ff5fa2; pointer-events: none; animation: twinkle 2.4s ease-in-out infinite; }
+  .away-big .asp.a { left: -12px; top: 40%; } .away-big .asp.b { right: -10px; bottom: 18%; animation-delay: -1.1s; }
   #status .upd { font-size: 8px; color: #9b7d8c; text-align: right; padding: 0 8px 5px; }
 
   .diary-ov { background-color: rgba(255, 220, 236, .45) !important; }
@@ -3508,7 +3530,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     .diary.book.shut .bpage.l, .diary.book.shut .bnav { opacity: 1; }
   }
 </style>
-<div id="status" class="tap" title="read my diary ♡">
+<div id="status" class="tap" title="my away message ♡">
   <div class="bar"><span>✉ $EADIVE's away msg</span><i>●</i></div>
   <div class="rows"><div class="mood" title="tap my mood ♡"><b>♡ mood:</b> <span class="m"></span></div><div><b>♪ listening:</b> <span class="l"></span></div><div class="st"></div></div>
   <div class="tod"></div>
@@ -3584,7 +3606,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     statusEl.querySelector('.l').textContent = s.listening || '—';
     statusEl.querySelector('.st').textContent = s.status || '';
     const newest = data.entries[0];
-    statusEl.querySelector('.upd').textContent = newest && newest.date ? `diary updated ${fmtDate(newest.date)} ♡` : 'tap to read my diary ♡';
+    statusEl.querySelector('.upd').textContent = newest && newest.date ? `diary updated ${fmtDate(newest.date)} ♡` : 'tap to open my away msg ♡';
     window.y2kStatus = s.status || '';
     statusEl.dataset.mood = s.mood || '♡';
     updateTod();
@@ -3721,11 +3743,55 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     busy = false; openDiary();
   }
   window.y2kDiary = openJournal;
+  /* tap the away message: it grows into a big AIM-style away message (not the diary) */
+  function openAway() {
+    if (document.querySelector('.away-ov')) return;
+    const s = data.status, newest = data.entries[0];
+    const ov = document.createElement('div');
+    ov.className = 'game-overlay away-ov';
+    ov.innerHTML = `<div class="away-big" role="dialog" aria-label="$EADIVE's away message">
+      <div class="abar"><span>✉ $EADIVE's away message</span><button type="button" class="ax" title="close">×</button></div>
+      <div class="abody">
+        <div class="ahead"><span class="abuddy">♡</span><div><b>$EADIVE</b> is away<small>${esc(statusEl.querySelector('.tod').textContent)}</small></div></div>
+        <div class="amsg">${esc(s.status || 'brb ♡')}<i>▌</i></div>
+        <div class="arows"><div><b>♡ mood</b><span>${esc(s.mood || '♡')}</span></div><div><b>♪ listening</b><span>${esc(s.listening || '—')}</span></div></div>
+        <div class="aupd">${newest && newest.date ? `diary updated ${esc(fmtDate(newest.date))} ♡` : '♡'}</div>
+      </div><span class="asp a">✦</span><span class="asp b">✧</span></div>`;
+    ['pointerdown', 'click', 'touchstart'].forEach((t) => ov.addEventListener(t, (e) => e.stopPropagation()));
+    document.body.appendChild(ov);
+    const card = ov.querySelector('.away-big');
+    const flip = () => {
+      const a = statusEl.getBoundingClientRect(), b = card.getBoundingClientRect();
+      if (!a.width || !b.width) return null;
+      return `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px, ${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+    };
+    const from = flip();
+    statusEl.style.opacity = '0';
+    if (from && card.animate) {
+      card.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.25,.8,.3,1.04)' });
+      ov.animate([{ backgroundColor: 'rgba(60,20,45,0)' }, { backgroundColor: 'rgba(60,20,45,.35)' }], { duration: 350 });
+    }
+    let closing = false;
+    const close = () => {
+      if (closing) return; closing = true;
+      removeEventListener('keydown', onKey, true);
+      const to = flip();
+      let fin = false;
+      const done = () => { if (fin) return; fin = true; ov.remove(); statusEl.style.opacity = ''; };
+      ov.style.transition = 'background-color .3s'; ov.style.backgroundColor = 'transparent';
+      if (to && card.animate) card.animate([{ transform: 'none' }, { transform: to }], { duration: 300, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }).onfinish = done;
+      setTimeout(done, 380);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    addEventListener('keydown', onKey, true);
+    ov.querySelector('.ax').onclick = close;
+    ov.addEventListener('pointerdown', (e) => { if (e.target === ov) close(); });
+  }
+  window.y2kAway = openAway;
   deco.addEventListener('click', (e) => {
     if (e.target.closest('#status .mood')) { moodKaomoji(); return; }
-    const t = e.target.closest('#journal, #status');
-    if (!t) return;
-    openJournal();
+    if (e.target.closest('#status')) { openAway(); return; }
+    if (e.target.closest('#journal')) openJournal();
   });
 })();
 </script>
