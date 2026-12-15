@@ -3882,7 +3882,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   .tweets-ov #tweets { position: relative !important; left: auto !important; top: auto !important; transform: none !important; visibility: visible !important; width: min(92vw, 420px); }
   .tweets-ov { overflow-y: auto; align-items: start; padding: 6vh 0; }
   .tweets-ov #tweets { margin: auto; }
-  #deco #tweets .twt ~ .twt { display: none; }          /* on the desktop: just your newest tweet, no scrolling */
+  #deco #tweets .twt ~ .twt { display: none; }
+  /* X's tweet iframe forces itself visible; make it follow the window so it can't float around on its own */
+  #tweets iframe, #tweets .twt > div { visibility: inherit !important; }          /* on the desktop: just your newest tweet, no scrolling */
   #tweets .twt > div, #tweets .twt iframe { margin: 0 auto !important; }
 
   /* phones: the page scrolls, and your tweets live on a second "page" under the vape */
