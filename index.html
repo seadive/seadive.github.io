@@ -3041,7 +3041,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status.compact .rows .l { display: inline-block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
   #status.compact .upd, #status.compact.notod .tod { display: none; }
   #status.compact .tod { padding: 0 7px 3px; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #status .tod { font-size: 8px; color: #1a7d76; padding: 0 8px 1px; }
+  #status .tod { font-size: 8px; color: #1a7d76; padding: 0 8px 1px; white-space: nowrap; overflow: hidden; }
   #status .mood { cursor: inherit; }
   #status .m.kao { color: #ff5fa2; display: inline-block; animation: kaoPop .35s ease; }
   @keyframes kaoPop { 0% { scale: .4; } 60% { scale: 1.25; } 100% { scale: 1; } }
@@ -3174,9 +3174,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const d = new Date(), h = d.getHours();
     const t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
     const g = h >= 5 && h < 12 ? '☀ good morning' : h < 17 && h >= 12 ? '☁ good afternoon' : h >= 17 && h < 21 ? '✧ good evening' : '☾ up late? same';
-    statusEl.querySelector('.tod').textContent = `${g} · it's ${t} for u`;
+    const el = statusEl.querySelector('.tod');
+    el.textContent = `${g} · it's ${t} for u`;
+    // keep it on one line: drop "it's", then shrink the text a touch if it still doesn't fit
+    el.style.fontSize = '';
+    if (el.scrollWidth > el.clientWidth) el.textContent = `${g} · ${t} for u`;
+    for (let f = 7.5; el.scrollWidth > el.clientWidth && f >= 6; f -= 0.5) el.style.fontSize = f + 'px';
   }
   setInterval(updateTod, 60000);
+  window.y2kTod = updateTod;   // the layout calls this again once the bubble has its final width
   // tap the mood: it turns into a random kaomoji for a moment
   const KAO = ['(◕‿◕✿)', '٩(◕‿◕)۶', '(｡♥‿♥｡)', '(づ｡◕‿‿◕｡)づ', '(≧◡≦) ♡', '(っ˘ω˘ς )', 'ʕ•ᴥ•ʔ', '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧', '(˶ᵔ ᵕ ᵔ˶)', '(*^▽^*)', '( ˘ ³˘)♥', '(=^･ω･^=)', '♪(´ε` )', '(✿◠‿◠)', '(⁄ ⁄•⁄ω⁄•⁄ ⁄)', '₍ᐢ. ̫.ᐢ₎'];
   let kaoT = 0, lastKao = '';
@@ -3534,6 +3540,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       if (rm) obs.push(rm);
     }
 
+    if (window.y2kTod) window.y2kTod();
     // hide any sticker that now sits under an icon, the pet or the phone
     const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), statusBox() && rectOf(statusBox()), journalEl() && rectOf(journalEl())].filter(Boolean);
     document.querySelectorAll('#y2k .stk').forEach((s) => {
