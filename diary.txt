@@ -1,0 +1,19 @@
+# ♡ seadive's diary ♡
+# HOW TO POST: edit this file on GitHub (app or website), then save ("Commit changes").
+# The site updates in about a minute. Lines starting with # are notes and never show.
+#
+# STATUS: change the three lines under [status] whenever you want.
+# NEW ENTRY: copy the example below, paste it ABOVE the newest entry, change the date,
+# mood and words. Format of the first line:  === YYYY-MM-DD | mood emoji
+# "title:" is optional. Leave a blank line between paragraphs.
+
+[status]
+mood: ✧ vibing
+listening: ILLIT ♪
+status: just launched my site ♡
+
+=== 2026-12-15 | 🥰
+title: hai welcome to my diary ♡
+this is my little corner of the internet. i'll post my thoughts, songs i'm obsessed with and whatever else is on my mind here.
+
+take a hit, watch some tv, pet puffy and stay a while ♡

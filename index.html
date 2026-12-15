@@ -2686,6 +2686,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ['puffy.exe', () => mood < 2 ? 'feed me puffs pls ☁ ☁' : 'i love u!! ♡♡'],
     ['bestie', () => 'brb charging my vape 🔌'],
     ['$EADIVE', () => 'thx 4 visiting my site ♡ tell ur friends'],
+    ['$EADIVE', () => window.y2kStatus ? `status update: ${window.y2kStatus}` : 'read my diary ♡ (the pink notebook icon)'],
     ['miku ♪', () => 'have u tried tapping my CD? 💿'],
   ];
   let textIdx = Math.floor(Math.random() * TEXTS.length);
@@ -2859,6 +2860,152 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 })();
 </script>
 
+<!-- =====================================================================
+     BLOG: AIM-style status bubble + diary.exe journal window.
+     Everything comes from diary.txt (edit it on GitHub to post).
+     ===================================================================== -->
+<style>
+  #status { position: absolute; left: 0; top: 0; width: 214px; font: 11px/1.35 var(--pix-font); color: #3d2a35;
+    background: #fdf6fa; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 0 0 0 1px #b88aa2, 4px 4px 0 rgba(214,58,134,.35);
+    animation: statusFloat 4.6s ease-in-out infinite alternate; visibility: hidden; }
+  #status.ready { visibility: visible; }
+  @keyframes statusFloat { from { translate: 0 0; } to { translate: 0 -5px; } }
+  #status .bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 6px; color: #fff; font-size: 9px;
+    background: linear-gradient(90deg, #ff5fa2, #39C5BB); }
+  #status .bar i { font-style: normal; animation: blinkie 1.2s steps(1) infinite; }
+  #status .rows { padding: 6px 8px 7px; display: grid; gap: 3px; }
+  #status .rows div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status .rows b { color: #d63a86; font-weight: 400; }
+  #status .rows .st { white-space: normal; color: #1a7d76; }
+  #status .rows .st::after { content: "▌"; color: #ff5fa2; animation: blinkie 1s steps(1) infinite; margin-left: 1px; }
+  #status .upd { font-size: 8px; color: #9b7d8c; text-align: right; padding: 0 8px 5px; }
+
+  .diary-ov { background: rgba(255, 220, 236, .45) !important; }
+  .diary { position: relative !important; left: auto !important; top: auto !important; translate: none !important;
+    width: min(94vw, 470px) !important; max-height: min(82vh, 640px); display: flex; flex-direction: column; animation: smsIn .3s ease-out; }
+  .diary .bar { flex: none; }
+  .diary .tools { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 8px; font: 10px var(--pix-font); color: #8a6f7d;
+    border-bottom: 1px solid #e6cfdb; background: #f8eef3; }
+  .diary .paper { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px 18px 34px; position: relative;
+    background: #fff repeating-linear-gradient(180deg, transparent 0 25px, rgba(57,197,187,.28) 25px 26px);
+    background-attachment: local; box-shadow: inset 26px 0 0 #fff, inset 27px 0 0 rgba(255,95,162,.45); }
+  .diary .entry { padding: 4px 0 16px; border-bottom: 2px dashed #ffc4de; margin-bottom: 12px; }
+  .diary .entry:last-child { border-bottom: 0; }
+  .diary .date { font: 10px/26px var(--pix-font); color: #1a9d94; display: flex; justify-content: space-between; }
+  .diary .date .mood { font-size: 18px; line-height: 26px; }
+  .diary h3 { margin: 0; font: 700 19px/26px var(--y2k-font); color: #e0367f; }
+  .diary p { margin: 0 0 0; font: 15px/26px "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: #4a3442; white-space: pre-wrap; word-wrap: break-word; }
+  .diary p + p { margin-top: 26px; }
+  .diary p a { color: #d63a86; }
+  .diary .pager { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: #f8eef3; border-top: 1px solid #e6cfdb; font: 10px var(--pix-font); color: #8a6f7d; }
+  .diary .pager .ok { margin: 0 !important; padding: 3px 10px; }
+  .diary .pager .ok[disabled] { opacity: .4; pointer-events: none; }
+  .diary .empty { font: 13px/26px var(--pix-font); color: #9b7d8c; text-align: center; padding: 30px 0; }
+</style>
+<div id="status" class="tap" title="read my diary ♡">
+  <div class="bar"><span>✉ $EADIVE's away msg</span><i>●</i></div>
+  <div class="rows"><div><b>♡ mood:</b> <span class="m"></span></div><div><b>♪ listening:</b> <span class="l"></span></div><div class="st"></div></div>
+  <div class="upd"></div>
+</div>
+<script>
+(() => {
+  const deco = document.getElementById('deco');
+  const statusEl = document.getElementById('status');
+  deco.appendChild(statusEl);
+
+  // add the diary icon next to the other desktop icons
+  const icons = deco.querySelector('.icons');
+  const ico = document.createElement('div');
+  ico.className = 'ico tap'; ico.dataset.act = 'diary'; ico.title = 'my diary'; ico.style.setProperty('--d', '-3.2s');
+  ico.innerHTML = '<svg viewBox="0 0 48 48"><rect x="9" y="5" width="30" height="38" rx="4" fill="#ff8fc4" stroke="#d63a86" stroke-width="2"/><rect x="9" y="5" width="7" height="38" rx="3" fill="#ff5fa2"/><rect x="20" y="12" width="15" height="9" rx="2" fill="#fff" opacity=".9"/><path d="M28 36 C24 33 22 31 22 29 a2.8 2.8 0 0 1 6 -1 a2.8 2.8 0 0 1 6 1 c0 2 -2 4 -6 7z" fill="#fff"/><path d="M12 11 v4 M12 19 v4 M12 27 v4 M12 35 v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>diary.exe</span>';
+  icons.insertBefore(ico, icons.firstChild);
+
+  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const linkify = (t) => esc(t).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+  const fmtDate = (d) => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toLowerCase(); };
+
+  // diary.txt format: [status] key: value lines, then entries starting with "=== YYYY-MM-DD | mood"
+  function parse(txt) {
+    const lines = txt.replace(/\r/g, '').split('\n').filter((l) => !l.startsWith('#'));
+    const status = {}, entries = [];
+    let cur = null, inStatus = false;
+    for (const line of lines) {
+      const head = line.match(/^===\s*([0-9]{4}-[0-9]{2}-[0-9]{2})?\s*\|?\s*(.*)$/);
+      if (head) { inStatus = false; cur = { date: head[1] || '', mood: head[2].trim(), title: '', body: [] }; entries.push(cur); continue; }
+      if (/^\[status\]/i.test(line.trim())) { inStatus = true; cur = null; continue; }
+      if (inStatus) { const m = line.match(/^\s*(\w+)\s*:\s*(.*)$/); if (m) status[m[1].toLowerCase()] = m[2].trim(); continue; }
+      if (cur) {
+        if (!cur.title && !cur.body.length && /^title\s*:/i.test(line)) { cur.title = line.replace(/^title\s*:\s*/i, '').trim(); continue; }
+        cur.body.push(line);
+      }
+    }
+    entries.forEach((e) => { e.paras = e.body.join('\n').trim().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean); });
+    // newest first (entries without a date keep their order)
+    const dated = entries.filter((e) => e.paras.length || e.title).map((e, i) => ({ ...e, i }));
+    dated.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.i - b.i);
+    return { status, entries: dated };
+  }
+
+  let data = { status: {}, entries: [] };
+  function renderStatus() {
+    const s = data.status;
+    statusEl.querySelector('.m').textContent = s.mood || '♡';
+    statusEl.querySelector('.l').textContent = s.listening || '—';
+    statusEl.querySelector('.st').textContent = s.status || '';
+    const newest = data.entries[0];
+    statusEl.querySelector('.upd').textContent = newest && newest.date ? `diary updated ${fmtDate(newest.date)} ♡` : 'tap to read my diary ♡';
+    window.y2kStatus = s.status || '';
+    statusEl.classList.add('ready');
+    if (window.y2kLayout) window.y2kLayout();
+  }
+  fetch('diary.txt', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+    .then((t) => { data = parse(t); renderStatus(); })
+    .catch(() => { statusEl.remove(); if (window.y2kLayout) window.y2kLayout(); });
+
+  /* ---------- diary.exe window ---------- */
+  const PER_PAGE = 4;
+  function openDiary() {
+    if (document.querySelector('.diary-ov')) return;
+    let page = 0;
+    const pages = Math.max(1, Math.ceil(data.entries.length / PER_PAGE));
+    const ov = document.createElement('div');
+    ov.className = 'game-overlay diary-ov';
+    ov.innerHTML = `<div class="win98 diary"><div class="bar"><span>diary.exe ✎</span><b>×</b></div>
+      <div class="tools"><span>♡ ${esc(data.status.mood || '')}</span><span>${data.entries.length} entr${data.entries.length === 1 ? 'y' : 'ies'}</span></div>
+      <div class="paper"></div>
+      <div class="pager"><button class="ok newer">◂ newer</button><span class="pg"></span><button class="ok older">older ▸</button></div></div>`;
+    const paper = ov.querySelector('.paper');
+    function show() {
+      const list = data.entries.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+      paper.innerHTML = list.length ? list.map((e) => `<div class="entry"><div class="date"><span>✎ ${esc(e.date ? fmtDate(e.date) : '')}</span><span class="mood">${esc(e.mood)}</span></div>
+        ${e.title ? `<h3>${esc(e.title)}</h3>` : ''}${e.paras.map((p) => `<p>${linkify(p)}</p>`).join('')}</div>`).join('') : '<div class="empty">no entries yet ♡</div>';
+      paper.scrollTop = 0;
+      ov.querySelector('.pg').textContent = `page ${page + 1}/${pages}`;
+      ov.querySelector('.newer').disabled = page === 0;
+      ov.querySelector('.older').disabled = page >= pages - 1;
+    }
+    const close = () => { ov.remove(); removeEventListener('keydown', onKey, true); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); e.stopPropagation(); };
+    ov.querySelector('.newer').onclick = () => { page--; show(); };
+    ov.querySelector('.older').onclick = () => { page++; show(); };
+    ov.querySelector('.bar b').onclick = close;
+    ['pointerdown', 'click', 'touchstart'].forEach((t) => ov.addEventListener(t, (e) => e.stopPropagation()));
+    ov.addEventListener('pointerdown', (e) => { if (e.target === ov) close(); });
+    addEventListener('keydown', onKey, true);   // typing in the diary shouldn't puff the vape
+    document.body.appendChild(ov);
+    show();
+  }
+  window.y2kDiary = openDiary;
+  deco.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act="diary"], #status');
+    if (!t) return;
+    if (t.classList.contains('ico')) { t.classList.add('sel'); setTimeout(() => t.classList.remove('sel'), 1000); }
+    openDiary();
+  });
+})();
+</script>
+
 <script>
 /* =====================================================================
    Collision-aware placement for the icons, pet and phone.
@@ -2872,6 +3019,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const pet = deco.querySelector('.pet');
   const phone = deco.querySelector('.phone');
   const remote = document.getElementById('remote');
+  const statusBox = () => document.getElementById('status');
   const $ = (s) => document.querySelector(s);
   const phoneLayout = () => matchMedia('(max-width: 600px), (max-aspect-ratio: 4/5)').matches;
   const M = 6; // breathing room in px
@@ -2968,6 +3116,19 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
     if (!phoneLayout()) {
       const hp = R('#y2k .hp-big');
+      // status bubble: right of the slogan, else under the CD, else anywhere free
+      const sb = statusBox();
+      if (sb && sb.classList.contains('ready')) {
+        const cd = R('#y2k .cd');
+        const st = place(sb, [PLAIN], [
+          (w, h) => hi && ({ x: hi.right + 14, y: hi.top + 6 }),
+          (w, h) => cd && ({ x: cd.left + (cd.right - cd.left) / 2 - w / 2, y: cd.bottom + 26 }),
+          (w, h) => tv && ({ x: tv.left + 12, y: tv.bottom + 8 }),
+          (w, h) => v && mk && ({ x: (v.right + mk.left) / 2 - w / 2, y: H * 0.3 }),
+          (w, h) => hi && ({ x: hi.left - w - 14, y: hi.top + 6 }),
+        ], [1, 0.85, 0.72], obs);
+        if (st) obs.push(st);
+      }
       // phone: right edge, middle
       const ph = place(phone, [PLAIN], [
         (w, h) => ({ x: W - w - W * 0.014, y: H * 0.42 }),
@@ -3007,6 +3168,14 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       if (rm) obs.push(rm);
     } else {
       const below = hi ? hi.bottom + 8 : H * 0.4;
+      const sb = statusBox();
+      if (sb && sb.classList.contains('ready')) {
+        const st = place(sb, [PLAIN], [
+          (w, h) => hi && ({ x: W / 2 - w / 2, y: hi.bottom + 4 }),
+          (w, h) => v && ({ x: W / 2 - w / 2, y: v.top - h - 6 }),
+        ], [1, 0.85, 0.72, 0.62], obs);
+        if (st) obs.push(st);
+      }
       const pt = place(pet, [PLAIN], [
         (w, h) => ({ x: 4, y: below }),
         (w, h) => v && ({ x: 4, y: v.top }),
@@ -3040,7 +3209,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     }
 
     // hide any sticker that now sits under an icon, the pet or the phone
-    const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote)].filter(Boolean);
+    const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), statusBox() && rectOf(statusBox())].filter(Boolean);
     document.querySelectorAll('#y2k .stk').forEach((s) => {
       s.style.visibility = '';
       const r = rectOf(s);
