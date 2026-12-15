@@ -312,6 +312,35 @@
 </style>
 
 <!-- Three.js from a CDN via an import map (no build step) -->
+<script>
+/* iPhone home-screen app fix: some iOS versions make the page shorter than the
+   screen in app mode, leaving an empty strip at the bottom. Measure that gap
+   and stretch the full-screen layers over it. Does nothing in a normal browser. */
+(function () {
+  var root = document.documentElement;
+  window.__appGap = 0;
+  window.appH = function () { return innerHeight + window.__appGap; };
+  var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  var forced = /[?&]appgap=(\d+)/.exec(location.search); // test hook
+  if (!standalone && !forced) return;
+  function update() {
+    var g = 0;
+    if (forced) g = +forced[1];
+    else {
+      var land = innerWidth > innerHeight;
+      var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+      g = full - innerHeight;
+      if (g < 8 || g > 140) g = 0; // only a status-bar sized gap, nothing weird
+    }
+    window.__appGap = g;
+    root.style.setProperty('--app-gap', g + 'px');
+    root.classList.toggle('app-gap', g > 0);
+  }
+  update();
+  addEventListener('resize', update);
+  addEventListener('orientationchange', function () { setTimeout(update, 300); });
+})();
+</script>
 <script type="importmap">
 {
   "imports": {
@@ -1477,7 +1506,7 @@ function startHit() {
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 canvas.addEventListener('pointerdown', (e) => {
-  ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / appH()) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   if (raycaster.intersectObject(vape, true).length) startHit();
 });
@@ -1489,7 +1518,7 @@ window.addEventListener('keydown', (e) => {
    Layout: keep the vape framed in portrait and landscape
    ===================================================================== */
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const w = window.innerWidth, h = appH();
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // In narrow (portrait) screens widen the vertical FOV so the vape still fits sideways
@@ -1555,7 +1584,7 @@ function tick(dt) {
 
   // ---- Hold pose relative to the (unshaken) camera
   holdPos.set(...P.holdOffset).add(CAMERA_BASE);
-  if (window.innerWidth <= 600 && window.innerWidth / window.innerHeight < 0.8) holdPos.y -= window.innerHeight < 760 ? 0.25 : 0.45;
+  if (window.innerWidth <= 600 && window.innerWidth / appH() < 0.8) holdPos.y -= appH() < 760 ? 0.25 : 0.45;
   holdRot.set(...P.holdRotation);
 
   // ---- Blend between the two poses (arc the path up a little so it feels hand-held)
@@ -1603,7 +1632,7 @@ document.getElementById('loading').remove();
 // Exposed for debugging/tweaking from the console
 window.vapeSim = {
   isOverVape(x, y) {
-    ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+    ndc.set((x / window.innerWidth) * 2 - 1, -(y / appH()) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     // ignore the invisible, extra-generous tap box: only the visible vape counts for the hover cursor
     return raycaster.intersectObject(vape, true).some((h) => h.object.material && h.object.material.visible !== false);
@@ -1611,7 +1640,7 @@ window.vapeSim = {
   // On-screen rectangle of the visible vape (used to keep icons and the pet out of its way)
   getVapeRect() {
     // project the actual mesh vertices (sampled) so the rectangle hugs the visible vape
-    const v = new THREE.Vector3(), m = new THREE.Matrix4(), w = window.innerWidth, h = window.innerHeight;
+    const v = new THREE.Vector3(), m = new THREE.Matrix4(), w = window.innerWidth, h = appH();
     vape.updateWorldMatrix(true, true);
     camera.updateMatrixWorld();
     let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
@@ -2421,6 +2450,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     #deco *, #frame *, #frame::before, #frame::after, #y2k .drift, #y2k .bfly, #y2k .stk { animation: none !important; }
     #y2k .drift, #y2k .bfly { display: none; }
   }
+  /* iPhone app-mode gap fix (see the script near the top): stretch full-screen layers, push bottom pieces down */
+  html.app-gap { background-color: #f6a8c8; }
+  html.app-gap #bg, html.app-gap #y2k, html.app-gap #deco, html.app-gap #frame, html.app-gap #fx,
+  html.app-gap #vignette, html.app-gap canvas#scene, html.app-gap .game-overlay, html.app-gap .remote-pop,
+  html.app-gap .tvbig-ov, html.app-gap #loading { bottom: auto !important; height: calc(100% + var(--app-gap)) !important; }
+  html.app-gap #miku, html.app-gap #hint, html.app-gap #swatches { margin-bottom: calc(-1 * var(--app-gap)); }
   /* home-screen web app: no browser bars, so keep edges clear of notch + home bar */
   html, body { overscroll-behavior: none; background-color: #ffd6e8; }
   @media (display-mode: standalone), (display-mode: fullscreen) {
@@ -3173,7 +3208,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   };
   const grow = (r, f) => r && { left: r.left - (r.right - r.left) * f, right: r.right + (r.right - r.left) * f, top: r.top - (r.bottom - r.top) * f, bottom: r.bottom + (r.bottom - r.top) * f };
   // keep placed pieces above the bottom ticker (taller in home-screen app mode)
-  const bottomLimit = () => { const m = document.querySelector('#y2k .marq'); const r = m && m.getBoundingClientRect(); return r && r.height ? r.top : innerHeight - 18; };
+  const bottomLimit = () => { const m = document.querySelector('#y2k .marq'); const r = m && m.getBoundingClientRect(); return r && r.height ? r.top : appH() - 18; };
   const hit = (a, b) => a.left < b.right + M && a.right + M > b.left && a.top < b.bottom + M && a.bottom + M > b.top;
 
   function obstacles() {
@@ -3255,7 +3290,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const R = (sel) => rectOf($(sel));
     const tv = grow(R('#tv'), 0.03), hi = R('#y2k .hi'), sw = R('#swatches'), mk = rectOf($('#miku'), 0.2);
     const v = window.vapeSim && window.vapeSim.getVapeRect && window.vapeSim.getVapeRect();
-    const W = innerWidth, H = innerHeight;
+    const W = innerWidth, H = appH();
 
     if (!phoneLayout()) {
       const hp = R('#y2k .hp-big');
