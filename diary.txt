@@ -8,9 +8,9 @@
 # "title:" is optional. Leave a blank line between paragraphs.
 
 [status]
-mood: ☾ sleepy
+mood: ☀ awake
 listening: ILLIT ♪
-status: seadive is in dreamville zzZzz
+status: i'm awake now
 
 === 2026-12-15 | 😆
 hai guys not much going on just made a vape kpop simulator LMAO welcome :D
