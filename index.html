@@ -1866,7 +1866,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   /* ---- 1. Sparkle + note cursor trail ---- */
   let lastTrail = 0;
   window.addEventListener('pointermove', (e) => {
-    if (reduceMotion) return;
+    if (reduceMotion || e.target.closest?.("#room")) return;
     const now = performance.now();
     if (now - lastTrail < 35) return;
     lastTrail = now;
@@ -4650,7 +4650,20 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page3 .room.sleep .zzz { opacity: 1; }
   #page3 .room.sleep .zzz text { animation: rmZ 1.2s ease-in-out infinite alternate; }
   @keyframes rmZ { to { opacity: .3; } }
-  #page3 .room .lights circle { animation: twinkle 2s ease-in-out infinite; }
+  /* Keep each glow anchored to its illustrated bulb. */
+  #page3 .room .lights circle { animation: roomGlow 5s ease-in-out infinite alternate; }
+  @keyframes roomGlow { from { opacity: .32; } to { opacity: .92; } }
+  #room .fairyDust use { opacity: 0; animation: roomDrift var(--period) linear var(--phase) infinite; }
+  @keyframes roomDrift {
+    0% { opacity: 0; transform: translateY(0); }
+    35% { opacity: .86; }
+    65% { opacity: .68; }
+    100% { opacity: 0; transform: translateY(-78px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #room .fairyDust { display: none; }
+    #page3 .room .lights circle { animation: none; opacity: .7; }
+  }
   #page3 .room .dim { transition: opacity .5s; }
   #page3 .room.dark .dim { opacity: .5; }
   #page3 .room.dark .lights circle { filter: drop-shadow(0 0 5px currentColor); }
@@ -4768,6 +4781,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     <div class="room" id="room">
       <svg viewBox="0 0 1672 941" role="group" aria-label="$EADIVE's interactive bedroom">
 <defs>
+ <g id="roomWisp"><circle r="20" fill="url(#seaGlow)" opacity=".7"/><path fill="#fffef4" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10"/></g>
  <radialGradient id="seaGlow"><stop stop-color="#fff8af"/><stop offset="1" stop-color="#ffdd88" stop-opacity="0"/></radialGradient>
  <radialGradient id="seaNight" cx="80%" cy="40%" r="80%"><stop stop-color="#863464" stop-opacity=".09"/><stop offset="1" stop-color="#130943" stop-opacity=".69"/></radialGradient>
 </defs>
@@ -4777,6 +4791,17 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <circle class="lampglow" cx="1322" cy="358" r="182" opacity=".34" fill="url(#seaGlow)"/>
  <rect class="dim" width="1672" height="941" fill="#150b39" opacity="0"/>
  <g class="lights" fill="url(#seaGlow)"><circle cx="581" cy="43" r="23" style="animation-delay:-0s;color:#ffe597"/><circle cx="617" cy="39" r="23" style="animation-delay:-0.37s;color:#ffe597"/><circle cx="663" cy="43" r="23" style="animation-delay:-0.74s;color:#ffe597"/><circle cx="719" cy="34" r="23" style="animation-delay:-1.1099999999999999s;color:#ffe597"/><circle cx="765" cy="17" r="23" style="animation-delay:-1.48s;color:#ffe597"/><circle cx="805" cy="16" r="23" style="animation-delay:-0s;color:#ffe597"/><circle cx="848" cy="32" r="23" style="animation-delay:-0.37s;color:#ffe597"/><circle cx="899" cy="41" r="23" style="animation-delay:-0.74s;color:#ffe597"/><circle cx="954" cy="34" r="23" style="animation-delay:-1.1099999999999999s;color:#ffe597"/><circle cx="994" cy="16" r="23" style="animation-delay:-1.48s;color:#ffe597"/><circle cx="1044" cy="29" r="23" style="animation-delay:-0s;color:#ffe597"/><circle cx="1082" cy="43" r="23" style="animation-delay:-0.37s;color:#ffe597"/><circle cx="1122" cy="47" r="23" style="animation-delay:-0.74s;color:#ffe597"/><circle cx="1166" cy="45" r="23" style="animation-delay:-1.1099999999999999s;color:#ffe597"/><circle cx="1206" cy="32" r="23" style="animation-delay:-1.48s;color:#ffe597"/></g>
+ <g class="fairyDust" pointer-events="none">
+  <use href="#roomWisp" x="160" y="260" style="--period:12s;--phase:-6s"/>
+  <use href="#roomWisp" x="523" y="456" style="--period:14s;--phase:-1s"/>
+  <use href="#roomWisp" x="618" y="550" style="--period:11s;--phase:-8s"/>
+  <use href="#roomWisp" x="988" y="401" style="--period:13s;--phase:-4s"/>
+  <use href="#roomWisp" x="999" y="603" style="--period:15s;--phase:-11s"/>
+  <use href="#roomWisp" x="1202" y="170" style="--period:12s;--phase:-2s"/>
+  <use href="#roomWisp" x="727" y="827" style="--period:14s;--phase:-6s"/>
+  <use href="#roomWisp" x="1107" y="860" style="--period:16s;--phase:-13s"/>
+  <use href="#roomWisp" x="873" y="759" style="--period:11s;--phase:-3s"/>
+ </g>
  <g class="stereo" fill="#fff8ca" stroke="#e44983" stroke-width="3" paint-order="stroke" font-size="48">
  <ellipse class="groove" cx="809" cy="413" rx="48" ry="11" stroke="#fff" stroke-width="2" fill="none"/>
  <text x="762" y="378">♫</text><text x="846" y="361">♪</text>
