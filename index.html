@@ -2453,35 +2453,38 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #deco .pet.bounce .egg { animation: petBoing .5s ease-out; }
   @keyframes petSway { from { rotate: -3deg; } to { rotate: 3deg; } }
   @keyframes petBoing { 0% { scale: 1; } 30% { scale: 1.1 .9; } 60% { scale: .95 1.06; } 100% { scale: 1; } }
-  /* puffy.exe: feed + dress up window */
-  .pet-win { width: min(94vw, 420px); }
-  .pet-win canvas { border: 0 !important; }
-  .pet-win .pw-top { display: flex; gap: 12px; align-items: center; padding: 12px 12px 8px; }
-  .pet-win .pw-lcd { flex: none; width: 160px; height: 120px; border-radius: 14px; background: #bfe6df; display: grid; place-items: center; cursor: pointer;
-    box-shadow: inset 0 0 0 4px #1fa89f, inset 0 4px 10px rgba(0,0,0,.25), 0 0 0 4px #ff9cc6, 0 0 0 6px #fff; margin: 6px; }
-  .pet-win .pw-lcd.bounce { animation: petBoing .5s ease-out; }
-  .pet-win .pw-lcd canvas { width: 144px; height: 108px; image-rendering: pixelated; image-rendering: crisp-edges; }
-  .pet-win .pw-stats { flex: 1; min-width: 0; font-size: 11px; line-height: 1.7; }
-  .pet-win .pw-love { color: #ff3f93; letter-spacing: 1px; }
-  .pet-win .pw-tum i { display: inline-block; width: 9px; height: 9px; margin-right: 2px; border-radius: 50%; border: 1px solid #1fa89f; vertical-align: -1px; }
-  .pet-win .pw-tum i.on { background: radial-gradient(circle at 35% 30%, #fff, #39C5BB 60%, #1fa89f); }
-  .pet-win .pw-say { margin-top: 4px; padding: 4px 6px; background: #fff; border: 1px solid #ffb3d1; border-radius: 8px; color: #d63a86; font-size: 10px; line-height: 1.35; min-height: 2.8em; }
-  .pet-win .pw-tabs { display: flex; gap: 2px; padding: 0 10px; }
-  .pet-win .pw-tabs button { font: 10px var(--pix-font); color: #3d2a35; padding: 3px 10px; cursor: pointer; background: #e8dbe3; border: 2px solid; border-color: #fff #8a6f7d transparent #fff; border-radius: 4px 4px 0 0; }
-  .pet-win .pw-tabs button.on { background: #fff; color: #d63a86; }
-  .pet-win .pw-pane { display: none; margin: 0 10px 12px; padding: 8px; background: #fff; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; max-height: min(40vh, 260px); overflow-y: auto; overscroll-behavior: contain; }
-  .pet-win .pw-pane.on { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  .pet-win .pw-pane.dress.on { display: block; }
-  .pet-win .pw-pane button { font: 9px var(--pix-font); color: #3d2a35; cursor: pointer; background: #fdf3f8; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .pet-win .pw-pane button:active { border-color: #8a6f7d #fff #fff #8a6f7d; }
-  .pet-win .pw-pane button.on { background: #ffe0ef; box-shadow: 0 0 0 2px #ff5fa2; }
-  .pet-win .snack { width: 66px; }
-  .pet-win .snack canvas { width: 30px; height: 30px; image-rendering: pixelated; image-rendering: crisp-edges; }
-  .pet-win .snack span { text-align: center; line-height: 1.2; }
-  .pet-win .drow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 7px; }
-  .pet-win .drow b { width: 100%; font: 10px var(--pix-font); color: #1a7d76; }
-  .pet-win .drow canvas { width: 48px; height: 36px; image-rendering: pixelated; image-rendering: crisp-edges; background: #bfe6df; border-radius: 4px; }
-  .pet-win .pw-pane.play .ok { margin: 6px; display: inline-block; flex-direction: row; padding: 6px 14px; font-size: 11px; }
+  /* the big tamagotchi (tap puffy) */
+  #deco .pet.away { opacity: 0 !important; }
+  .pet-ov { flex-direction: column; gap: 14px; display: flex; align-items: center; justify-content: center; background: rgba(60, 20, 45, 0); backdrop-filter: none; -webkit-backdrop-filter: none; transition: background .4s; }
+  .pet-ov.in { background: rgba(60, 20, 45, .35); }
+  .pet-dev { position: relative; width: min(82vw, 400px, 60svh); aspect-ratio: .84; border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+    background: radial-gradient(70% 50% at 35% 25%, rgba(255,255,255,.85), rgba(255,255,255,0) 60%), linear-gradient(170deg, #ffd3e6, #ff9cc6 60%, #f477ad);
+    border: 3px solid #fff; box-shadow: inset 0 -16px 30px rgba(190,40,110,.3), 0 20px 44px rgba(120,30,80,.45);
+    transition: transform .45s cubic-bezier(.2,.9,.3,1.12); container-type: inline-size; }
+  .pet-dev::before { content: ""; position: absolute; left: 50%; top: -9%; translate: -50% 0; width: 13%; aspect-ratio: 1; border-radius: 50%; border: 6px solid #c9cacf; box-shadow: 0 0 0 2px #fff; }
+  .pet-dev .pd-x { position: absolute; right: -2%; top: 2%; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: #ff5fa2; color: #fff; font: 700 18px/1 var(--y2k-font); cursor: pointer; box-shadow: 0 3px 8px rgba(120,30,80,.35); }
+  .pet-dev .pd-lcd { position: absolute; left: 15%; right: 15%; top: 16%; height: 47%; border-radius: 14% / 18%; padding: 5% 6% 4%; box-sizing: border-box;
+    background: linear-gradient(rgba(11,79,74,.05) 1px, transparent 1px) 0 0 / 4px 4px, linear-gradient(90deg, rgba(11,79,74,.05) 1px, transparent 1px) 0 0 / 4px 4px, #bfe6df;
+    box-shadow: inset 0 0 0 5px #1fa89f, inset 0 6px 14px rgba(0,0,0,.25), 0 0 0 5px #ffd3e6, 0 0 0 7px #fff; display: flex; flex-direction: column; }
+  .pet-dev .pd-icons { display: flex; justify-content: space-around; padding: 2% 0; }
+  .pet-dev .pd-icons canvas { width: 9cqw; height: 9cqw; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: 3px; cursor: pointer; opacity: .45; }
+  .pet-dev .pd-icons canvas.on { opacity: 1; outline: 2px solid #0b4f4a; outline-offset: 1px; animation: pdBlink 1s steps(2) infinite; }
+  @keyframes pdBlink { 50% { outline-color: transparent; } }
+  .pet-dev .pd-screen { flex: 1; min-height: 0; display: grid; place-items: center; cursor: pointer; }
+  .pet-dev .pd-screen.bounce { animation: petBoing .5s ease-out; }
+  .pet-dev .pd-screen canvas { height: 100%; aspect-ratio: 4 / 3; width: auto; max-width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .pet-dev .pd-text { font: 4cqw/1.35 var(--pix-font); color: #0b4f4a; text-align: center; white-space: nowrap; overflow: hidden; }
+  .pet-dev .pd-text .l2 { opacity: .75; font-size: 3.4cqw; }
+  .pet-dev .pd-btns { position: absolute; left: 18%; right: 18%; top: 70%; display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; row-gap: 2px; }
+  .pet-dev .pd-btns button { width: 13cqw; aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #fff, #39C5BB 60%, #1fa89f); box-shadow: 0 4px 0 #0b6e68, 0 7px 10px rgba(0,0,0,.2); }
+  .pet-dev .pd-btns button:nth-child(2), .pet-dev .pd-btns span:nth-of-type(2) { translate: 0 4cqw; }
+  .pet-dev .pd-btns button:active { translate: 0 3px; box-shadow: 0 1px 0 #0b6e68, 0 2px 4px rgba(0,0,0,.2); }
+  .pet-dev .pd-btns button:nth-child(2):active { translate: 0 calc(4cqw + 3px); }
+  .pet-dev .pd-btns span { font: 3.6cqw var(--pix-font); color: #b01e66; }
+  .pet-dev .pd-logo { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font: 700 5.5cqw var(--y2k-font); color: #fff; text-shadow: 0 2px 0 #d63a86, 0 0 8px rgba(214,58,134,.5); }
+  .pet-ov .pd-help { font: 10px var(--pix-font); color: #fff; text-shadow: 0 1px 2px rgba(61,42,53,.6); opacity: 0; transition: opacity .4s .2s; }
+  .pet-ov.in .pd-help { opacity: 1; }
 
   /* ---------- 5. 88x31 webring buttons ---------- */
   #deco .ring { position: absolute; right: 1.5vw; bottom: 26px; display: flex; gap: 6px; }
@@ -2608,7 +2611,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   </div>
 
   <!-- virtual pet -->
-  <div class="pet tap" title="play with puffy ♡ feed + dress up">
+  <div class="pet tap" title="play with puffy ♡">
     <div class="egg"><div class="lcd"><canvas width="32" height="24"></canvas></div><div class="btns"><i></i><i></i><i></i></div></div>
     <div class="name">puffy.exe ♡</div>
   </div>
@@ -2908,11 +2911,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       g.fillRect(hx, hy, 2, 1); g.fillRect(hx + 3, hy, 2, 1); g.fillRect(hx, hy + 1, 5, 1); g.fillRect(hx + 1, hy + 2, 3, 1); g.fillRect(hx + 2, hy + 3, 1, 1);
     }
   }
-  const drawPet = () => { drawPetTo(pc); if (win) drawPetTo(win.g); };
+  const drawPet = () => {
+    drawPetTo(pc);
+    if (!win) return;
+    drawPetTo(win.g, win.preview);
+    if (win.food && !eating) FOOD[win.food][1].forEach((row, y) => { for (let x = 0; x < 5; x++) { const c = row[x]; if (c === '.') continue; win.g.fillStyle = P[c]; win.g.fillRect(22 + x, 8 + y, 1, 1); } });
+  };
   setInterval(() => {
     frameN++;
     if (petAnim !== 'idle' && performance.now() > petAnimT) { petAnim = 'idle'; eating = null; }
-    drawPet();
+    if (win && win.msgT && performance.now() > win.msgT) { win.msgT = 0; render(); } else drawPet();
   }, 220);
   setInterval(() => { // slowly gets hungry for puffs (and snacks)
     if (performance.now() - lastPuff > 40000 && mood > 0) { mood--; store.set('vapeSimPet', mood); }
@@ -2938,114 +2946,160 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     setTimeout(() => { petReact('happy', 1800); refreshWin(); }, 900);
   }
 
-  /* ---------- puffy.exe window ---------- */
-  let win = null;
-  const ART = (key) => { // tiny pixel icon canvas for a snack
-    const c = document.createElement('canvas'); c.width = 5; c.height = 5;
-    const g = c.getContext('2d');
-    FOOD[key][1].forEach((row, y) => { for (let x = 0; x < 5; x++) { const ch = row[x]; if (ch === '.') continue; g.fillStyle = P[ch]; g.fillRect(x, y, 1, 1); } });
+  /* ---------- the big tamagotchi ----------
+     Tapping puffy zooms the device up to the middle of the screen. You play on it like a real one:
+     A = next, B = pick, C = back (also arrow keys / Enter / Esc, or tap the icons and the screen). */
+  let win = null;   // the open device, null when closed
+  const SPRITE = (rows, color, size) => {   // pixel rows -> tiny canvas ('#' or palette letters)
+    const c = document.createElement('canvas'); c.width = size || rows[0].length; c.height = size || rows.length;
+    const g = c.getContext('2d'), ox = Math.floor((c.width - rows[0].length) / 2), oy = Math.floor((c.height - rows.length) / 2);
+    rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const ch = row[x]; if (ch === '.') continue; g.fillStyle = color || P[ch]; g.fillRect(ox + x, oy + y, 1, 1); } });
     return c;
   };
-  const LABEL = { hat: 'head', face: 'face', neck: 'neck', skin: 'color' };
-  function say(text) { if (win) win.say.textContent = text; }
-  function refreshWin() {
+  const LCD_INK = '#0b4f4a';
+  const MENU = [
+    ['feed', 'FEED', ['...#...', '..#.#..', '.#...#.', '#.....#', '#######', '#.###.#', '#######']],
+    ['dress', 'DRESS UP', ['.......', '##...##', '###.###', '#######', '###.###', '##...##', '.......']],
+    ['play', 'PLAY', ['...###.', '...#.##', '...#...', '...#...', '.###...', '####...', '.##....']],
+    ['stats', 'STATS', ['.......', '.##.##.', '#######', '#######', '.#####.', '..###..', '...#...']],
+  ];
+  const SLOTS = [['hat', 'HEAD'], ['face', 'FACE'], ['neck', 'NECK'], ['skin', 'COLOR']];
+  const optsOf = (slot) => slot === 'skin' ? Object.keys(SKINS) : Object.keys(WEAR[slot]);
+  const FOODS = Object.keys(FOOD), GAMES = [['dance', 'DANCE PARTY'], ['pats', 'HEAD PATS']];
+  const dots = (n, on, off) => on.repeat(n) + off.repeat(4 - n);
+
+  function say(text) { if (!win) return; win.msg = text.toUpperCase(); win.msgT = performance.now() + 2600; render(); }
+  // draws the screen text + icon highlight for the current menu
+  function render() {
     if (!win) return;
-    win.love.textContent = '♥'.repeat(mood) + '♡'.repeat(4 - mood);
-    win.tum.innerHTML = '<i class="on"></i>'.repeat(pd.tummy) + '<i></i>'.repeat(4 - pd.tummy);
-    win.el.querySelectorAll('.dress button').forEach((b) => b.classList.toggle('on', pd[b.dataset.slot] === b.dataset.v));
+    const w = win, msgOn = w.msg && performance.now() < w.msgT;
+    w.icons.forEach((c, i) => c.classList.toggle('on', i === w.sel));
+    let l1 = '', l2 = '';
+    w.preview = null; w.food = null;
+    if (w.mode === 'home') { l1 = MENU[w.sel][1]; l2 = `TUMMY ${dots(pd.tummy, '●', '○')}`; }
+    else if (w.mode === 'feed') { const k = FOODS[w.idx]; w.food = k; l1 = `◀ ${FOOD[k][0].toUpperCase()} ▶`; l2 = 'B FEED · C BACK'; }
+    else if (w.mode === 'slot') { l1 = `◀ ${SLOTS[w.idx][1]} ▶`; l2 = 'B PICK · C BACK'; }
+    else if (w.mode === 'item') {
+      const slot = SLOTS[w.slot][0], v = optsOf(slot)[w.idx];
+      w.preview = Object.assign({}, pd, { [slot]: v });   // try it on live
+      l1 = `◀ ${v.toUpperCase()}${pd[slot] === v ? ' ✓' : ''} ▶`; l2 = 'B WEAR · C BACK';
+    }
+    else if (w.mode === 'play') { l1 = `◀ ${GAMES[w.idx][1]} ▶`; l2 = 'B GO · C BACK'; }
+    else if (w.mode === 'stats') { l1 = `LOVE ${dots(mood, '♥', '♡')}`; l2 = `TUMMY ${dots(pd.tummy, '●', '○')}`; }
+    if (msgOn) l1 = w.msg;
+    w.l1.textContent = l1; w.l2.textContent = l2;
+    drawPet();
+  }
+  const refreshWin = render;
+  function press(btn) {
+    if (!win) return;
+    const w = win;
+    beep([btn === 'A' ? 1568 : btn === 'B' ? 1760 : 1319], 0.04, 'square', 0.035);
+    lastPuff = performance.now();
+    w.msgT = 0;
+    if (eating) return;                    // let puffy finish chewing
+    const len = { home: MENU.length, feed: FOODS.length, slot: SLOTS.length, play: GAMES.length, item: w.mode === 'item' ? optsOf(SLOTS[w.slot][0]).length : 1, stats: 1 }[w.mode];
+    if (btn === 'A') { if (w.mode === 'home') w.sel = (w.sel + 1) % len; else w.idx = (w.idx + 1) % len; }
+    else if (btn === 'B') {
+      if (w.mode === 'home') { w.mode = MENU[w.sel][0] === 'dress' ? 'slot' : MENU[w.sel][0]; w.idx = 0; }
+      else if (w.mode === 'feed') feed(FOODS[w.idx]);
+      else if (w.mode === 'slot') { w.slot = w.idx; w.mode = 'item'; w.idx = Math.max(0, optsOf(SLOTS[w.slot][0]).indexOf(pd[SLOTS[w.slot][0]])); }
+      else if (w.mode === 'item') { const slot = SLOTS[w.slot][0]; dress(slot, optsOf(slot)[w.idx]); }
+      else if (w.mode === 'play') (w.idx ? pat : play)();
+      else if (w.mode === 'stats') w.mode = 'home';
+    } else {   // C
+      if (w.mode === 'home') return closePetWin();
+      if (w.mode === 'item') { w.mode = 'slot'; w.idx = w.slot; } else w.mode = 'home';
+    }
+    render();
   }
   function feed(k) {
-    if (eating) return;
     const [name, , tum, lv, line] = FOOD[k];
-    lastPuff = performance.now();
-    if (pd.tummy >= 4) { petReact('dance', 900); beep([523, 440], 0.08, 'square', 0.04); return say('i\'m sooo full... maybe later ♡'); }
+    if (pd.tummy >= 4) { petReact('dance', 900); beep([523, 440], 0.08, 'square', 0.04); return say('so full... later ♡'); }
     eating = { k, t0: performance.now() };
     petAnim = 'eat'; petAnimT = performance.now() + 2100;
     [0, 380, 760, 1140, 1520].forEach((d) => setTimeout(() => beep([330 + Math.random() * 80], 0.05, 'square', 0.035), d));
-    say(`nom nom ${name}...`);
+    say(`nom nom...`);
     setTimeout(() => {
       pd.tummy = Math.min(4, pd.tummy + tum); savePd(); love(lv);
       petReact('happy', 1600); beep([784, 988, 1319], 0.07, 'square', 0.04);
-      say(line); refreshWin();
+      say(line);
     }, 2150);
   }
-  function play() {
-    lastPuff = performance.now();
-    petReact('dance', 2600); love(1); refreshWin();
-    [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => setTimeout(() => beep([[784, 988, 1175, 988, 784, 659, 784, 1047][i]], 0.08, 'square', 0.04), i * 160));
+  function popsFromScreen(chars, n) {
     const r = win.lcd.getBoundingClientRect();
-    for (let i = 0; i < 6; i++) setTimeout(() => addPop(r.left + rand(10, r.width - 10), r.top + 10, pick(['♪', '♫', '✧'])), i * 200);
-    say(pick(['wheee ♪ dance party!!', 'shake it ♫', 'miku miku beam ✧', 'puffy has moves (◕‿◕✿)']));
+    for (let i = 0; i < n; i++) setTimeout(() => addPop(r.left + rand(20, r.width - 20), r.top + 20, pick(chars)), i * 180);
+  }
+  function play() {
+    petReact('dance', 2600); love(1);
+    [784, 988, 1175, 988, 784, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep([f], 0.08, 'square', 0.04), i * 160));
+    popsFromScreen(['♪', '♫', '✧'], 6);
+    say(pick(['wheee ♪', 'dance party!!', 'miku miku beam ✧', 'shake it ♫']));
   }
   function pat() {
-    lastPuff = performance.now();
-    petReact('happy', 1400); love(1); refreshWin();
+    petReact('happy', 1400); love(1);
     beep([1047, 1319, 1568], 0.06, 'square', 0.04);
-    const r = win.lcd.getBoundingClientRect();
-    for (let i = 0; i < 5; i++) addPop(r.left + rand(20, r.width - 20), r.top + 20, pick(['♡', '♥']));
-    say(pick(['puffy loves u ♡', 'hehe that tickles', '(^ω^)', 'more pats pls ♡']));
+    popsFromScreen(['♡', '♥'], 5);
+    say(pick(['puffy loves u ♡', 'hehe tickles', '(^ω^)', 'more pats pls']));
   }
   function dress(slot, v) {
-    pd[slot] = v; savePd(); refreshWin();
-    lastPuff = performance.now();
+    pd[slot] = v; savePd();
     petReact('happy', 1200); beep([988, 1319], 0.06, 'square', 0.035);
-    say(v === 'none' ? 'back to basics ♡' : pick(['do i look cute?? ♡', 'slay ✧', 'fashion icon (◕‿◕✿)', 'so y2k omg']));
+    say(v === 'none' ? 'back to basics' : pick(['do i look cute??', 'slay ✧', 'so y2k omg', 'fashion icon ♡']));
   }
   function openPetWin() {
     if (win) return;
+    const from = pet.getBoundingClientRect();
     const ov = document.createElement('div');
     ov.className = 'game-overlay pet-ov';
-    ov.innerHTML = `<div class="win98 game-win pet-win" role="dialog" aria-label="puffy.exe">
-      <div class="bar"><span>puffy.exe ♡</span><b title="close">×</b></div>
-      <div class="pw-top"><div class="pw-lcd"><canvas width="32" height="24"></canvas></div>
-        <div class="pw-stats"><div>love <span class="pw-love"></span></div><div>tummy <span class="pw-tum"></span></div><div class="pw-say">hi!! i'm puffy ♡</div></div></div>
-      <div class="pw-tabs"><button class="on" data-t="feed" type="button">feed</button><button data-t="dress" type="button">dress up</button><button data-t="play" type="button">play</button></div>
-      <div class="pw-pane feed on"></div><div class="pw-pane dress"></div>
-      <div class="pw-pane play"><button class="ok pw-dance" type="button">♪ dance party</button><button class="ok pw-pat" type="button">♡ head pats</button></div>
-    </div>`;
-    const el = ov.querySelector('.pet-win');
-    // feed buttons with pixel snack icons
-    const fp = el.querySelector('.pw-pane.feed');
-    Object.keys(FOOD).forEach((k) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'snack'; b.title = FOOD[k][0];
-      b.appendChild(ART(k)); b.insertAdjacentHTML('beforeend', `<span>${FOOD[k][0]}</span>`);
-      b.onclick = () => feed(k); fp.appendChild(b);
+    ov.innerHTML = `<div class="pet-dev" role="dialog" aria-label="puffy the tamagotchi">
+      <button class="pd-x" type="button" title="close">×</button>
+      <div class="pd-lcd"><div class="pd-icons"></div><div class="pd-screen"><canvas width="32" height="24"></canvas></div>
+        <div class="pd-text"><div class="l1"></div><div class="l2"></div></div></div>
+      <div class="pd-btns"><button type="button" data-b="A" title="A: next"></button><button type="button" data-b="B" title="B: pick"></button><button type="button" data-b="C" title="C: back"></button>
+        <span>A</span><span>B</span><span>C</span></div>
+      <div class="pd-logo">puffy ♡</div>
+    </div><div class="pd-help">A = next · B = pick · C = back</div>`;
+    const dev = ov.querySelector('.pet-dev'), icons = ov.querySelector('.pd-icons');
+    const iconEls = MENU.map(([, label, px], i) => {
+      const c = SPRITE(px, LCD_INK, 9); c.title = label.toLowerCase();
+      c.onclick = () => { if (!win || eating) return; win.mode = 'home'; win.sel = i; press('B'); };
+      icons.appendChild(c); return c;
     });
-    // dress-up rows, each option shows puffy already wearing it
-    const dp = el.querySelector('.pw-pane.dress');
-    [['hat', Object.keys(WEAR.hat)], ['face', Object.keys(WEAR.face)], ['neck', Object.keys(WEAR.neck)], ['skin', Object.keys(SKINS)]].forEach(([slot, opts]) => {
-      const row = document.createElement('div'); row.className = 'drow';
-      row.innerHTML = `<b>${LABEL[slot]}</b>`;
-      opts.forEach((v) => {
-        const b = document.createElement('button'); b.type = 'button'; b.dataset.slot = slot; b.dataset.v = v; b.title = v;
-        const c = document.createElement('canvas'); c.width = 32; c.height = 24;
-        drawPetTo(c.getContext('2d'), Object.assign({}, pd, { [slot]: v }), true);
-        b.appendChild(c); b.insertAdjacentHTML('beforeend', `<span>${v}</span>`);
-        b.onclick = () => dress(slot, v); row.appendChild(b);
-      });
-      dp.appendChild(row);
-    });
-    el.querySelector('.pw-dance').onclick = play;
-    el.querySelector('.pw-pat').onclick = pat;
-    el.querySelectorAll('.pw-tabs button').forEach((t) => t.onclick = () => {
-      el.querySelectorAll('.pw-tabs button').forEach((x) => x.classList.toggle('on', x === t));
-      el.querySelectorAll('.pw-pane').forEach((x) => x.classList.toggle('on', x.classList.contains(t.dataset.t)));
-      if (t.dataset.t === 'dress') {   // refresh previews so they show the current outfit
-        dp.querySelectorAll('button').forEach((b) => drawPetTo(b.querySelector('canvas').getContext('2d'), Object.assign({}, pd, { [b.dataset.slot]: b.dataset.v }), true));
-      }
-    });
-    el.querySelector('.pw-lcd').onclick = pat;
-    const close = () => { ov.remove(); win = null; document.removeEventListener('keydown', esc); };
-    const esc = (e) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', esc);
-    el.querySelector('.bar b').onclick = close;
-    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    ov.querySelectorAll('.pd-btns button').forEach((b) => b.onclick = () => press(b.dataset.b));
+    ov.querySelector('.pd-screen').onclick = () => (win.mode === 'home' ? pat() : press('A'));
+    ov.querySelector('.pd-x').onclick = closePetWin;
+    ov.addEventListener('click', (e) => { if (e.target === ov) closePetWin(); });
     ['pointerdown', 'click', 'touchstart'].forEach((t) => ov.addEventListener(t, (e) => e.stopPropagation()));
     document.body.appendChild(ov);
-    win = { el, g: el.querySelector('.pw-lcd canvas').getContext('2d'), lcd: el.querySelector('.pw-lcd'), love: el.querySelector('.pw-love'), tum: el.querySelector('.pw-tum'), say: el.querySelector('.pw-say') };
-    if (pd.tummy === 0) say('i\'m hungry... feed me? ☁');
-    else if (mood === 0) say('*yawn* ... hi ♡');
-    refreshWin(); drawPet();
+    win = { ov, dev, g: ov.querySelector('.pd-screen canvas').getContext('2d'), lcd: ov.querySelector('.pd-screen'), icons: iconEls,
+      l1: ov.querySelector('.l1'), l2: ov.querySelector('.l2'), mode: 'home', sel: 0, idx: 0, slot: 0, msg: '', msgT: 0 };
+    win.key = (e) => {
+      const k = e.key, map = { ArrowRight: 'A', ArrowDown: 'A', ArrowLeft: 'A', ArrowUp: 'A', a: 'A', Enter: 'B', ' ': 'B', b: 'B', Escape: 'C', Backspace: 'C', c: 'C' };
+      if (!map[k]) return;
+      e.preventDefault(); e.stopImmediatePropagation(); press(map[k]);
+    };
+    addEventListener('keydown', win.key, true);
+    // zoom up out of the little one on the desktop
+    const to = dev.getBoundingClientRect();
+    dev.style.transition = 'none';
+    dev.style.transform = `translate(${from.left + from.width / 2 - (to.left + to.width / 2)}px, ${from.top + from.height / 2 - (to.top + to.height / 2)}px) scale(${from.width / to.width})`;
+    void dev.offsetWidth;
+    dev.style.transition = '';
+    ov.classList.add('in'); dev.style.transform = '';
+    pet.classList.add('away');
+    if (pd.tummy === 0) say('hungry... ☁');
+    else if (isSleepy()) say('*yawn* hi ♡');
+    else say('hi!! ♡');
+  }
+  function closePetWin() {
+    if (!win) return;
+    const w = win; win = null;
+    removeEventListener('keydown', w.key, true);
+    const from = w.dev.getBoundingClientRect(), to = pet.getBoundingClientRect();
+    w.ov.classList.remove('in');
+    w.dev.style.transform = `translate(${to.left + to.width / 2 - (from.left + from.width / 2)}px, ${to.top + to.height / 2 - (from.top + from.height / 2)}px) scale(${to.width / from.width})`;
+    setTimeout(() => { w.ov.remove(); pet.classList.remove('away'); }, 420);
   }
   window.y2kPet = { open: openPetWin };
   drawPet();
