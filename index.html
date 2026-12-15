@@ -4677,9 +4677,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #p3fortune .cookie svg { width: 100%; overflow: visible; }
   #p3fortune .cookie:hover { animation: rmWiggle .5s ease-in-out; }
   @keyframes rmWiggle { 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
-  #p3fortune .cookie path { transition: transform .5s cubic-bezier(.2,.9,.3,1.3); transform-box: fill-box; }
-  #p3fortune.open .ck-l { transform: translate(-14px, 6px) rotate(-18deg); }
-  #p3fortune.open .ck-r { transform: translate(14px, 6px) rotate(18deg); }
+  #p3fortune .cookie :is(.ck-l,.ck-r) { transform-origin: 946px 960px; transition: transform .5s cubic-bezier(.2,.9,.3,1.3); transform-box: view-box; }
+  #p3fortune.open .ck-l { transform: translate(-43px, -16px) rotate(-18deg); }
+  #p3fortune.open .ck-r { transform: translate(43px, -16px) rotate(18deg); }
   #p3fortune .paper { margin: 6px auto 4px; max-width: 260px; padding: 8px 10px; background: #fff; border: 1px dashed #ff9cc6; border-radius: 4px;
     box-shadow: 2px 3px 0 rgba(255,95,162,.2); font: 13px/1.4 var(--y2k-font); color: #b01e66; animation: rmPaper .5s ease-out; }
   #p3fortune .paper small { display: block; margin-top: 4px; font: 9px var(--pix-font); color: #1a7d76; }
@@ -4828,7 +4828,13 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     <div class="sub">✧ <a data-go="p3fortune">fortune</a> · <a data-go="p3dress">dress-up miku</a> · <a data-go="p3book">sticker book</a> · <a data-go="p3ring">mood ring</a> · <a data-go="p3piano">piano</a> ✧</div>
     <div class="wins w2">
       <section class="pw" id="p3fortune"><div class="bar"><span>fortune.exe ✿</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
-        <button class="cookie" type="button" aria-label="crack the fortune cookie"><svg viewBox="0 0 120 80"><defs><linearGradient id="ckG" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#e9a540"/></linearGradient></defs><ellipse cx="60" cy="76" rx="40" ry="4" fill="#b4386f" opacity=".15"/><path class="ck-l" d="M60 70 C30 72 6 56 8 36 C10 18 32 8 52 14 C46 28 50 52 60 70Z" fill="url(#ckG)" stroke="#fff" stroke-width="2.5"/><path class="ck-r" d="M60 70 C90 72 114 56 112 36 C110 18 88 8 68 14 C74 28 70 52 60 70Z" fill="url(#ckG)" stroke="#fff" stroke-width="2.5"/><path d="M60 22 C66 34 66 50 60 66" stroke="#ff8fc4" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M24 34 C30 30 36 30 40 32 M80 32 C86 30 92 30 98 34" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/></svg></button>
+        <button class="cookie" type="button" aria-label="crack the fortune cookie"><svg viewBox="0 0 120 80" aria-hidden="true">
+          <defs><clipPath id="fortuneLeft"><path d="M800 833H935L949 895 935 925 940 955 923 1013 929 1026V1090H800Z"/></clipPath>
+          <clipPath id="fortuneRight"><path d="M935 833H1092V1090H929V1026L923 1013 940 955 935 925 949 895Z"/></clipPath></defs>
+          <g transform="translate(60 39) scale(.291) translate(-946 -964)">
+            <g class="ck-l" clip-path="url(#fortuneLeft)"><image href="charms.webp" width="1402" height="1122" preserveAspectRatio="none"/></g>
+            <g class="ck-r" clip-path="url(#fortuneRight)"><image href="charms.webp" width="1402" height="1122" preserveAspectRatio="none"/></g>
+          </g></svg></button>
         <div class="paper" hidden><span class="txt"></span><small class="lucky"></small></div>
         <div class="hint">tap the cookie ♡ one fortune a day</div></div></section>
       <section class="pw" id="p3dress"><div class="bar"><span>dress-up miku ♡</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
@@ -4841,7 +4847,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         <div class="book"></div>
         <div class="hint">find hidden things all over my site to fill the book ♡</div></div></section>
       <section class="pw" id="p3ring"><div class="bar"><span>mood ring ◇</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
-        <button class="ring" type="button" aria-label="send seadive a heart"><svg viewBox="0 0 120 110"><ellipse cx="60" cy="74" rx="40" ry="28" fill="none" stroke="#e8e8f0" stroke-width="9"/><ellipse cx="60" cy="74" rx="40" ry="28" fill="none" stroke="#c9cacf" stroke-width="3" stroke-dasharray="2 10"/><path d="M60 8 L84 30 L60 58 L36 30Z" class="gem" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M60 8 L70 30 L60 58 L50 30Z M36 30 H84" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="52" cy="22" r="3" fill="#fff"/></svg></button>
+        <button class="ring" type="button" aria-label="send seadive a heart"><svg viewBox="0 0 120 110" aria-hidden="true">
+          <defs><clipPath id="ringBounds"><rect x="1100" y="822" width="295" height="277"/></clipPath></defs>
+          <g transform="translate(60 55) scale(.38) translate(-1247 -956)" clip-path="url(#ringBounds)">
+            <image href="charms.webp" width="1402" height="1122" preserveAspectRatio="none"/>
+            <path class="gem" style="mix-blend-mode:color" d="M1149 893Q1175 837 1234 865Q1289 813 1303 875Q1315 921 1253 982Q1168 956 1149 893Z"/>
+          </g></svg></button>
         <div class="rmood"></div><div class="rsent"></div>
         <div class="hint">tap the ring to send me a ♡</div></div></section>
       <section class="pw" id="p3piano"><div class="bar"><span>piano.exe ♪</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in">
@@ -5007,7 +5018,24 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     'phone': `<svg viewBox="0 0 44 72"><rect x="5" y="3" width="34" height="32" rx="7" fill="#ff8fc4" stroke="#e0528c" stroke-width="2.2"/><rect x="10" y="8" width="24" height="18" rx="3" fill="#b9f3ee" stroke="#1fa89f" stroke-width="1.6"/><path d="M22 20 C17 16 16 13 18 12 C20 11 21 12 22 14 C23 12 24 11 26 12 C28 13 27 16 22 20Z" fill="#ff5fa2"/><rect x="5" y="37" width="34" height="32" rx="7" fill="#ffd1e8" stroke="#e0528c" stroke-width="2.2"/><g fill="#fff" stroke="#e0528c" stroke-width="1"><rect x="10" y="43" width="7" height="5" rx="2"/><rect x="19" y="43" width="7" height="5" rx="2"/><rect x="28" y="43" width="7" height="5" rx="2"/><rect x="10" y="51" width="7" height="5" rx="2"/><rect x="19" y="51" width="7" height="5" rx="2"/><rect x="28" y="51" width="7" height="5" rx="2"/><rect x="10" y="59" width="7" height="5" rx="2"/><rect x="19" y="59" width="7" height="5" rx="2"/><rect x="28" y="59" width="7" height="5" rx="2"/></g>${SH('M10 6 Q13 4 17 4', 2)}</svg>`,
     'leek': `<svg viewBox="0 0 40 72"><path d="M18 70 C13 60 14 42 15 30 L23 30 C24 42 25 60 20 70Z" fill="#fff" stroke="#9fd3a6" stroke-width="2"/><path d="M15 32 C8 20 4 10 8 3 C12 10 16 20 19 30Z" fill="#6bd98a" stroke="#2f8f4a" stroke-width="1.8"/><path d="M23 32 C30 20 34 10 30 3 C26 10 22 20 19 30Z" fill="#4cc36a" stroke="#2f8f4a" stroke-width="1.8"/><path d="M19 30 C18 18 19 8 20 2 C21 8 22 18 21 30Z" fill="#8ee6a0" stroke="#2f8f4a" stroke-width="1.4"/><path d="M17 44 Q17 54 18 62" stroke="#e8f7ea" stroke-width="2" fill="none"/></svg>`,
   };
-  const art = (k) => ART[String(k || '').trim().toLowerCase()] || '';
+  const photoArt = (k) => ART[String(k || '').trim().toLowerCase()] || '';
+  // Unscaled bounds in the 1402 × 1122 charm sheet. Retain each existing SVG slot.
+  const charmBoxes = {
+    heart:[14,43,269,237], 'heart purple':[285,66,280,195], 'heart teal':[569,45,262,230],
+    bow:[836,41,279,246], cd:[1121,30,266,259], star:[14,302,269,250],
+    sparkle:[294,298,244,233], cherry:[556,303,269,249], butterfly:[827,317,293,232],
+    mic:[1150,295,212,263], bubble:[14,562,260,252], bunny:[278,565,279,256],
+    chick:[559,560,269,249], flame:[835,556,254,263], candy:[1095,585,302,198],
+    flower:[10,826,281,262], phone:[296,825,243,287], leek:[557,824,244,277]
+  };
+  let charmSerial = 0;
+  const art = (k) => {
+    const key = String(k || '').trim().toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(charmBoxes, key)) return '';
+    const [x,y,w,h] = charmBoxes[key], id = `y2kCharm${++charmSerial}`;
+    return `<svg viewBox="${x} ${y} ${w} ${h}" style="overflow:hidden" aria-hidden="true"><defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs><image clip-path="url(#${id})" href="charms.webp" width="1402" height="1122" preserveAspectRatio="none"/></svg>`;
+  };
+  window.y2kCharmBoxes = charmBoxes;
   window.y2kArt = art;
 
   // move the now-playing ticker into the strip at the bottom of the first screen
@@ -5057,7 +5085,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const rows = sec(p, 'photos').rows;
     $('#p2photos .pola').innerHTML = rows.map(([src, cap], i) => {
       const u = safeUrl(src), r = (i % 2 ? 1 : -1) * (2 + (i * 7) % 4);
-      const img = u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="art">${art(POLA_ART[i % POLA_ART.length])}</span>`;
+      const img = u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="art">${photoArt(POLA_ART[i % POLA_ART.length])}</span>`;
       const inner = `<span class="tape"></span><div class="img">${img}</div><div class="cap">${esc(cap || '')}</div>`;
       return u ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="--r:${r}deg">${inner}</a>` : `<div class="pc" style="--r:${r}deg">${inner}</div>`;
     }).join('') || '<span>pics coming soon ♡</span>';
@@ -5413,115 +5441,78 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
   /* ---------------- dress-up miku (hand-drawn chibi doll, saved per visitor) ---------------- */
   const HAIR = { 'miku teal': ['#8af0e6', '#39C5BB', '#16857e'], pink: ['#ffc8df', '#ff8fc4', '#d14f8b'], lavender: ['#e2d8ff', '#b9a4ff', '#7a5cd3'], blonde: ['#fff6c8', '#ffd97a', '#cf9b2e'], black: ['#8a7397', '#4a3550', '#22152a'], snow: ['#ffffff', '#ebe6fa', '#a99fcc'] };
-  const SKIN = 'url(#dmSkin)';
-  const shoes = (c1, c2) => `<path d="M88 284 h20 v6 q0 4 -4 4 h-18 q-4 0 -3 -4Z M112 284 h20 v6 q1 4 -3 4 h-18 q-4 0 -4 -4Z" fill="${c1}" stroke="${c2}" stroke-width="1.5"/>`;
-  const socks = '<path d="M92 262 h14 v24 h-14Z M114 262 h14 v24 h-14Z" fill="#fff" stroke="#e5d6e0" stroke-width="1.2"/><path d="M92 266 h14 M114 266 h14" stroke="#ff9cc6" stroke-width="2"/>';
+  // Neck anchor, row, and palm for each costume in closet.webp.
   const OUTFIT = {
-    classic: (h) => `<path d="M90 246 h16 v42 h-16Z M114 246 h16 v42 h-16Z" fill="url(#dmDark)"/><path d="M90 248 h16 M114 248 h16" stroke="${h[1]}" stroke-width="3"/>${shoes('#3a3a48', '#24242e')}
-      <path d="M84 160 Q110 154 136 160 L143 214 Q110 220 77 214Z" fill="url(#dmGrey)" stroke="#9aa0ab" stroke-width="1.5"/>
-      <path d="M92 160 Q110 176 128 160" fill="none" stroke="${h[1]}" stroke-width="3"/>
-      <path d="M105 166 L110 172 L115 166 L113 196 L110 202 L107 196Z" fill="${h[1]}" stroke="${h[2]}" stroke-width="1.2"/>
-      <path d="M76 212 Q110 220 144 212 L158 250 Q110 260 62 250Z" fill="url(#dmDark)"/>
-      <path d="M62 250 Q110 260 158 250" fill="none" stroke="${h[1]}" stroke-width="3"/><path d="M90 216 L84 254 M110 218 V258 M130 216 L136 254" stroke="#55556a" stroke-width="1.5"/>
-      <path d="M62 196 l-6 26 h16 l4 -24Z M158 196 l6 26 h-16 l-4 -24Z" fill="url(#dmGrey)" stroke="#9aa0ab" stroke-width="1.2"/><path d="M56 222 h16 M148 222 h16" stroke="${h[1]}" stroke-width="3"/>`,
-    'pink dress': () => `${socks}${shoes('#ff8fc4', '#e0528c')}
-      <path d="M86 160 Q110 154 134 160 L138 206 Q110 212 82 206Z" fill="url(#dmPink)" stroke="#e0528c" stroke-width="1.5"/>
-      <path d="M82 204 Q110 212 138 204 L162 254 Q110 266 58 254Z" fill="url(#dmPink)" stroke="#e0528c" stroke-width="1.5"/>
-      <path d="M58 254 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 6 10 0 v-6 H58Z" fill="#fff" stroke="#f3c3d6" stroke-width="1"/>
-      <path d="M70 236 Q110 246 150 236" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>
-      <path d="M90 160 Q100 172 110 166 Q120 172 130 160" fill="#fff" stroke="#f3c3d6" stroke-width="1.2"/>
-      <path d="M110 180 C100 170 88 172 90 180 C88 188 100 190 110 180 C120 190 132 188 130 180 C132 172 120 170 110 180Z" fill="#fff" stroke="#e0528c" stroke-width="1.2"/><circle cx="110" cy="180" r="3.5" fill="#ff5fa2"/>
-      <circle cx="80" cy="166" r="11" fill="url(#dmPink)" stroke="#e0528c" stroke-width="1.2"/><circle cx="140" cy="166" r="11" fill="url(#dmPink)" stroke="#e0528c" stroke-width="1.2"/>`,
-    school: () => `${socks}${shoes('#7a4a5a', '#4a2a36')}
-      <path d="M84 160 Q110 154 136 160 L142 214 Q110 220 78 214Z" fill="url(#dmWhite)" stroke="#c9c3d0" stroke-width="1.5"/>
-      <path d="M84 160 L110 190 L136 160 L144 168 L110 200 L76 168Z" fill="#2d3a6b" stroke="#1d2650" stroke-width="1.2"/><path d="M80 168 L110 196 L140 168" fill="none" stroke="#fff" stroke-width="1.5"/>
-      <path d="M110 198 C102 192 94 194 96 200 C94 206 102 207 110 200 C118 207 126 206 124 200 C126 194 118 192 110 198Z M106 200 L100 216 M114 200 L120 216" fill="#ff5f7a" stroke="#d1344f" stroke-width="1.5"/>
-      <path d="M76 212 Q110 220 144 212 L156 250 Q110 260 64 250Z" fill="#2d3a6b"/><path d="M86 216 L80 252 M98 218 L96 256 M110 218 V258 M122 218 L124 256 M134 216 L140 252" stroke="#1d2650" stroke-width="1.5"/>`,
-    hoodie: () => `${socks}${shoes('#fff', '#c9c3d0')}
-      <path d="M78 212 Q110 220 142 212 L150 244 Q110 252 70 244Z" fill="url(#dmWhite)" stroke="#c9c3d0" stroke-width="1.2"/><path d="M90 216 L86 246 M110 218 V250 M130 216 L134 246" stroke="#ddd6e4" stroke-width="1.5"/>
-      <path d="M80 160 Q110 152 140 160 L148 220 Q110 228 72 220Z" fill="url(#dmLav)" stroke="#8a6fe0" stroke-width="1.5"/>
-      <path d="M84 158 Q110 186 136 158" fill="#cdbdff" stroke="#8a6fe0" stroke-width="1.2"/><path d="M100 172 V194 M120 172 V194" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="195" r="2.4" fill="#fff"/><circle cx="120" cy="195" r="2.4" fill="#fff"/>
-      <path d="M90 202 h40 l-4 14 h-32Z" fill="#c9b4ff" stroke="#8a6fe0" stroke-width="1.2"/><path d="M110 206 C106 202 102 203 103 206 C102 209 106 210 110 206 C114 210 118 209 117 206 C118 203 114 202 110 206Z" fill="#ff8fc4"/>`,
-    'star idol': (h) => `<path d="M90 246 h16 v40 h-16Z M114 246 h16 v40 h-16Z" fill="url(#dmWhite)" stroke="#c9c3d0" stroke-width="1.2"/><path d="M90 250 h16 M114 250 h16" stroke="#ff8fc4" stroke-width="3"/>${shoes('#fff', '#c9c3d0')}
-      <path d="M84 160 Q110 154 136 160 L140 210 Q110 216 80 210Z" fill="url(#dmTealC)" stroke="${h[2]}" stroke-width="1.5"/>
-      <path d="M96 166 L110 204 L124 166" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 4"/>
-      <path d="M72 208 Q110 216 148 208 L170 246 Q110 262 50 246Z" fill="#ffc2dc" opacity=".85" stroke="#ff8fc4" stroke-width="1.5"/>
-      <path d="M78 214 Q110 222 142 214 L160 252 Q110 266 60 252Z" fill="url(#dmPink)" opacity=".9" stroke="#e0528c" stroke-width="1.5"/>
-      ${[[76, 236], [100, 246], [124, 244], [146, 234], [110, 226]].map(([x, y]) => `<path d="M${x} ${y - 5} l1.6 3.4 3.6 .4 -2.7 2.4 .8 3.6 -3.3 -1.8 -3.3 1.8 .8 -3.6 -2.7 -2.4 3.6 -.4Z" fill="#fff6a8" stroke="#e0b13a" stroke-width=".8"/>`).join('')}
-      <path d="M110 170 l4 8 9 1 -7 6 2 9 -8 -4 -8 4 2 -9 -7 -6 9 -1Z" fill="#fff6a8" stroke="#e0b13a" stroke-width="1.2"/>`,
+    classic:[770,0,930,130], 'pink dress':[1259,0,1428,130],
+    school:[271,512,446,127], hoodie:[765,512,937,127], 'star idol':[1260,512,1435,126]
   };
-  const eyeOpen = (cx, cy, h) => `<ellipse cx="${cx}" cy="${cy}" rx="10.5" ry="13" fill="#fff"/><ellipse cx="${cx}" cy="${cy + 1}" rx="9" ry="12" fill="url(#dmIris)"/><ellipse cx="${cx}" cy="${cy + 2}" rx="4.4" ry="6" fill="${h[2]}" opacity=".85"/>
-    <ellipse cx="${cx - 3}" cy="${cy - 4}" rx="3.6" ry="4.6" fill="#fff"/><circle cx="${cx + 3.5}" cy="${cy + 6}" r="1.7" fill="#fff"/>
-    <path d="${cx < 110 ? `M${cx + 13} ${cy - 5} Q${cx} ${cy - 18} ${cx - 13} ${cy - 4} l-3 -3` : `M${cx - 13} ${cy - 5} Q${cx} ${cy - 18} ${cx + 13} ${cy - 4} l3 -3`}" fill="none" stroke="#3d2a35" stroke-width="3.4" stroke-linecap="round"/><path d="M${cx - 7} ${cy + 13} h14" stroke="#3d2a35" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>`;
-  const eyeShut = (cx, cy) => `<path d="M${cx - 11} ${cy + 2} Q${cx} ${cy - 9} ${cx + 11} ${cy + 2}" fill="none" stroke="#3d2a35" stroke-width="3.4" stroke-linecap="round"/><path d="M${cx + 10} ${cy} l4 -3" stroke="#3d2a35" stroke-width="2" stroke-linecap="round"/>`;
-  const blush = '<ellipse cx="84" cy="120" rx="9" ry="4.5" fill="#ff9cc6" opacity=".55"/><ellipse cx="136" cy="120" rx="9" ry="4.5" fill="#ff9cc6" opacity=".55"/><path d="M80 118 l-2 4 M85 118 l-2 4 M90 118 l-2 4 M132 118 l-2 4 M137 118 l-2 4 M142 118 l-2 4" stroke="#ff7fb0" stroke-width="1.2" stroke-linecap="round"/>';
-  const brows = (h) => `<path d="M83 76 Q92 72 100 75 M120 75 Q128 72 137 76" fill="none" stroke="${h[2]}" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>`;
+  const shutEye = `<path fill="url(#lidSkin)" d="M164 297L180 282 175 259 191 261 208 241 239 241Q267 249 266 292L262 322Q210 333 197 314L180 299Z"/>
+    <path d="M190 288Q228 257 256 290Q225 274 190 288M193 284l-10-9 16 5" fill="#431e3e"/>`;
+  const smile = '<path fill="#ffdccf" d="M275 329h35v15h-35z"/>';
   const FACE = {
-    sparkly: (h) => brows(h) + eyeOpen(92, 104, h) + eyeOpen(128, 104, h) + blush + '<path d="M104 126 Q110 132 116 126" fill="none" stroke="#c0446f" stroke-width="2" stroke-linecap="round"/>',
-    happy: (h) => brows(h) + eyeShut(92, 106) + eyeShut(128, 106) + blush + '<path d="M102 124 Q110 136 118 124Z" fill="#e0528c" stroke="#c0446f" stroke-width="1.5" stroke-linejoin="round"/><path d="M106 130 q4 3 8 0" fill="#ff9cc6"/>',
-    wink: (h) => brows(h) + eyeOpen(92, 104, h) + eyeShut(128, 106) + blush + '<path d="M103 125 Q110 133 117 125" fill="none" stroke="#c0446f" stroke-width="2" stroke-linecap="round"/><path d="M112 129 q3 5 5 0" fill="#ff7fb0"/>',
-    pout: (h) => eyeOpen(92, 104, h) + eyeOpen(128, 104, h) + blush + `<path d="M80 84 L100 88 M140 84 L120 88" stroke="${h[2]}" stroke-width="2.5" stroke-linecap="round"/><path d="M104 128 Q110 124 116 128" fill="none" stroke="#c0446f" stroke-width="2" stroke-linecap="round"/><path d="M146 116 q6 4 0 8" fill="none" stroke="#f0b8a8" stroke-width="1.5"/>`,
-    sleepy: (h) => brows(h) + eyeOpen(92, 106, h) + eyeOpen(128, 106, h) + `<path d="M79 106 Q92 88 105 106 V90 H79Z M115 106 Q128 88 141 106 V90 H115Z" fill="url(#dmSkin)"/><path d="M80 105 Q92 100 104 105 M116 105 Q128 100 140 105" fill="none" stroke="#3d2a35" stroke-width="3" stroke-linecap="round"/>` + blush + '<ellipse cx="110" cy="128" rx="3" ry="2.4" fill="#c0446f"/><text x="150" y="70" font-size="16" fill="#8a6fe0" font-family="Fredoka, sans-serif" font-weight="700">z</text><text x="162" y="56" font-size="12" fill="#8a6fe0" font-family="Fredoka, sans-serif" font-weight="700">z</text>',
+    sparkly:'',
+    happy:shutEye + '<g transform="translate(580 0) scale(-1 1)">' + shutEye + '</g>' + smile + '<path d="M277 333q15 6 30 0q-12 27-30 0" fill="#f38090" stroke="#ad4265" stroke-width="2"/>',
+    wink:shutEye,
+    pout:smile + '<path d="M282 339q10-9 21 0" fill="none" stroke="#ad4265" stroke-width="3" stroke-linecap="round"/><ellipse cx="222" cy="335" rx="19" ry="8" fill="#ff728a" opacity=".32"/><ellipse cx="359" cy="332" rx="19" ry="8" fill="#ff728a" opacity=".32"/>',
+    sleepy:shutEye + '<g transform="translate(580 0) scale(-1 1)">' + shutEye + '</g>' + smile + '<ellipse cx="293" cy="338" rx="6" ry="5" fill="#b65874"/>'
   };
   const ACC = {
-    headset: (h) => `<path d="M66 92 C62 30 158 30 154 92" fill="none" stroke="#4a4a58" stroke-width="4.5"/><rect x="56" y="84" width="14" height="32" rx="6" fill="url(#dmDark)" stroke="#24242e" stroke-width="1.2"/><rect x="150" y="84" width="14" height="32" rx="6" fill="url(#dmDark)" stroke="#24242e" stroke-width="1.2"/><path d="M60 92 v16 M160 92 v16" stroke="${h[1]}" stroke-width="2.5" stroke-linecap="round"/><path d="M158 114 Q154 132 132 132" fill="none" stroke="#4a4a58" stroke-width="2.5"/><circle cx="130" cy="132" r="3.5" fill="#4a4a58"/>`,
-    none: () => '',
-    'big bow': () => '<path d="M110 44 C92 26 68 28 72 44 C74 56 94 54 110 44Z M110 44 C128 26 152 28 148 44 C146 56 126 54 110 44Z" fill="url(#dmPink)" stroke="#e0528c" stroke-width="2"/><path d="M80 38 q8 -6 16 0 M140 38 q-8 -6 -16 0" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><path d="M104 48 L96 66 M116 48 L124 66" stroke="#e0528c" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="44" r="7" fill="#ff5fa2" stroke="#e0528c" stroke-width="1.5"/>',
-    'cat ears': (h) => `<path d="M70 66 L70 28 L96 52Z M150 66 L150 28 L124 52Z" fill="url(#dmHair)" stroke="${h[2]}" stroke-width="2" stroke-linejoin="round"/><path d="M75 56 L75 38 L88 50Z M145 56 L145 38 L132 50Z" fill="#ffc2dc"/>`,
-    crown: () => '<path d="M84 50 L88 24 L100 40 L110 18 L120 40 L132 24 L136 50Z" fill="url(#dmGold)" stroke="#d9a93a" stroke-width="2" stroke-linejoin="round"/><circle cx="110" cy="36" r="4" fill="#ff5fa2" stroke="#fff" stroke-width="1"/><circle cx="96" cy="44" r="2.5" fill="#39C5BB"/><circle cx="124" cy="44" r="2.5" fill="#39C5BB"/>',
-    'flower crown': () => [[72, 62, '#ffb3d6'], [88, 50, '#fff6a8'], [110, 46, '#b9f3ee'], [132, 50, '#fff6a8'], [148, 62, '#ffb3d6']].map(([x, y, c]) => `<g><circle cx="${x - 5}" cy="${y}" r="5" fill="${c}"/><circle cx="${x + 5}" cy="${y}" r="5" fill="${c}"/><circle cx="${x}" cy="${y - 5}" r="5" fill="${c}"/><circle cx="${x}" cy="${y + 5}" r="5" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#ffd23f"/></g>`).join(''),
+    headset:`<path d="M63 100C50 4 164 4 157 100" fill="none" stroke="#402844" stroke-width="4"/>
+      <path d="M63 98C50 4 164 4 157 98" fill="none" stroke="#ff8cbd" stroke-width="1"/>
+      <path d="M158 104Q158 122 128 120" fill="none" stroke="#35223d" stroke-width="2"/><rect x="123" y="117" width="9" height="5" rx="2.5" fill="#342e49"/>
+      ${[59,156].map(x=>`<rect x="${x-4}" y="88" width="13" height="24" rx="6" fill="url(#dmMetal)" stroke="#302547"/><rect x="${x}" y="92" width="4" height="14" rx="2" fill="#65fff5"/>`).join('')}`,
+    none:'',
+    'big bow':[[110,33,58,'bow']],
+    'cat ears':'<path d="M66 54Q62 37 69 14Q85 20 94 39M126 39Q135 20 151 14Q158 37 154 54" fill="url(#dmMetal)" stroke="#43203c" stroke-width="1.6"/><path d="M70 47L72 21 88 38M132 38L148 21 150 47" fill="#ff9eca"/>',
+    crown:'<path d="M85 42L84 17 99 30 110 9 121 30 136 17 135 42Q110 36 85 42Z" fill="url(#dmGold)" stroke="#d88443"/><path d="M86 38Q110 33 134 38" stroke="white" fill="none"/><path d="M110 20l5 8-5 6-5-6Z" fill="#ff508b" stroke="white"/>',
+    'flower crown':[[73,56,22,'flower'],[89,45,23,'flower'],[110,39,25,'flower'],[131,45,23,'flower'],[147,56,22,'flower']]
   };
-  const ITEM = {
-    leek: () => '<path d="M150 224 L180 160" stroke="url(#dmWhite)" stroke-width="10" stroke-linecap="round"/><path d="M152 220 L178 164" stroke="#e8e8ee" stroke-width="2"/><path d="M180 160 C182 140 190 128 200 120 M180 160 C188 146 200 142 210 140 M180 160 C178 142 180 126 186 116" stroke="#4cc26b" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M181 150 C186 140 192 134 198 128" stroke="#9be7a6" stroke-width="2" fill="none"/>',
-    mic: () => '<path d="M150 226 L164 182" stroke="#4a4a58" stroke-width="7" stroke-linecap="round"/><circle cx="167" cy="174" r="12" fill="url(#dmPink)" stroke="#e0528c" stroke-width="2"/><path d="M159 170 h16 M158 176 h18 M160 182 h14" stroke="#fff" stroke-width="1.2" opacity=".7"/><circle cx="163" cy="168" r="3" fill="#fff" opacity=".8"/>',
-    heart: () => '<path d="M166 228 C146 214 138 204 138 194 C138 185 145 180 152 180 C158 180 163 184 166 189 C169 184 174 180 180 180 C187 180 194 185 194 194 C194 204 186 214 166 228Z" fill="url(#dmPink)" stroke="#fff" stroke-width="2.5"/><path d="M146 192 q2 -6 8 -6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>',
-    'puffy plush': () => '<path d="M166 178 C182 178 190 192 190 206 C190 222 180 230 166 230 C152 230 142 222 142 206 C142 192 150 178 166 178Z" fill="url(#dmEgg)" stroke="#fff" stroke-width="2"/><rect x="154" y="190" width="24" height="18" rx="5" fill="#bfe6df" stroke="#1fa89f" stroke-width="2"/><rect x="160" y="196" width="3" height="3" fill="#0b4f4a"/><rect x="169" y="196" width="3" height="3" fill="#0b4f4a"/><circle cx="158" cy="218" r="3" fill="#39C5BB"/><circle cx="166" cy="221" r="3" fill="#39C5BB"/><circle cx="174" cy="218" r="3" fill="#39C5BB"/>',
-    none: () => '',
-  };
+  const ITEM = {leek:'leek', mic:'mic', heart:'heart', 'puffy plush':'chick', none:''};
   const DOLL = [['hair', HAIR], ['outfit', OUTFIT], ['face', FACE], ['extra', ACC], ['hold', ITEM]];
   const DEF = { hair: 'miku teal', outfit: 'classic', face: 'sparkly', extra: 'headset', hold: 'leek' };
   let doll = Object.assign({}, DEF, store.get('seadiveDoll', {}));
   Object.keys(DEF).forEach((k) => { const map = DOLL.find((x) => x[0] === k)[1]; if (!(doll[k] in map)) doll[k] = DEF[k]; });
-  const val = (map, v, h) => { const f = map[v]; return typeof f === 'function' ? f(h) : (f || ''); };
   function dollSVG(d) {
-    const h = HAIR[d.hair] || HAIR['miku teal'];
-    const tail = (m) => { const X = (x) => (m ? 220 - x : x); return `<path d="M${X(62)} 66 C${X(28)} 82 ${X(14)} 146 ${X(18)} 206 C${X(20)} 240 ${X(30)} 266 ${X(24)} 292 C${X(46)} 266 ${X(50)} 232 ${X(52)} 200 C${X(56)} 150 ${X(60)} 110 ${X(78)} 84Z" fill="url(#dmHair)" stroke="${h[2]}" stroke-width="1.5"/>
-      <path d="M${X(50)} 96 C${X(36)} 146 ${X(34)} 206 ${X(36)} 262 M${X(60)} 100 C${X(48)} 150 ${X(44)} 200 ${X(44)} 240" fill="none" stroke="${h[0]}" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
-      <g transform="rotate(${m ? 22 : -22} ${X(60)} 70)"><rect x="${X(60) - 9}" y="58" width="18" height="22" rx="4" fill="#3d3d4a"/><rect x="${X(60) - 9}" y="66" width="18" height="5" fill="#ff5fa2"/></g>`; };
+    const [neck,row,palm,py] = OUTFIT[d.outfit];
+    const x = 110 + (palm-neck)*.34, y = 122 + py*.34;
+    const accessory = ACC[d.extra];
+    const defs = [];
+    function charm(cx,cy,w,k) {
+      const [sx,sy,sw,sh] = window.y2kCharmBoxes[k];
+      const id = 'dmCut' + defs.length;
+      defs.push(`<clipPath id="${id}"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}"/></clipPath>`);
+      return `<g transform="translate(${cx} ${cy}) scale(${w/sw}) translate(${-sx-sw/2} ${-sy-sh/2})"><g clip-path="url(#${id})"><image href="charms.webp" width="1402" height="1122" preserveAspectRatio="none"/></g></g>`;
+    }
+    const hat = Array.isArray(accessory) ? accessory.map(a=>charm(...a)).join('') : accessory;
+    const prop = !ITEM[d.hold] ? '' : d.hold === 'puffy plush' ?
+      `<g transform="translate(${x} ${y}) scale(.67) translate(-166 -228)"><path d="M166 178 C182 178 190 192 190 206 C190 222 180 230 166 230 C152 230 142 222 142 206 C142 192 150 178 166 178Z" fill="url(#dmEgg)" stroke="#fff" stroke-width="2"/><rect x="154" y="190" width="24" height="18" rx="5" fill="#bfe6df" stroke="#1fa89f" stroke-width="2"/><rect x="160" y="196" width="3" height="3" fill="#0b4f4a"/><rect x="169" y="196" width="3" height="3" fill="#0b4f4a"/><circle cx="158" cy="218" r="3" fill="#39C5BB"/><circle cx="166" cy="221" r="3" fill="#39C5BB"/><circle cx="174" cy="218" r="3" fill="#39C5BB"/></g>` :
+      d.hold === 'leek' ? charm(x+10,y-19,38,'leek') :
+      d.hold === 'mic' ? charm(x+8,y-16,29,'mic') : charm(x,y-14,35,'heart');
+    const sheet = '<image href="closet.webp" width="1536" height="1024"/>';
+    const hair = HAIR[d.hair];
+    const palette = [1,3,5].map((i,j) => {
+      const colors = [hair[2],hair[1],hair[0]].map(c=>parseInt(c.slice(i,i+2),16)/255);
+      return `<feFunc${'RGB'[j]} type="table" tableValues="0.05 ${colors.join(' ')} 1"/>`;
+    }).join('');
     return `<svg viewBox="0 0 220 300" aria-label="dress-up miku">
       <defs>
-        <linearGradient id="dmHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h[0]}"/><stop offset=".35" stop-color="${h[1]}"/><stop offset="1" stop-color="${h[2]}"/></linearGradient>
-        <linearGradient id="dmIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h[2]}"/><stop offset=".6" stop-color="${h[1]}"/><stop offset="1" stop-color="${h[0]}"/></linearGradient>
-        <linearGradient id="dmSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4ee"/><stop offset="1" stop-color="#ffe0d2"/></linearGradient>
-        <linearGradient id="dmGrey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f8"/><stop offset="1" stop-color="#bcc1ca"/></linearGradient>
-        <linearGradient id="dmDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55556a"/><stop offset="1" stop-color="#2c2c38"/></linearGradient>
-        <linearGradient id="dmPink" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#ffe0ee"/><stop offset=".55" stop-color="#ff9cc6"/><stop offset="1" stop-color="#ec78ac"/></linearGradient>
-        <linearGradient id="dmWhite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ebe3ee"/></linearGradient>
-        <linearGradient id="dmLav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece4ff"/><stop offset="1" stop-color="#b9a4ff"/></linearGradient>
-        <linearGradient id="dmTealC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h[0]}"/><stop offset="1" stop-color="${h[1]}"/></linearGradient>
-        <linearGradient id="dmGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient>
+        ${defs.join('')}
+        <clipPath id="dmSuit"><rect x="${neck-220}" y="${row}" width="450" height="512"/></clipPath>
+        <clipPath id="dmHead"><rect width="565" height="500"/></clipPath>
+        <clipPath id="dmSkinCut"><path d="M166 297L196 254 215 224 239 185Q249 274 314 299L309 281 324 252 330 193 370 246 410 285 368 339 388 336Q299 409 195 339L212 337Z"/></clipPath>
+        <filter id="dmTint" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>${palette}</feComponentTransfer></filter>
+        <linearGradient id="lidSkin" x2="0" y2="1"><stop stop-color="#ffd0c4"/><stop offset=".6" stop-color="#ffeadf"/><stop offset="1" stop-color="#ffe0d5"/></linearGradient>
+        <linearGradient id="dmMetal"><stop stop-color="#201731"/><stop offset=".35" stop-color="#796888"/><stop offset=".65" stop-color="#382d4e"/><stop offset="1" stop-color="#17132c"/></linearGradient>
+                <linearGradient id="dmGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient>
         <radialGradient id="dmEgg" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#ffd3e6"/><stop offset="1" stop-color="#f477ad"/></radialGradient>
-        <filter id="dmSh" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#b4386f" flood-opacity=".25"/></filter>
       </defs>
-      <ellipse cx="110" cy="294" rx="52" ry="5" fill="#b4386f" opacity=".15"/>
-      <g filter="url(#dmSh)">
-      ${tail(false)}${tail(true)}
-      <path d="M64 100 C58 40 162 40 156 100 L160 150 C146 130 74 130 60 150Z" fill="${h[1]}"/>
-      <path d="M96 250 v36 M124 250 v36" stroke="${SKIN}" stroke-width="13" stroke-linecap="round"/>
-      <path d="M84 166 Q70 190 66 220 M136 166 Q150 190 154 220" stroke="url(#dmSkin)" stroke-width="10" stroke-linecap="round" fill="none"/>
-      <circle cx="66" cy="224" r="6.5" fill="url(#dmSkin)"/>
-      ${val(OUTFIT, d.outfit, h)}
-      <rect x="103" y="140" width="14" height="22" fill="url(#dmSkin)"/><path d="M103 150 Q110 156 117 150" fill="none" stroke="#f0c2b0" stroke-width="2"/>
-      <path d="M66 96 C66 54 154 54 154 96 C154 132 134 152 110 152 C86 152 66 132 66 96Z" fill="url(#dmSkin)" stroke="#f0c2b0" stroke-width="1.5"/>
-      ${val(FACE, d.face, h)}
-      <path d="M64 100 C60 56 86 42 110 42 C134 42 160 56 156 100 L150 82 L146 102 L136 74 L128 94 L119 68 L110 90 L101 68 L92 94 L84 74 L74 102 L70 82Z" fill="url(#dmHair)" stroke="${h[2]}" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M66 92 C60 112 62 142 72 160 L78 152 C72 132 72 112 74 98Z M154 92 C160 112 158 142 148 160 L142 152 C148 132 148 112 146 98Z" fill="url(#dmHair)" stroke="${h[2]}" stroke-width="1.2"/>
-      <path d="M80 60 Q110 46 140 60" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-      <path d="M92 52 L96 80 M110 48 V78 M128 52 L124 80" stroke="${h[0]}" stroke-width="1.6" opacity=".7"/>
-      ${val(ACC, d.extra, h)}
-      ${val(ITEM, d.hold, h)}
-      <circle cx="154" cy="224" r="6.5" fill="url(#dmSkin)"/>
+      <ellipse cx="110" cy="294" rx="42" ry="4" fill="#b4386f" opacity=".15"/>
+      <g transform="translate(110 122) scale(.34) translate(${-neck} ${-row})"><g clip-path="url(#dmSuit)">${sheet}</g></g>
+      <g transform="translate(22 19) scale(.303)">
+        <g clip-path="url(#dmHead)">${d.hair === 'miku teal' ? sheet : `<g filter="url(#dmTint)">${sheet}</g><g clip-path="url(#dmSkinCut)">${sheet}</g>`}</g>
+        ${FACE[d.face]}
       </g>
+      ${hat}${prop}
     </svg>`;
   }
   const dctl = $('#p3dress .dctl');
