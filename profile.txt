@@ -4,7 +4,7 @@
 
 [about]
 name: $EADIVE
-tagline: pink, miku + kpop brainrot ♡
+tagline: pink, miku + kpop ♡
 pic: pfp.jpg
 # pic: the file name of a picture you upload next to index.html (like me.jpg), or a link to one
 mood: ✧ check my away msg
@@ -15,14 +15,14 @@ obsessed: BTS, Jungkook, ILLIT, Hatsune Miku, pink everything, y2k
 
 [top8]
 # name | link (optional) | picture or emoji (optional)
-ILLIT | https://www.youtube.com/@ILLIT_official | 🎀
-Hatsune Miku | https://piapro.net | 🎤
-NAYEON | | 🐰
+BTS | | 💜
+ILLIT | | 🎀
+LE SSERAFIM | | 🔥
+Taylor Swift | | ✨
 aespa | | 🦋
-TUIDE | | 🌊
-puffy | | 🫧
-your spot ♡ | | ♡
-your spot ♡ | | ♡
+YENA | | 🐥
+Hatsune Miku | | 🎤
+KiiKii | | 🍬
 
 [links]
 # name | link
