@@ -704,6 +704,10 @@ const CONFIG = {
    Renderer, scene, camera, lights
    ===================================================================== */
 const canvas = document.getElementById('scene');
+// The canvas's real on-screen size. In-app browsers (X, Instagram) and iOS toolbars can
+// resize the page without a resize event, so we always size the 3D view from this.
+const viewW = () => canvas.clientWidth || innerWidth;
+const viewH = () => canvas.clientHeight || appH();
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 // Phones get a lighter setup so everything stays smooth
 const IS_MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -1506,7 +1510,7 @@ function startHit() {
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 canvas.addEventListener('pointerdown', (e) => {
-  ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / appH()) * 2 + 1);
+  ndc.set((e.clientX / viewW()) * 2 - 1, -(e.clientY / viewH()) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   if (raycaster.intersectObject(vape, true).length) startHit();
 });
@@ -1517,8 +1521,10 @@ window.addEventListener('keydown', (e) => {
 /* =====================================================================
    Layout: keep the vape framed in portrait and landscape
    ===================================================================== */
+let lastW = 0, lastH = 0;
 function resize() {
-  const w = window.innerWidth, h = appH();
+  const w = viewW(), h = viewH();
+  lastW = w; lastH = h;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // In narrow (portrait) screens widen the vertical FOV so the vape still fits sideways
@@ -1584,7 +1590,7 @@ function tick(dt) {
 
   // ---- Hold pose relative to the (unshaken) camera
   holdPos.set(...P.holdOffset).add(CAMERA_BASE);
-  if (window.innerWidth <= 600 && window.innerWidth / appH() < 0.8) holdPos.y -= appH() < 760 ? 0.25 : 0.45;
+  if (viewW() <= 600 && viewW() / viewH() < 0.8) holdPos.y -= viewH() < 760 ? 0.25 : 0.45;
   holdRot.set(...P.holdRotation);
 
   // ---- Blend between the two poses (arc the path up a little so it feels hand-held)
@@ -1624,6 +1630,7 @@ function tick(dt) {
 function loop() {
   const dt = Math.min(clock.getDelta(), 1 / 20); // clamp so a background tab doesn't jump
   tick(dt);
+  if (viewW() !== lastW || viewH() !== lastH) resize(); // catch silent size changes, never stretch
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
@@ -1632,7 +1639,7 @@ document.getElementById('loading').remove();
 // Exposed for debugging/tweaking from the console
 window.vapeSim = {
   isOverVape(x, y) {
-    ndc.set((x / window.innerWidth) * 2 - 1, -(y / appH()) * 2 + 1);
+    ndc.set((x / viewW()) * 2 - 1, -(y / viewH()) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     // ignore the invisible, extra-generous tap box: only the visible vape counts for the hover cursor
     return raycaster.intersectObject(vape, true).some((h) => h.object.material && h.object.material.visible !== false);
@@ -1640,7 +1647,7 @@ window.vapeSim = {
   // On-screen rectangle of the visible vape (used to keep icons and the pet out of its way)
   getVapeRect() {
     // project the actual mesh vertices (sampled) so the rectangle hugs the visible vape
-    const v = new THREE.Vector3(), m = new THREE.Matrix4(), w = window.innerWidth, h = appH();
+    const v = new THREE.Vector3(), m = new THREE.Matrix4(), w = viewW(), h = viewH();
     vape.updateWorldMatrix(true, true);
     camera.updateMatrixWorld();
     let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
