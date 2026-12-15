@@ -5,13 +5,13 @@
 [about]
 name: $EADIVE
 tagline: pink, miku + kpop brainrot ♡
-pic:
+pic: pfp.jpg
 # pic: the file name of a picture you upload next to index.html (like me.jpg), or a link to one
 mood: ✧ check my away msg
 fave color: pink (and miku teal)
 listening: ILLIT ♪
 bio: hai im seadive (◕‿◕✿) welcome to my lil corner of the internet. take a hit, watch some mvs, read my diary, stay a while ♡
-obsessed: ILLIT, Hatsune Miku, pink everything, y2k, vapes (the cute kind)
+obsessed: BTS, Jungkook, ILLIT, Hatsune Miku, pink everything, y2k
 
 [top8]
 # name | link (optional) | picture or emoji (optional)
