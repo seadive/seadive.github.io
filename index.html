@@ -2189,13 +2189,33 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   /* ---- 4 + 6. Visit counter and "now playing" in the scrolling ticker ---- */
   const visits = store.get('vapeSimVisits', 0) + 1;
   store.set('vapeSimVisits', visits);
+  // Site-wide hit counter: a free counting service (abacus.jasoncameron.dev) adds 1 per visit
+  // (once per browser session, so refreshing doesn't pad it) and returns the total.
+  // If the service is down, the ticker falls back to this visitor's own count.
+  const COUNTER = 'https://abacus.jasoncameron.dev';
+  let total = store.get('seadiveTotalVisits', 0);
+  (async () => {
+    try {
+      let counted = false; try { counted = sessionStorage.getItem('seadiveCounted') === '1'; } catch (_) {}
+      const r = await fetch(`${COUNTER}/${counted ? 'get' : 'hit'}/seadive.github.io/visits`, { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (typeof j.value === 'number') {
+        total = j.value; store.set('seadiveTotalVisits', total);
+        try { sessionStorage.setItem('seadiveCounted', '1'); } catch (_) {}
+        renderTicker();
+      }
+    } catch (_) {}
+  })();
   const track = document.querySelector('#y2k .marq .track');
   const baseText = track ? track.querySelector('span').innerHTML : '';
   let nowTitle = '';
   function renderTicker() {
     if (!track) return;
     const np = nowTitle ? `<i>▶</i> now playing: ${nowTitle.replace(/[<>&]/g, '')} <i>★</i> ` : '';
-    const vis = `you've visited ${String(visits).padStart(4, '0')}x <i>★</i> `;
+    const vis = total
+      ? `you are visitor #${String(total).padStart(6, '0')} <i>★</i> `
+      : `you've visited ${String(visits).padStart(4, '0')}x <i>★</i> `;
     track.querySelectorAll('span').forEach((s) => { s.innerHTML = np + vis + baseText; });
   }
   renderTicker();
@@ -3563,10 +3583,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status.compact .rows .st { flex: 1 1 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #status.compact .rows .st::after { content: none; }
   #status.compact .rows .l { display: inline; }
-  /* phones: icons instead of the "mood:" / "listening:" words, so the whole song/stream name fits */
-  #status.compact .rows b { display: none; }
-  #status.compact .rows .m::before { content: "♡ "; color: #ff5fa2; }
-  #status.compact .rows .l::before { content: "♪ "; color: #d63a86; }
   #status.compact.one .rows > div:not(.st) { flex-shrink: 0; }
   #status.compact .upd, #status.compact.notod .tod { display: none; }
   #status.compact .tod { padding: 0 7px 3px; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
