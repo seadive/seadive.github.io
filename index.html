@@ -2952,7 +2952,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const w = document.createElement('div');
     w.className = 'win98';
     w.style.zIndex = 12;
-    w.innerHTML = `<div class="bar"><span>${title}</span><b>×</b></div><div class="body">${html}</div><div class="btnrow" style="display:flex;justify-content:center;gap:8px"></div>`;
+    w.innerHTML = `<div class="bar"><span>${title}</span><b>×</b></div><div class="body">${html}</div><div class="btnrow" style="display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;padding:0 8px"></div>`;
     const row = w.querySelector('.btnrow');
     const close = () => w.remove();
     (buttons || [['OK', null]]).forEach(([label, fn]) => {
@@ -2975,7 +2975,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     games(el) {
       select(el); beep([660, 880], 0.07);
       popup('games.exe', '<div class="ico">🎮</div><div class="msg"><strong>✧ pick a game ✧</strong>tip: the CD and the headphones open these too</div>',
-        [['♪ beat tap', () => window.y2kGames && window.y2kGames.beatTap()], ['✧ sparkle pop', () => window.y2kGames && window.y2kGames.sparklePop()]]);
+        [['♪ beat tap', () => window.y2kGames && window.y2kGames.beatTap()], ['✧ sparkle pop', () => window.y2kGames && window.y2kGames.sparklePop()], ['🌱 leek snake', () => window.y2kGames && window.y2kGames.leekSnake && window.y2kGames.leekSnake()]]);
     },
     web(el) { select(el); beep([523, 784], 0.07); },
     secret(el) {
@@ -4430,6 +4430,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #tv.big { z-index: 25 !important; transform: none !important; rotate: none !important; translate: none !important; animation: none !important; visibility: hidden; filter: none !important; }
   #tv.big .tv-screen iframe { visibility: visible; position: fixed !important; right: auto; bottom: auto; opacity: 1 !important; border-radius: 0; z-index: 26; pointer-events: auto !important;
     box-shadow: 0 0 0 2px #1a0f1a; }
+  .tvbig-cover { position: fixed; z-index: 26; display: none; background: transparent; cursor: pointer; }
+  #tv .tv-screen iframe:fullscreen { clip-path: none !important; }
   #tv.big.anim .tv-screen iframe { transition: left .45s cubic-bezier(.2,.9,.25,1.05), top .45s cubic-bezier(.2,.9,.25,1.05), width .45s cubic-bezier(.2,.9,.25,1.05), height .45s cubic-bezier(.2,.9,.25,1.05), border-radius .45s; }
   .tvbig-ov { position: fixed; inset: 0; z-index: 24; display: grid; place-items: center; background: rgba(40, 12, 30, .55); transition: background-color .35s; }
   .tvbig-ov.out { background-color: rgba(40, 12, 30, 0); }
@@ -4479,6 +4481,34 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = r.height + 'px';
   }
   function targetRect() { const v = ov && ov.querySelector('.vid'); return v && v.getBoundingClientRect(); }
+  // YouTube keeps its controls up for ~3s after the mouse leaves, and that timer lives inside YouTube's frame.
+  // So on computers, the moment the mouse leaves the video we make the frame taller (the video stays put, it's
+  // fit to the width) and clip off the top/bottom strips where YouTube's title + control bar sit.
+  const HIDE_PAD = 110;
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let uiHidden = false;
+  function fitFrame(animate) {
+    const f = frameEl(), r = targetRect(); if (!f || !r) return;
+    if (!animate) tvEl.classList.remove('anim');
+    const pad = uiHidden ? HIDE_PAD : 0;
+    placeFrame({ left: r.left, top: r.top - pad, width: r.width, height: r.height + pad * 2 });
+    f.style.clipPath = pad ? `inset(${pad}px 0)` : '';
+    if (!animate) requestAnimationFrame(() => ov && tvEl.classList.add('anim'));
+  }
+  // While hidden, a see-through cover sits on the video so this page notices the mouse coming back
+  // (once the mouse is inside YouTube's frame, the page itself stops getting mouse moves).
+  let cover = null;
+  function placeCover() {
+    const r = targetRect(); if (!cover || !r) return;
+    Object.assign(cover.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', display: uiHidden ? 'block' : 'none' });
+  }
+  function setUiHidden(h) { if (!ov || !canHover || h === uiHidden) return; uiHidden = h; fitFrame(false); placeCover(); }
+  const onEnter = () => setUiHidden(false), onLeave = () => setUiHidden(true);
+  function onPageMove(e) {            // any mouse move the page sees outside the video = the mouse left it
+    if (!ov || uiHidden) return;
+    const r = targetRect(); if (!r) return;
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) setUiHidden(true);
+  }
 
   function refresh() {
     const t = tvApi(); if (!ov || !t) return;
@@ -4546,6 +4576,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     void f.offsetWidth;
     tvEl.classList.add('anim');
     placeFrame(target);
+    uiHidden = false;
+    if (canHover) {
+      f.addEventListener('mouseenter', onEnter); f.addEventListener('mouseleave', onLeave);
+      cover = document.createElement('div'); cover.className = 'tvbig-cover';
+      cover.addEventListener('pointermove', onEnter); cover.addEventListener('pointerdown', onEnter);
+      document.body.appendChild(cover);
+      addEventListener('pointermove', onPageMove, true);
+      document.documentElement.addEventListener('mouseleave', onLeave);
+      setTimeout(() => { const fr = frameEl(); if (ov && fr && !fr.matches(':hover')) setUiHidden(true); }, 500);   // after the grow
+    }
     refresh(); timer = setInterval(refresh, 1500);
     return true;
   }
@@ -4593,6 +4633,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     removeEventListener('keydown', onKey, true);
     removeEventListener('resize', onResize);
     const back = tvEl.classList.contains('big') ? startRect : null;
+    { const f = frameEl(); if (f) { f.removeEventListener('mouseenter', onEnter); f.removeEventListener('mouseleave', onLeave); f.style.clipPath = ''; } uiHidden = false;
+      if (cover) { cover.remove(); cover = null; }
+      removeEventListener('pointermove', onPageMove, true); document.documentElement.removeEventListener('mouseleave', onLeave); }
     o.classList.add('out');
     const win = o.querySelector('.tvbig');
     if (back) {
@@ -4611,9 +4654,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   function onKey(e) { if (e.key === 'Escape') { if (guideEl()) closeGuide(); else closeBig(); } if (e.code === 'Space' || e.code === 'Enter') e.stopPropagation(); }
   function onResize() {
     if (!ov) return;
-    tvEl.classList.remove('anim');
-    placeFrame(targetRect());
-    requestAnimationFrame(() => tvEl.classList.add('anim'));
+    fitFrame(false); placeCover();
   }
   window.y2kBigTV = openBig;
 })();
@@ -5557,6 +5598,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     else if (b.dataset.g === 'snake') leekSnake();
   });
 
+  if (window.y2kGames) window.y2kGames.leekSnake = leekSnake;   // games.exe on the homepage opens it too
   // ---------- Leek Snake: eat leeks, grow, don't bonk into yourself ----------
   function leekSnake() {
     if (document.querySelector('.snake-ov')) return;
