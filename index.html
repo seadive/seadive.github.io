@@ -351,19 +351,27 @@
   var touch = matchMedia('(pointer: coarse)').matches;
   var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   if (!touch || standalone) return;
-  var lockW = 0, lockH = 0;
+  var lockW = 0, lockH = 0, shownH = -1, shownD = -1;
   function update() {
     var w = innerWidth, h = innerHeight;
     if (Math.abs(w - lockW) > 30 || !lockH) { lockW = w; lockH = h; }          // first time or turned the phone
     else if (scrollY < 4 && Math.abs(h - lockH) > 0 && Math.abs(h - lockH) < 160 ) { lockH = Math.min(lockH, h); } // at the top: settle on the smaller (toolbars showing) height
-    root.style.setProperty('--lock-h', lockH + 'px');
-    root.style.setProperty('--lock-d', Math.max(0, h - lockH) + 'px');
+    // only touch the styles when a number really changed (toolbars fire lots of resizes while you scroll)
+    var d = Math.max(0, h - lockH);
+    if (lockH !== shownH) root.style.setProperty('--lock-h', (shownH = lockH) + 'px');
+    if (d !== shownD) root.style.setProperty('--lock-d', (shownD = d) + 'px');
     root.classList.add('hlock');
   }
   update();
   addEventListener('resize', update);
   if (window.visualViewport) visualViewport.addEventListener('resize', update);
   addEventListener('orientationchange', function () { setTimeout(update, 300); setTimeout(update, 900); });
+  // hide page 1 while page 2 covers it (with a margin, so it's back before it shows again)
+  var off = false;
+  addEventListener('scroll', function () {
+    var o = root.classList.contains('scrollpage') && scrollY > (lockH || innerHeight) + 60;
+    if (o !== off) root.classList.toggle('p1off', off = o);
+  }, { passive: true });
   window.lockedH = function () { return root.classList.contains('hlock') ? lockH : innerHeight; };
 })();
 </script>
@@ -2170,6 +2178,9 @@ function tick(dt) {
 
 function loop() {
   const dt = Math.min(clock.getDelta(), 1 / 20); // clamp so a background tab doesn't jump
+  // scrolled down to page 2: the vape is fully covered, so take a break from 3D and let the phone
+  // spend its power on drawing page 2 smoothly while you scroll
+  if (document.documentElement.classList.contains('scrollpage') && scrollY > viewH() + 10) { requestAnimationFrame(loop); return; }
   tick(dt);
   if (viewW() !== lastW || viewH() !== lastH) resize(); // catch silent size changes, never stretch
   renderer.render(scene, camera);
@@ -3193,6 +3204,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   /* phones: the browser's toolbars grow/shrink while scrolling; keep the scene the same height so nothing jumps (see HLOCK) */
   html.hlock #y2k, html.hlock #deco, html.hlock canvas#scene { bottom: auto !important; height: var(--lock-h) !important; }
   html.hlock #miku, html.hlock #hint, html.hlock #swatches { margin-bottom: var(--lock-d); }
+  /* page 2 fully covers page 1: stop drawing page 1's moving bits so scrolling stays smooth */
+  html.p1off #y2k, html.p1off #deco, html.p1off canvas#scene, html.p1off #miku, html.p1off #swatches, html.p1off #hint { visibility: hidden !important; }
   /* home-screen web app: no browser bars, so keep edges clear of notch + home bar */
   html, body { overscroll-behavior: none; background-color: #ffd6e8; }
   @media (display-mode: standalone), (display-mode: fullscreen) {
