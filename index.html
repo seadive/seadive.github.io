@@ -97,7 +97,7 @@
     --tv-w: clamp(240px, 33vw, 560px);
     position: fixed; z-index: 1; pointer-events: none;
     left: 3vw; top: max(15vh, calc(var(--tv-w) * 0.26)); width: var(--tv-w);
-    /* Keep the player aligned to the screen pixel grid while floating. */
+    transform: rotate(-4deg);
     animation: tvFloat 6s ease-in-out infinite;
   }
   @keyframes tvFloat {
@@ -106,7 +106,7 @@
   }
   /* Portrait phones: small TV centred at the top, above the vape */
   @media (max-aspect-ratio: 4/5) {
-    #tv { --tv-w: min(76vw, 360px); left: 50%; top: calc(env(safe-area-inset-top) + 20px + var(--tv-w) * 0.22); transform: translateX(-50%); }
+    #tv { --tv-w: min(76vw, 360px); left: 50%; top: calc(env(safe-area-inset-top) + 20px + var(--tv-w) * 0.22); transform: translateX(-50%) rotate(-3deg); }
   }
   .antenna {
     position: absolute; bottom: 100%; left: 50%;
