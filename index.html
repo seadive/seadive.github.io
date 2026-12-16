@@ -1970,7 +1970,7 @@ function resize() {
   portraitDrop = w / h < 0.8 ? CONFIG.portraitVapeDrop : 0;
   // Phones: push the vape lower so it never covers the slogan row (more on short screens, e.g. Safari with bars)
   if (w <= 600 && w / h < 0.8) portraitDrop = h < 760 ? 1.0 : 1.0;
-  // Short phone screens (Safari with its bars, X's browser): shrink the resting vape so it fits above the color buttons
+  // Short phone screens (Safari with its bars, X's browser): shrink the resting vape so it fits above the color buttons (full size during a hit)
   phoneScale = (w <= 600 && w / h < 0.8) ? THREE.MathUtils.clamp((h - 240) / 640, 0.62, 1) : 1;
   landscapeShift = w / h > 1.2 ? CONFIG.landscapeVapeShift : 0;
 }
