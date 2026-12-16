@@ -1939,7 +1939,7 @@ window.vapeSim = {
     return l === Infinity ? null : { left: l, top: t, right: r, bottom: b };
   },
   tv: {
-    tuneTo, power: tvPower,
+    tuneTo, power: tvPower, start: () => { if (!tvStarted) startTV(); },
     step: (d) => tuneTo((player && ytReady ? player.getPlaylistIndex() : channel) + d),
     get on() { return tvStarted; }, get off() { return tvEl.classList.contains('off'); },
     get tvMuted() { return tvMuted; }, unmuteTV() { tvMuted = false; if (muted) { muted = false; renderMute(); } applyTVSound(); },
@@ -4619,11 +4619,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ov.querySelector('[data-k="mute"]').textContent = document.getElementById('mute').title === 'Sound on' && !t.tvMuted ? '♪' : '✕♪';
   }
 
-  function openBig() {
+  function openBig(fromEl) {          // fromEl: optional thing on the page the window grows out of (default: the TV)
     const t = tvApi();
     const f = frameEl();
     if (ov || !t || !t.on || !f) return false;
-    startRect = tvEl.querySelector('.tv-screen').getBoundingClientRect();
+    startRect = (fromEl && fromEl.getBoundingClientRect && fromEl.getBoundingClientRect()) || tvEl.querySelector('.tv-screen').getBoundingClientRect();
     ov = document.createElement('div');
     ov.className = 'tvbig-ov out';
     ov.innerHTML = `<div class="win98 tvbig"><div class="bar"><span>tv.exe ♡</span><b>×</b></div><div class="vid"></div>
@@ -5317,7 +5317,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 <g class="hot" role="button" data-k="album" aria-label="Sticker album"><title>Sticker album</title><path class="target" d="M1250 52H1421V210H1250Z"/></g>
 <g class="hot" role="button" data-k="plushie" aria-label="Bunny"><title>Bunny</title><path class="target" d="M1514 44H1668V209H1514Z"/></g>
 <g class="hot" role="button" data-k="mirror" aria-label="Dress up"><title>Dress up</title><path class="target" d="M1020 690L1050 308L1097 225Q1150 105 1218 235L1236 400L1208 553V690Z"/></g>
-<g class="hot" role="button" data-k="computer" aria-label="Diary"><title>Diary</title><path class="target" d="M1396 290H1545L1610 370L1550 402V522H1330V475H1360L1386 329Z"/></g>
+<g class="hot" role="button" data-k="computer" aria-label="Music videos"><title>Music videos</title><path class="target" d="M1396 290H1545L1610 370L1550 402V522H1330V475H1360L1386 329Z"/></g>
 <g class="hot" role="button" data-k="lamp" aria-label="Toggle lights"><title>Toggle lights</title><path class="target" d="M1240 399L1260 265H1395L1384 327L1358 473H1290V402Z"/></g>
 <g class="hot" role="button" data-k="record" aria-label="Music"><title>Music</title><path class="target" d="M658 460L682 440H724V306H923V432L967 450V674H658Z"/></g>
 <g class="hot" role="button" data-k="bed" aria-label="Nap"><title>Nap</title><path class="target" d="M0 324H237L285 357L455 441L479 561L605 604L663 729L602 941H0Z"/></g>
@@ -5913,7 +5913,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     album() { go('#p3book'); },
     plushie(g) { bubble(g, 'bunny hug ♡'); blip(880, .12); blip(1175, .16, 'triangle', .06, .08); found('bunny'); },
     mirror() { go('#p3dress'); },
-    computer() { if (window.y2kDiary) window.y2kDiary(); },
+    computer(g) {                       // the PC plays the music videos: same tv.exe window as the TV on page 1
+      const tv = window.vapeSim && window.vapeSim.tv; if (!tv) return;
+      if (!tv.on) tv.start();
+      const tryOpen = (n) => { if (window.y2kBigTV && window.y2kBigTV(g)) return; if (n > 0) setTimeout(() => tryOpen(n - 1), 250); };
+      tryOpen(24);                      // the player may still be loading on the first click
+    },
     lamp() { const d = room.classList.toggle('dark'); blip(d ? 330 : 660, .08, 'square', .04); if (d) found('night'); },
     record(g) { const b = $('#p2music [data-k="play"]'); if (b) b.click(); const on = room.classList.toggle('playing'); bubble(g, on ? '♪ now playing on $EADIVE FM' : 'paused ♪'); },
     bed(g) { room.classList.add('sleep'); clearTimeout(sleepT); sleepT = setTimeout(() => room.classList.remove('sleep'), 4000); bubble(g, 'shh… nap time zzZ'); },
