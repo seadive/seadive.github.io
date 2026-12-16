@@ -1970,9 +1970,11 @@ function resize() {
   portraitDrop = w / h < 0.8 ? CONFIG.portraitVapeDrop : 0;
   // Phones: push the vape lower so it never covers the slogan row (more on short screens, e.g. Safari with bars)
   if (w <= 600 && w / h < 0.8) portraitDrop = h < 760 ? 1.0 : 1.0;
+  // Short phone screens (Safari with its bars, X's browser): shrink the resting vape so it fits above the color buttons
+  phoneScale = (w <= 600 && w / h < 0.8) ? THREE.MathUtils.clamp((h - 240) / 640, 0.62, 1) : 1;
   landscapeShift = w / h > 1.2 ? CONFIG.landscapeVapeShift : 0;
 }
-let portraitDrop = 0, landscapeShift = 0;
+let portraitDrop = 0, landscapeShift = 0, phoneScale = 1;
 window.addEventListener('resize', resize);
 resize();
 
@@ -2033,6 +2035,7 @@ function tick(dt) {
   qIdle.setFromEuler(idleRot);
   qHold.setFromEuler(holdRot);
   vape.quaternion.slerpQuaternions(qIdle, qHold, k);
+  vape.scale.setScalar(phoneScale + (1 - phoneScale) * k);   // full size while it's at your mouth
 
   // Chain swings gently, and more while the vape is moving
   chainPivot.rotation.y = Math.sin(t * 1.1) * 0.12 + Math.sin(k * Math.PI) * 0.5;
