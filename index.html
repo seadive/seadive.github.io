@@ -1560,7 +1560,7 @@ function playlistId(v) {
 
 // Load YouTube's player script
 let hideUiTimer = 0;
-const COVER_START_BUTTONS = matchMedia('(hover: hover) and (pointer: fine)').matches;   // computers only: phones get YouTube's mobile player, which doesn't flash buttons;   // true = cover the first ~3s of each video with static (only needed if YouTube shows its buttons at the start)
+const COVER_START_BUTTONS = false;   // off: the user prefers YouTube's buttons over static covering the start of the video;   // true = cover the first ~3s of each video with static (only needed if YouTube shows its buttons at the start)
 window.onYouTubeIframeAPIReady = () => {
   const vars = {
     listType: 'playlist', list: playlistId(CONFIG.tv.youtubePlaylist),
@@ -6297,7 +6297,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         onReady: (e) => { ready = true; e.target.mute(); sync(); },
         onStateChange: (e) => {
           clearTimeout(showT);
-          if (e.data === YT.PlayerState.PLAYING) { if (!box.classList.contains('on')) showT = setTimeout(() => { shownOk = true; box.classList.add('on'); }, matchMedia('(hover: hover) and (pointer: fine)').matches ? 3300 : 0); }
+          if (e.data === YT.PlayerState.PLAYING) { if (!box.classList.contains('on')) showT = setTimeout(() => { shownOk = true; box.classList.add('on'); }, 0); }
           else if (e.data !== YT.PlayerState.BUFFERING) { shownOk = false; box.classList.remove('on'); }
         },
       } });
