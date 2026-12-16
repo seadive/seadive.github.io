@@ -1560,7 +1560,7 @@ function playlistId(v) {
 
 // Load YouTube's player script
 let hideUiTimer = 0;
-const COVER_START_BUTTONS = false;   // true = cover the first ~3s of each video with static (only needed if YouTube shows its buttons at the start)
+const COVER_START_BUTTONS = matchMedia('(hover: hover) and (pointer: fine)').matches;   // computers only: phones get YouTube's mobile player, which doesn't flash buttons;   // true = cover the first ~3s of each video with static (only needed if YouTube shows its buttons at the start)
 window.onYouTubeIframeAPIReady = () => {
   const vars = {
     listType: 'playlist', list: playlistId(CONFIG.tv.youtubePlaylist),
@@ -4722,6 +4722,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     tvEl.classList.add('anim');
     placeFrame(target);
     uiHidden = false;
+    { const hc = tvEl.querySelector('.tv-hide');            // the static cover sits right over the video in the window
+      if (hc) Object.assign(hc.style, { left: target.left + 'px', top: target.top + 'px', width: target.width + 'px', height: target.height + 'px' }); }
     refresh(); timer = setInterval(refresh, 1500);
     return true;
   }
@@ -6278,7 +6280,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   let visible = false;
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; sync(); }, { rootMargin: '150px' }).observe(svg);
 
-  let mini = null, ready = false, curId = '';
+  let mini = null, ready = false, curId = '', showT = 0, shownOk = false;   // shownOk: playing long enough that YouTube's start buttons are gone
   const st = (p) => { try { return p.getPlayerState(); } catch (_) { return -1; } };
   function sync() {
     const tv = window.vapeSim && window.vapeSim.tv, main = window.vapeSim && window.vapeSim.player;
@@ -6293,14 +6295,18 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       if (location.protocol.startsWith('http')) vars.origin = location.origin;
       mini = new YT.Player('pcPlayer', { videoId: id, playerVars: vars, events: {
         onReady: (e) => { ready = true; e.target.mute(); sync(); },
-        onStateChange: (e) => { if (e.data === YT.PlayerState.PLAYING) box.classList.add('on'); else if (e.data !== YT.PlayerState.BUFFERING) box.classList.remove('on'); },
+        onStateChange: (e) => {
+          clearTimeout(showT);
+          if (e.data === YT.PlayerState.PLAYING) { if (!box.classList.contains('on')) showT = setTimeout(() => { shownOk = true; box.classList.add('on'); }, matchMedia('(hover: hover) and (pointer: fine)').matches ? 3300 : 0); }
+          else if (e.data !== YT.PlayerState.BUFFERING) { shownOk = false; box.classList.remove('on'); }
+        },
       } });
       return;
     }
     if (!ready) return;
     try {
       mini.mute();                                       // always silent: the TV has the sound
-      if (id !== curId) { curId = id; box.classList.remove('on'); mini.loadVideoById(id, t); return; }
+      if (id !== curId) { curId = id; shownOk = false; box.classList.remove('on'); mini.loadVideoById(id, t); return; }
       if (ms === YT.PlayerState.PLAYING) {
         if (st(mini) !== YT.PlayerState.PLAYING) mini.playVideo();
         if (Math.abs(mini.getCurrentTime() - t) > 1.5) mini.seekTo(t + 0.4, true);
@@ -6308,7 +6314,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       else if (ms === YT.PlayerState.BUFFERING && st(mini) !== YT.PlayerState.PLAYING) mini.playVideo();
       // only show the little screen while it's really playing: a paused/loading YouTube player shows its big play button
       const s = st(mini);
-      box.classList.toggle('on', s === YT.PlayerState.PLAYING || (s === YT.PlayerState.BUFFERING && box.classList.contains('on')));
+      box.classList.toggle('on', shownOk && (s === YT.PlayerState.PLAYING || (s === YT.PlayerState.BUFFERING && box.classList.contains('on'))));
     } catch (_) {}
   }
   setInterval(sync, 1500);
