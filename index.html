@@ -55,6 +55,20 @@
       radial-gradient(90% 70% at 50% 45%, #fff6f9 0%, rgba(255,246,249,0) 70%),
       linear-gradient(180deg, #fde3ec 0%, #fbd6e3 55%, #f6c4d6 100%);
   }
+  /* Soft studio rays fade away behind the centrepiece. */
+  #bg::before, #bg::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    mask-image: radial-gradient(ellipse at 50% 53%, transparent 12%, black 75%);
+  }
+  #bg::before {
+    background: repeating-conic-gradient(from -5deg at 50% 53%, #fff7fb80 0deg 9deg, transparent 9.2deg 18deg);
+  }
+  #bg::after {
+    background:
+      radial-gradient(ellipse 84% 66% at -49% 94%, transparent 74%, #fff9 74.2% 74.7%, #42cfc740 75% 77%, transparent 77.2%),
+      radial-gradient(ellipse 80% 69% at 149% 16%, transparent 75%, #fff9 75.2% 75.7%, #42cfc740 76% 78%, transparent 78.2%),
+      radial-gradient(circle, #ed68a433 1px, transparent 1.6px) 0 0 / 9px 9px;
+  }
   #bg .blob {
     position: absolute; border-radius: 50%;
     filter: blur(60px); opacity: 0.7;
@@ -714,7 +728,7 @@ const CONFIG = {
   // Colors. The first swatch is the original from the photos.
   colors: {
     swatches: [
-      { name: 'Original pink', hex: '#F4B6C8' },
+      { name: 'Original pink', hex: '#FF80B9' },
       { name: 'Lavender',      hex: '#CDB8F0' },
       { name: 'Mint',          hex: '#B4E6CC' },
       { name: 'Baby blue',     hex: '#B3D3F2' },
@@ -732,7 +746,7 @@ const CONFIG = {
 
   // Body size (width : height : depth is about 1 : 1.5 : 0.5)
   size: { w: 1.0, h: 1.5, d: 0.5, corner: 0.09 },
-  quiltDiamond: 0.27,  // diamond size in world units
+  quiltDiamond: 0.34,  // diamond size in world units
 
   sound: { startMuted: false, volume: 0.5 },  // inhale/exhale effects (sound is on when the page opens)
 
@@ -885,8 +899,8 @@ const bodyMat = new THREE.MeshPhysicalMaterial({
 const flapMat = new THREE.MeshPhysicalMaterial({
   color: CONFIG.colors.swatches[0].hex,
   map: quilt.color, bumpMap: quilt.bump, bumpScale: 3.0,
-  roughness: 0.55, sheen: 0.7, sheenRoughness: 0.5, sheenColor: 0xffffff,
-  clearcoat: 0.38, clearcoatRoughness: 0.28,
+  roughness: .32, sheen: .35, sheenRoughness: 0.5, sheenColor: 0xffffff,
+  clearcoat: .9, clearcoatRoughness: .15,
 });
 
 const vape = new THREE.Group();     // everything that moves together
@@ -910,33 +924,24 @@ backQuilt.position.z = -D / 2 - 0.001;
 backQuilt.rotation.y = Math.PI;
 vape.add(backQuilt);
 
-// --- Front flap: quilted panel with an envelope point on the right edge
-// (in the photos the bag lies on its side; standing it up puts the flap point on the right)
+// Quilted face with a curved, top-opening envelope flap.
 {
-  const fh = H / 2 - 0.05;     // half height of flap
-  const left = -W / 2 + 0.03;
-  const cornerX = W / 2 - 0.16; // where the angled edge starts
-  const tipX = W / 2 - 0.05;    // the point
-  const r = 0.05;               // corner rounding
-  const s = new THREE.Shape();
-  s.moveTo(left, -fh + r);
-  s.lineTo(left, fh - r);
-  s.quadraticCurveTo(left, fh, left + r, fh);
-  s.lineTo(cornerX - r, fh);
-  s.quadraticCurveTo(cornerX, fh, cornerX + 0.01, fh - r);
-  s.lineTo(tipX - 0.01, 0.03);
-  s.quadraticCurveTo(tipX, 0, tipX - 0.01, -0.03);
-  s.lineTo(cornerX + 0.01, -fh + r);
-  s.quadraticCurveTo(cornerX, -fh, cornerX - r, -fh);
-  s.lineTo(left + r, -fh);
-  s.quadraticCurveTo(left, -fh, left, -fh + r);
-
-  const geo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.02, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: 4, curveSegments: 6,
-  });
-  const flap = new THREE.Mesh(geo, flapMat);
-  flap.position.z = D / 2 - 0.005;
-  vape.add(flap);
+  const panel = new THREE.Shape();
+  const x = W/2-.045, y = H/2-.05, r = .072;
+  panel.moveTo(-x+r,y);
+  panel.lineTo(x-r,y);
+  panel.quadraticCurveTo(x,y,x,y-r);
+  panel.lineTo(x,-y+r);
+  panel.quadraticCurveTo(x,-y,x-r,-y);
+  panel.lineTo(-x+r,-y);
+  panel.quadraticCurveTo(-x,-y,-x,-y+r);
+  panel.lineTo(-x,y-r);
+  panel.quadraticCurveTo(-x,y,-x+r,y);
+  const face = new THREE.Mesh(new THREE.ExtrudeGeometry(panel,{
+    depth:.02, bevelThickness:.025, bevelSize:.02, bevelSegments:5
+  }),flapMat);
+  face.position.z = D/2-.005;
+  vape.add(face);
 }
 
 // Curved chrome edging follows the envelope seams. Two inset light guides
@@ -958,9 +963,9 @@ const edgeLights = [];
   for (const sign of [-1, 1]) {
     const hue = sign > 0 ? 0x13e9dd : 0xff2697;
     const guide = new THREE.CatmullRomCurve3([
-      [.505,.52,.13],[.501,.59,.171],[.472,.627,.218],[.408,.644,.251],
-      [.342,.637,z],[.347,.553,z],[.378,.342,z],[.412,.105,z],[.414,.037,z]
-    ].map(([x,y,depth]) => new THREE.Vector3(x,sign*y,depth)));
+      [.502,.54,.12],[.49,.55,.205],[.46,.542,.263],[.45,.49,z],
+      [.44,.34,z],[.40,.245,z],[.31,.185,z],[.105,.12,z]
+    ].map(([x,y,depth]) => new THREE.Vector3(sign*x,y,depth)));
     trim(guide,.018,chrome);
     const lens = new THREE.MeshStandardMaterial({
       color:hue, emissive:hue, emissiveIntensity:.08, roughness:.21, metalness:.18
@@ -979,20 +984,49 @@ const edgeLights = [];
   heart.bezierCurveTo(.09,-.016,.034,-.046,0,-.076);
   const clasp = new THREE.ExtrudeGeometry(heart, { depth:.012, bevelSize:.008,
     bevelThickness:.008, bevelSegments:4, curveSegments:10 });
-  for (const [mat,scale,depth] of [[chrome,1,z+.012],[enamel,.81,z+.038]]) {
+  for (const [mat,scale,depth] of [[chrome,1.72,z+.024],[enamel,1.41,z+.044]]) {
     const piece = new THREE.Mesh(clasp,mat);
-    piece.position.set(.379,0,depth);
+    piece.position.set(0,.12,depth);
     piece.scale.set(scale,scale,1);
     vape.add(piece);
   }
+  const lock = new THREE.Shape();
+  lock.moveTo(-.011,0);
+  lock.bezierCurveTo(-.054,.053,.054,.053,.011,0);
+  lock.lineTo(.019,-.04);
+  lock.lineTo(-.019,-.04);
+  lock.closePath();
+  const keyhole = new THREE.Mesh(new THREE.ShapeGeometry(lock),
+    new THREE.MeshBasicMaterial({color:0x510b36,side:THREE.DoubleSide}));
+  keyhole.position.set(0,.12,z+.066);
+  vape.add(keyhole);
+
+  // Short matching drop chain and heart charm on the right.
+  for(let i=0;i<14;i++){
+    const link = new THREE.Mesh(new THREE.TorusGeometry(.023,.007,8,20),chrome);
+    link.scale.y=1.46;
+    link.rotation.y=i%2 ? .96 : -.32;
+    link.position.set(.50+.127*(1-Math.exp(-i*.32)),.54-i*.05,.105);
+    vape.add(link);
+  }
+  for(const [mat,k,d] of [[chrome,1,.105],[enamel,.77,.126]]){
+    const charm=new THREE.Mesh(clasp,mat);
+    charm.position.set(.625,-.197,d);
+    charm.scale.set(k,k,1);
+    vape.add(charm);
+  }
 }
 
-// --- Mouthpiece: clear aqua, flared collar, rounded tapered top (offset to one side)
-const MOUTH_X = 0.14;
+// --- Mouthpiece: clear aqua, flared collar, rounded tapered top
+const MOUTH_X = 0;
 const mouthGroup = new THREE.Group();
 mouthGroup.position.set(MOUTH_X, H / 2 - 0.01, 0);
 mouthGroup.scale.set(1, 1, 0.78); // slightly flattened oval
 vape.add(mouthGroup);
+const collar = new THREE.Mesh(new THREE.CylinderGeometry(.201,.215,.052,64),
+  new THREE.MeshStandardMaterial({color:0xfbf2ff,metalness:.93,roughness:.16}));
+collar.position.y=.031;
+mouthGroup.add(collar);
 {
   const profile = [
     [0.0, 0.0], [0.19, 0.0], [0.205, 0.015], [0.2, 0.045], [0.175, 0.06],
@@ -4451,6 +4485,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   html.scrollpage #page2 { display: block; position: relative; z-index: 9; margin-top: calc(100vh - 18px - env(safe-area-inset-bottom));
     margin-top: calc(100svh - 18px - env(safe-area-inset-bottom)); min-height: 100svh;
     background:
+      linear-gradient(#dd679f19 1px, transparent 1px) 0 0 / 26px 26px,
+      linear-gradient(90deg, #dd679f19 1px, transparent 1px) 0 0 / 26px 26px,
       radial-gradient(circle at 12% 8%, rgba(255,255,255,.7) 0 2px, transparent 3px) 0 0 / 46px 46px,
       radial-gradient(circle at 70% 60%, rgba(57,197,187,.25) 0 1.5px, transparent 2.5px) 0 0 / 38px 38px,
       linear-gradient(#ffe3f0, #ffd0e6 35%, #fde4ee 70%, #e9fbf9);
