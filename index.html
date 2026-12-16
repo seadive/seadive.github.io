@@ -179,7 +179,23 @@
   #tv.on iframe { opacity: 1; }
   /* on the little TV, the player is taller than the screen so YouTube's title (top) and control bar (bottom)
      sit just outside it and stay hidden; the video itself is in the middle, so it still fills the screen */
-  #tv:not(.big) .tv-screen iframe { inset: auto; left: 0; top: -64px; width: 100%; height: calc(100% + 128px); }
+  /* YouTube flashes its own ⏮ ❚❚ ⏭ buttons for a few seconds whenever a video starts, and an embed can't turn
+     that off. So for those seconds a solid layer of TV static covers the video (class hideui on #tv). */
+  .tv-hide { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .35s ease;
+    background: #1a0f1a radial-gradient(ellipse at center, rgba(255,95,162,.18), transparent 70%); }
+  .tv-hide::before { content: ""; position: absolute; inset: -50%; opacity: .5; animation: staticJitter .2s steps(4) infinite;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  #tv.on.hideui .tv-hide { opacity: 1; transition: none; }
+  #tv.big .tv-screen .tv-hide { position: fixed; inset: auto; visibility: visible; z-index: 27; }
+  /* full screen: the whole screen box goes full screen (so the static layer comes along), video centred */
+  .tv-pfs { position: fixed; inset: 0; z-index: 28; background: #000; }
+  html.tv-pfs-on #tv.big { z-index: 29 !important; }
+  .tv-pfs-x { position: fixed !important; z-index: 30; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); margin: 0; padding: 6px 12px; opacity: .85; }
+  html.tv-pfs-on #tv.big .tv-screen iframe { box-shadow: none; }
+  #tv .tv-screen:fullscreen { visibility: visible; border-radius: 0; box-shadow: none; background: #000; }
+  #tv .tv-screen:fullscreen > :not(iframe):not(.tv-hide) { display: none; }
+  #tv .tv-screen:fullscreen iframe { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; clip-path: none !important; opacity: 1 !important; }
+  #tv .tv-screen:fullscreen .tv-hide { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
   /* iPhone fallback: if the browser blocks sound, the TV becomes tappable */
   .tv-tap {
     position: absolute; left: 50%; bottom: 8%; translate: -50% 0; z-index: 2;
@@ -659,6 +675,7 @@
     <div class="tv-body">
       <div class="tv-screen">
         <div id="ytPlayer"></div>
+        <div class="tv-hide"></div>
         <div class="tv-tap">▶ tap the TV for sound</div>
         <div class="tv-static"></div>
         <div class="tv-msg">♡ take a hit ♡</div>
@@ -1542,10 +1559,12 @@ function playlistId(v) {
 }
 
 // Load YouTube's player script
+let hideUiTimer = 0;
+const COVER_START_BUTTONS = false;   // true = cover the first ~3s of each video with static (only needed if YouTube shows its buttons at the start)
 window.onYouTubeIframeAPIReady = () => {
   const vars = {
     listType: 'playlist', list: playlistId(CONFIG.tv.youtubePlaylist),
-    playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 1,   // no YouTube buttons on the video; the tv.exe window has its own (⛶ = full screen)
+    playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0,   // no YouTube buttons; the tv.exe window has its own (its ⛶ full-screens the whole TV screen box)
     loop: CONFIG.tv.loop ? 1 : 0,
   };
   if (location.protocol.startsWith('http')) vars.origin = location.origin;
@@ -1555,8 +1574,7 @@ window.onYouTubeIframeAPIReady = () => {
   const frame = document.createElement('iframe');
   frame.id = 'ytPlayer';
   frame.src = 'https://www.youtube.com/embed/videoseries?' + params.toString();
-  frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  frame.allowFullscreen = true;
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture';
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.title = 'TV';
   document.getElementById('ytPlayer').replaceWith(frame);
@@ -1570,6 +1588,11 @@ window.onYouTubeIframeAPIReady = () => {
       // A video that can't be embedded (or was removed) is skipped automatically
       onError: (e) => { console.warn('YouTube video skipped, error', e.data); setTimeout(() => player.nextVideo(), 400); },
       onStateChange: (e) => {
+        // cover YouTube's start-of-video buttons with static until they've faded out on their own
+        clearTimeout(hideUiTimer);
+        if (!COVER_START_BUTTONS) tvEl.classList.remove('hideui');
+        else if (e.data === YT.PlayerState.PLAYING) hideUiTimer = setTimeout(() => tvEl.classList.remove('hideui'), 3300);
+        else tvEl.classList.add('hideui');
         if (e.data === YT.PlayerState.PLAYING) {
           clearTimeout(blockTimer);
           if (tvEl.classList.contains('needs-tap')) tapHintUsed = true;
@@ -4601,12 +4624,31 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   // and the top/bottom strips are clipped off.
   const HIDE_PAD = 110;
   let uiHidden = false;
+  // phone full screen: the video fills the whole screen (turn the phone sideways for the biggest picture)
+  let pfs = null;
+  function phoneFull(on) {
+    if (on && !pfs && ov) {
+      pfs = document.createElement('div'); pfs.className = 'tv-pfs';
+      const x = document.createElement('button'); x.className = 'ok tv-pfs-x'; x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'exit full screen');
+      [pfs, x].forEach((el) => ['pointerdown', 'click', 'touchstart'].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation())));
+      x.onclick = () => phoneFull(false);
+      pfs.x = x;
+      document.body.append(pfs, x);
+      document.documentElement.classList.add('tv-pfs-on');
+    } else if (!on && pfs) {
+      pfs.x.remove(); pfs.remove(); pfs = null; document.documentElement.classList.remove('tv-pfs-on');
+    }
+    fitFrame(false);
+  }
   function fitFrame(animate) {
-    const f = frameEl(), r = targetRect(); if (!f || !r) return;
+    const f = frameEl(); let r = targetRect(); if (!f || !r) return;
+    if (pfs) r = { left: 0, top: 0, width: innerWidth, height: innerHeight };
     if (!animate) tvEl.classList.remove('anim');
     const pad = uiHidden ? HIDE_PAD : 0;
     placeFrame({ left: r.left, top: r.top - pad, width: r.width, height: r.height + pad * 2 });
     f.style.clipPath = pad ? `inset(${pad}px 0)` : '';
+    const hc = tvEl.querySelector('.tv-hide');
+    if (hc) Object.assign(hc.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     if (!animate) requestAnimationFrame(() => ov && tvEl.classList.add('anim'));
   }
 
@@ -4653,9 +4695,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       else if (k === 'shuf') { const c = tv.count || 15; let n; do { n = Math.floor(Math.random() * c); } while (c > 1 && n === tv.channel); tv.tuneTo(n); }
       else if (k === 'mute') { if (tv.tvMuted) tv.unmuteTV(); else document.getElementById('mute').click(); }
       else if (k === 'guide') { toggleGuide(); return; }
-      else if (k === 'full') {                 // full screen the video itself (YouTube's own ⛶ button works too)
-        const f = frameEl(); if (!f) return;
-        try { (f.requestFullscreen || f.webkitRequestFullscreen || f.webkitEnterFullscreen).call(f); } catch (_) {}
+      else if (k === 'full') {                 // full screen: the real thing where the browser allows it, else the phone version
+        if (!frameEl()) return;
+        const box = tvEl.querySelector('.tv-screen');
+        const fs = box.requestFullscreen || box.webkitRequestFullscreen;
+        if (!fs) { phoneFull(true); return; }                     // iPhones: websites can't use real full screen
+        try { const r = fs.call(box); if (r && r.catch) r.catch(() => phoneFull(true)); } catch (_) { phoneFull(true); }
         return;
       }
       setTimeout(refresh, 300);
@@ -4677,7 +4722,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     tvEl.classList.add('anim');
     placeFrame(target);
     uiHidden = false;
-    setTimeout(() => { if (ov) { uiHidden = true; fitFrame(false); } }, 500);   // after the grow
     refresh(); timer = setInterval(refresh, 1500);
     return true;
   }
@@ -4719,13 +4763,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
   function closeBig() {
     if (!ov) return;
+    if (pfs) { pfs.x.remove(); pfs.remove(); pfs = null; document.documentElement.classList.remove('tv-pfs-on'); }
     closeGuide();
     const o = ov; ov = null;
     clearInterval(timer);
     removeEventListener('keydown', onKey, true);
     removeEventListener('resize', onResize);
     const back = tvEl.classList.contains('big') ? startRect : null;
-    { const f = frameEl(); if (f) f.style.clipPath = ''; uiHidden = false; }
+    { const f = frameEl(); if (f) f.style.clipPath = ''; uiHidden = false;
+      const hc = tvEl.querySelector('.tv-hide'); if (hc) ['left', 'top', 'width', 'height'].forEach((k) => hc.style.removeProperty(k)); }
     o.classList.add('out');
     const win = o.querySelector('.tvbig');
     if (back) {
@@ -4741,7 +4787,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       o.remove();
     }, back ? 460 : 0);
   }
-  function onKey(e) { if (e.key === 'Escape') { if (guideEl()) closeGuide(); else closeBig(); } if (e.code === 'Space' || e.code === 'Enter') e.stopPropagation(); }
+  function onKey(e) { if (e.key === 'Escape') { if (pfs) phoneFull(false); else if (guideEl()) closeGuide(); else closeBig(); } if (e.code === 'Space' || e.code === 'Enter') e.stopPropagation(); }
   function onResize() {
     if (!ov) return;
     fitFrame(false);
