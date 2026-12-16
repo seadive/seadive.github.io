@@ -703,6 +703,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =====================================================================
    CONFIG — tweak timings, colors, poses and particle amounts here
@@ -992,7 +993,9 @@ vape.add(backQuilt);
 
 // Curved chrome edging follows the envelope seams. Two inset light guides
 // meet at the clasp and return around the side of the bag.
+const keepParts = new Set();        // hand-built extras that stay when the Blender model loads (edge lights, side screen)
 const edgeLights = [];
+const nBeforeEdge = vape.children.length;
 {
   const chrome = new THREE.MeshStandardMaterial({ color: 0xede8ff, metalness: .94, roughness: .19 });
   const enamel = new THREE.MeshPhysicalMaterial({
@@ -1037,6 +1040,8 @@ const edgeLights = [];
     vape.add(piece);
   }
 }
+
+vape.children.slice(nBeforeEdge).forEach((o) => keepParts.add(o));
 
 // --- Mouthpiece: clear aqua, flared collar, rounded tapered top (offset to one side)
 const MOUTH_X = 0.14;
@@ -1116,6 +1121,7 @@ mouthGroup.add(ledLight);
 // --- Right side: a glowing digital screen (Geek Bar style) set into the side panel.
 // Drawn on a canvas: battery + puff counter on top, a spinning heart "planet" in the middle,
 // juice % + drop on the bottom, inside a neon pink-to-orange frame. Brightens while you take a hit.
+const nBeforeScreen = vape.children.length;
 const sideScreen = (() => {
   const SW = 0.27, SH = 0.7, SY = -0.11;            // size on the panel (depth x height) and centre height
   const cv = document.createElement('canvas');
@@ -1239,6 +1245,7 @@ const sideScreen = (() => {
     },
   };
 })();
+vape.children.slice(nBeforeScreen).forEach((o) => keepParts.add(o));
 
 // --- Bottom: stadium-shaped mint inset with vent slots
 {
@@ -1318,6 +1325,46 @@ const hitBox = new THREE.Mesh(
 );
 hitBox.position.set(-0.2, -0.15, 0);
 vape.add(hitBox);
+
+/* ---- Blender model (vape.glb) ----
+   When it loads, it takes the place of the hand-built body, flap, mouthpiece, side panel, bottom and chain.
+   The glow, LED, edge lights, side screen, color swatches and chain swing keep working.
+   If the file is missing or fails to load, the hand-built vape simply stays. */
+const MODEL_URL = 'vape.glb';
+new GLTFLoader().load(MODEL_URL, (gltf) => {
+  const root = gltf.scene;
+  const part = (n) => root.getObjectByName(n);
+  const bodyNode = part('body'); if (!bodyNode) return;
+  // scale + centre it so its body matches the hand-built body (W x H x D)
+  const bb = new THREE.Box3().setFromObject(bodyNode), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  const s = W / size.x;
+  root.scale.setScalar(s);
+  root.position.set(-c.x * s, -c.y * s, -c.z * s);
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; } });
+  // body + quilted flap share the swatch material, so the color buttons still recolor it
+  [bodyNode, part('flap')].forEach((n) => n && n.traverse((o) => { if (o.isMesh) o.material = bodyMat; }));
+  // mouthpiece: the same clear aqua plastic as before (cheaper than the file's glass), LED ring moved under it
+  const mp = part('mouthpiece');
+  if (mp) {
+    const mpMat = new THREE.MeshPhysicalMaterial({
+      color: CONFIG.colors.mouthpiece, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.86,
+      clearcoat: 1, clearcoatRoughness: 0.05, ior: 1.5, specularIntensity: 1, envMapIntensity: 1.4,
+    });
+    mp.traverse((o) => { if (o.isMesh) { o.material = mpMat; o.renderOrder = 2; } });
+    const mb = new THREE.Box3().setFromObject(mp), mc = mb.getCenter(new THREE.Vector3());
+    mouthGroup.position.set((mc.x - c.x) * s, (mb.min.y - c.y) * s, (mc.z - c.z) * s);
+    const r = (mb.max.x - mb.min.x) * s / 2;            // fit the LED ring to the new mouthpiece base
+    mouthGroup.scale.set(r / 0.205, 1, ((mb.max.z - mb.min.z) * s / 2) / 0.205);
+  }
+  // hide the hand-built parts (keep the LED, edge lights, side screen, hit box)
+  vape.children.forEach((o) => { if (o !== mouthGroup && o !== chainPivot && o !== hitBox && !keepParts.has(o)) o.visible = false; });
+  mouthGroup.children.forEach((o) => { if (o.isMesh && o !== led) o.visible = false; });
+  chainPivot.children.forEach((o) => { o.visible = false; });
+  vape.add(root);
+  // the chain still swings: move it onto the swinging hinge
+  const ch = part('chain');
+  if (ch) { vape.updateMatrixWorld(true); chainPivot.attach(ch); }
+}, undefined, (e) => console.warn('vape.glb not loaded, keeping the hand-built vape', e));
 
 /* =====================================================================
    Vapor particles
