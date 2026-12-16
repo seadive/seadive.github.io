@@ -1093,6 +1093,133 @@ mouthGroup.add(ledLight);
   vape.add(usb);
 }
 
+// --- Right side: a glowing digital screen (Geek Bar style) set into the side panel.
+// Drawn on a canvas: battery + puff counter on top, a spinning heart "planet" in the middle,
+// juice % + drop on the bottom, inside a neon pink-to-orange frame. Brightens while you take a hit.
+const sideScreen = (() => {
+  const SW = 0.27, SH = 0.7, SY = -0.11;            // size on the panel (depth x height) and centre height
+  const cv = document.createElement('canvas');
+  cv.width = 168; cv.height = Math.round(168 * SH / SW);
+  const g = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), mat);
+  screen.rotation.y = Math.PI / 2;                   // face out of the right side (+x)
+  screen.position.set(W / 2 + 0.0085, SY, 0);
+  vape.add(screen);
+  // soft neon halo around the screen that blooms during a hit
+  const haloMat = new THREE.MeshBasicMaterial({ color: 0xff6fb5, transparent: true, opacity: 0.12,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, map: (() => {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+      const x = c.getContext('2d'), gr = x.createRadialGradient(32, 64, 10, 32, 64, 64);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      x.scale(1, 2); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      const t = new THREE.CanvasTexture(c); return t;
+    })() });
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(SW * 1.9, SH * 1.3), haloMat);
+  halo.rotation.y = Math.PI / 2;
+  halo.position.set(W / 2 + 0.011, SY, 0);
+  vape.add(halo);
+  const glowLight = new THREE.PointLight(0xff7ab8, 0, 1.2, 2);
+  glowLight.position.set(W / 2 + 0.25, SY, 0);
+  vape.add(glowLight);
+
+  // 7-segment digit (a..g), drawn as rounded bars
+  const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+  function digit(n, x, y, w, h, on, off) {
+    const t = w * 0.2, segs = SEG[n];
+    const bars = {
+      a: [x + t * 0.6, y, w - t * 1.2, t], g: [x + t * 0.6, y + h / 2 - t / 2, w - t * 1.2, t], d: [x + t * 0.6, y + h - t, w - t * 1.2, t],
+      f: [x, y + t * 0.6, t, h / 2 - t * 0.9], b: [x + w - t, y + t * 0.6, t, h / 2 - t * 0.9],
+      e: [x, y + h / 2 + t * 0.3, t, h / 2 - t * 0.9], c: [x + w - t, y + h / 2 + t * 0.3, t, h / 2 - t * 0.9],
+    };
+    for (const k in bars) {
+      g.fillStyle = segs.includes(k) ? on : off;
+      const [bx, by, bw, bh] = bars[k]; g.beginPath(); g.roundRect(bx, by, bw, bh, t / 2); g.fill();
+    }
+  }
+  function heart(cx, cy, r) {
+    g.beginPath(); g.moveTo(cx, cy + r * 0.9);
+    g.bezierCurveTo(cx - r * 1.3, cy + r * 0.1, cx - r * 1.1, cy - r * 1.0, cx, cy - r * 0.35);
+    g.bezierCurveTo(cx + r * 1.1, cy - r * 1.0, cx + r * 1.3, cy + r * 0.1, cx, cy + r * 0.9); g.fill();
+  }
+  let juice = 100, lastHits = -1, flash = 0, lastDraw = -1;
+  function draw(t, hold, hitsNow) {
+    if (hitsNow !== lastHits) { if (lastHits >= 0 && hitsNow > lastHits) { juice = Math.max(1, juice - 1); flash = 1; } lastHits = hitsNow; }
+    const w = cv.width, h = cv.height, b = 0.55 + 0.45 * Math.max(hold, flash);   // brightness
+    g.clearRect(0, 0, w, h);
+    // glossy black glass
+    const bg = g.createLinearGradient(0, 0, w, 0);
+    bg.addColorStop(0, '#120a12'); bg.addColorStop(0.5, '#1d1220'); bg.addColorStop(1, '#0d070d');
+    g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, w, h, 34); g.fill();
+    // neon frame: pink -> orange, glowing
+    const fr = g.createLinearGradient(0, 0, 0, h);
+    fr.addColorStop(0, '#ff4fa3'); fr.addColorStop(0.5, '#ff9a3c'); fr.addColorStop(1, '#ff4fa3');
+    g.save(); g.shadowColor = '#ff6fb5'; g.shadowBlur = 10 + 14 * b; g.strokeStyle = fr; g.lineWidth = 7; g.globalAlpha = 0.65 + 0.35 * b;
+    g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 28); g.stroke(); g.restore();
+    g.globalAlpha = 1;
+    const cx = w / 2, on = `rgba(140,255,240,${0.55 + 0.45 * b})`, off = 'rgba(140,255,240,.07)';
+    g.save(); g.shadowColor = '#39C5BB'; g.shadowBlur = 8 * b;
+    // battery: segmented arc + bolt
+    const by = 52;
+    for (let i = 0; i < 5; i++) {
+      g.strokeStyle = i < 4 ? `rgba(80,255,170,${0.5 + 0.5 * b})` : 'rgba(80,255,170,.12)'; g.lineWidth = 7;
+      g.beginPath(); g.arc(cx, by, 24, Math.PI * (1.05 + i * 0.18), Math.PI * (1.05 + i * 0.18 + 0.13)); g.stroke();
+    }
+    g.fillStyle = `rgba(255,230,120,${0.6 + 0.4 * b})`;
+    g.beginPath(); g.moveTo(cx + 3, by - 18); g.lineTo(cx - 8, by + 1); g.lineTo(cx, by + 1); g.lineTo(cx - 4, by + 16); g.lineTo(cx + 9, by - 4); g.lineTo(cx + 1, by - 4); g.closePath(); g.fill();
+    // puff counter (top digits)
+    const hd = String(hitsNow % 100).padStart(2, '0');
+    digit(+hd[0], cx - 42, 92, 36, 62, on, off); digit(+hd[1], cx + 6, 92, 36, 62, on, off);
+    g.restore();
+    // middle: heart planet with a spinning ring + sparkles
+    const my = h / 2 + 6, spin = t * (1.2 + 5 * hold);
+    g.save(); g.shadowColor = '#ff5fa2'; g.shadowBlur = 16 * b;
+    g.strokeStyle = `rgba(255,170,60,${0.6 + 0.4 * b})`; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(cx, my - 110); g.lineTo(cx, my - 52); g.moveTo(cx, my + 52); g.lineTo(cx, my + 110); g.stroke();
+    g.fillStyle = `rgba(255,95,162,${0.65 + 0.35 * b})`; heart(cx, my + 2, 24);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(cx - 10, my - 8, 5, 3, -0.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = `rgba(255,190,80,${0.7 + 0.3 * b})`; g.lineWidth = 3.5;
+    g.beginPath(); g.ellipse(cx, my, 46, 11, Math.sin(spin) * 0.35, 0, Math.PI * 2); g.stroke();
+    for (let i = 0; i < 4; i++) {          // twinkling stars up and down the line
+      const sy = my + (i < 2 ? -1 : 1) * (70 + (i % 2) * 28), tw = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7);
+      g.fillStyle = `rgba(255,${200 + 40 * (i % 2)},120,${(0.35 + 0.65 * tw) * (0.6 + 0.4 * b)})`;
+      g.beginPath(); g.moveTo(cx, sy - 8); g.lineTo(cx + 3, sy - 2); g.lineTo(cx + 8, sy); g.lineTo(cx + 3, sy + 2); g.lineTo(cx, sy + 8); g.lineTo(cx - 3, sy + 2); g.lineTo(cx - 8, sy); g.lineTo(cx - 3, sy - 2); g.closePath(); g.fill();
+    }
+    g.restore();
+    // juice % (bottom digits) + drop icon
+    g.save(); g.shadowColor = '#39C5BB'; g.shadowBlur = 8 * b;
+    const jd = String(Math.min(99, juice)).padStart(2, '0');
+    digit(+jd[0], cx - 42, h - 172, 36, 62, on, off); digit(+jd[1], cx + 6, h - 172, 36, 62, on, off);
+    const dy = h - 66;
+    for (let i = 0; i < 5; i++) {
+      g.strokeStyle = i < Math.ceil(juice / 20) ? `rgba(80,255,170,${0.5 + 0.5 * b})` : 'rgba(80,255,170,.12)'; g.lineWidth = 7;
+      g.beginPath(); g.arc(cx, dy, 24, Math.PI * (0.05 + i * 0.18), Math.PI * (0.05 + i * 0.18 + 0.13)); g.stroke();
+    }
+    g.fillStyle = `rgba(120,255,200,${0.6 + 0.4 * b})`;
+    g.beginPath(); g.moveTo(cx, dy - 16); g.bezierCurveTo(cx + 12, dy - 2, cx + 11, dy + 12, cx, dy + 12); g.bezierCurveTo(cx - 11, dy + 12, cx - 12, dy - 2, cx, dy - 16); g.fill();
+    g.restore();
+    // glass glint
+    const gl = g.createLinearGradient(0, 0, w, h * 0.3);
+    gl.addColorStop(0, 'rgba(255,255,255,.13)'); gl.addColorStop(0.45, 'rgba(255,255,255,0)');
+    g.fillStyle = gl; g.beginPath(); g.roundRect(0, 0, w, h, 34); g.fill();
+    tex.needsUpdate = true;
+  }
+  return {
+    update(t, hold, hitsNow) {
+      flash = Math.max(0, flash - 0.02);
+      // redraw ~24 times a second (plenty for the slow idle shimmer), every frame while it's bright
+      if (hold < 0.02 && flash <= 0 && t - lastDraw < 1 / 24 && hitsNow === lastHits) return;
+      lastDraw = t;
+      draw(t, hold, hitsNow);
+      haloMat.opacity = 0.1 + 0.4 * Math.max(hold, flash);
+      glowLight.intensity = 0.6 * Math.max(hold, flash);
+    },
+  };
+})();
+
 // --- Bottom: stadium-shaped mint inset with vent slots
 {
   const bw = 0.62, bd = 0.24;
@@ -1746,6 +1873,7 @@ function tick(dt) {
   ledMat.emissiveIntensity = L.idleGlow + (L.holdGlow - L.idleGlow) * holdAmt * flicker;
   ledGlow.material.opacity = 0.15 * L.idleGlow + 0.85 * holdAmt * flicker;
   ledLight.intensity = L.lightIntensity * holdAmt * flicker;
+  sideScreen.update(t, holdAmt, hits);
   for (const edge of edgeLights) {
     edge.lens.emissiveIntensity = .08 + 2.2 * holdAmt * flicker;
     edge.halo.opacity = .38 * holdAmt * flicker;
@@ -2131,19 +2259,30 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   let master = null;
   const audio = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); if (!master) { master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); } return ctx; };
   const rand = (a, b) => a + Math.random() * (b - a);
+  // Each game run plays through its own bus, so closing the game (or restarting it) cuts every
+  // sound that was already scheduled, like Beat Tap's whole backing track.
+  let bus = null;
+  const out = () => bus || master;
+  function killBus() {
+    if (!bus) return;
+    const old = bus, t = ctx.currentTime; bus = null;
+    try { old.gain.setValueAtTime(old.gain.value, t); old.gain.linearRampToValueAtTime(0, t + 0.06); } catch (_) {}
+    setTimeout(() => { try { old.disconnect(); } catch (_) {} }, 120);
+  }
+  function newBus() { const c = audio(); killBus(); bus = c.createGain(); bus.connect(master); return bus; }
 
   // Little synth voices
   function tone(t, freq, dur, type = 'triangle', vol = 0.18) {
     const c = audio(), o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g).connect(out()); o.start(t); o.stop(t + dur + 0.05);
   }
   function kick(t) {
     const c = audio(), o = c.createOscillator(), g = c.createGain();
     o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
     g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-    o.connect(g).connect(master); o.start(t); o.stop(t + 0.2);
+    o.connect(g).connect(out()); o.start(t); o.stop(t + 0.2);
   }
   let noiseBuf = null;
   function noise(t, dur, freq, vol, type = 'highpass') {
@@ -2152,7 +2291,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const s = c.createBufferSource(); s.buffer = noiseBuf;
     const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq;
     const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + 0.02);
+    s.connect(f).connect(g).connect(out()); s.start(t); s.stop(t + dur + 0.02);
   }
 
   function achievement(text) {
@@ -2196,6 +2335,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const api = { ov, cv, g, W, H, info: ov.querySelector('.info'), onClose: null };
     const close = () => {
       if (api.onClose) api.onClose();
+      killBus();
       ov.remove(); open = false;
       try { if (tvWasOn && soundOn()) p.unMute(); } catch (_) {}
     };
@@ -2238,6 +2378,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
     function start() {
       const c = audio();
+      newBus();   // a fresh bus each run: "play again" stops the old backing track
       const spb = 60 / BEAT.bpm;
       const t0 = c.currentTime + 0.25 + 4 * spb; // count-in of 4 beats
       const lat = (c.outputLatency || c.baseLatency || 0);
@@ -4482,7 +4623,10 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
      PAGE 2: the page scrolls (desktop + phones) down to more windows.
      ===================================================================== */
   #page2 { display: none; }
-  html.scrollpage, html.scrollpage body { height: auto; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
+  /* only <html> scrolls. If <body> is a scroll box too (overflow other than visible) it catches the mouse wheel,
+     can't move, and overscroll-behavior: none stops the wheel passing on to the page, so the wheel "dies". */
+  html.scrollpage { height: auto; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
+  html.scrollpage body { height: auto; overflow: visible; touch-action: pan-y; }
   html.scrollpage canvas#scene { touch-action: pan-y; }
   html.scrollpage #y2k .marq { visibility: hidden; }
   html.scrollpage #page2 { display: block; position: relative; z-index: 9; margin-top: calc(100vh - 18px - env(safe-area-inset-bottom));
