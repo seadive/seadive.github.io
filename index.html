@@ -6196,7 +6196,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
      ===================================================================== -->
 <style>
   #room .pcscreen { position: absolute; z-index: 2; pointer-events: none; overflow: hidden; background: #000; border-radius: 9% / 11%;
-    clip-path: polygon(8% 0, 99% 0, 93.5% 100%, 0 100%); opacity: 0; transition: opacity .6s; }
+    clip-path: polygon(8% 0, 99% 0, 93.5% 100%, 0 100%); opacity: 0; transition: opacity .15s; }
+  #room .pcscreen.on { transition: opacity .6s; }
   #room .pcscreen.on { opacity: 1; }
   /* the player is made at a normal size (YouTube won't play in very tiny frames) and shrunk to fit the monitor;
      the extra height keeps YouTube's title strip out of view */
@@ -6246,20 +6247,22 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       if (location.protocol.startsWith('http')) vars.origin = location.origin;
       mini = new YT.Player('pcPlayer', { videoId: id, playerVars: vars, events: {
         onReady: (e) => { ready = true; e.target.mute(); sync(); },
-        onStateChange: (e) => { if (e.data === YT.PlayerState.PLAYING) box.classList.add('on'); },
+        onStateChange: (e) => { if (e.data === YT.PlayerState.PLAYING) box.classList.add('on'); else if (e.data !== YT.PlayerState.BUFFERING) box.classList.remove('on'); },
       } });
       return;
     }
     if (!ready) return;
     try {
       mini.mute();                                       // always silent: the TV has the sound
-      if (id !== curId) { curId = id; mini.loadVideoById(id, t); return; }
+      if (id !== curId) { curId = id; box.classList.remove('on'); mini.loadVideoById(id, t); return; }
       if (ms === YT.PlayerState.PLAYING) {
         if (st(mini) !== YT.PlayerState.PLAYING) mini.playVideo();
         if (Math.abs(mini.getCurrentTime() - t) > 1.5) mini.seekTo(t + 0.4, true);
       } else if (ms === YT.PlayerState.PAUSED && st(mini) === YT.PlayerState.PLAYING) mini.pauseVideo();
+      else if (ms === YT.PlayerState.BUFFERING && st(mini) !== YT.PlayerState.PLAYING) mini.playVideo();
+      // only show the little screen while it's really playing: a paused/loading YouTube player shows its big play button
       const s = st(mini);
-      box.classList.toggle('on', s === YT.PlayerState.PLAYING || s === YT.PlayerState.PAUSED || s === YT.PlayerState.BUFFERING);
+      box.classList.toggle('on', s === YT.PlayerState.PLAYING || (s === YT.PlayerState.BUFFERING && box.classList.contains('on')));
     } catch (_) {}
   }
   setInterval(sync, 1500);
