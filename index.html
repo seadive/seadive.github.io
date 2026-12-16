@@ -3562,7 +3562,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status.compact .rows > div { flex: 0 0 auto; }
   #status.compact .rows .st { flex: 1 1 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #status.compact .rows .st::after { content: none; }
-  #status.compact .rows .l { display: inline-block; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+  #status.compact .rows .l { display: inline; }
+  /* phones: icons instead of the "mood:" / "listening:" words, so the whole song/stream name fits */
+  #status.compact .rows b { display: none; }
+  #status.compact .rows .m::before { content: "♡ "; color: #ff5fa2; }
+  #status.compact .rows .l::before { content: "♪ "; color: #d63a86; }
+  #status.compact.one .rows > div:not(.st) { flex-shrink: 0; }
   #status.compact .upd, #status.compact.notod .tod { display: none; }
   #status.compact .tod { padding: 0 7px 3px; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #status .tod { font-size: 8px; color: #1a7d76; padding: 0 8px 1px; white-space: nowrap; overflow: hidden; }
