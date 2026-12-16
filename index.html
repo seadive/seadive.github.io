@@ -1461,6 +1461,9 @@ new GLTFLoader().load(MODEL_URL, (gltf) => {
     ch.visible = false;
     rope = makeRope(silver, ribbon);
   }
+  // the model changes the vape's outline, so lay the icons/away msg out again (and once more after the chain settles)
+  window.vapeSim.modelReady = true;
+  [100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t));
 }, undefined, (e) => console.warn('vape.glb not loaded, keeping the hand-built vape', e));
 
 /* =====================================================================
@@ -2097,7 +2100,7 @@ window.vapeSim = {
     camera.updateMatrixWorld();
     let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
     const add = () => { v.project(camera); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); };
-    vape.traverse((o) => {
+    vape.traverseVisible((o) => {   // skips hidden groups too (e.g. the model's stiff chain), so they don't count
       if (!o.isMesh || o === hitBox || !o.material || o.material.visible === false || !o.visible) return;
       const pos = o.geometry.attributes.position;
       if (!pos) return;
@@ -3858,7 +3861,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status { position: absolute; left: 0; top: 0; width: 214px; font: 11px/1.35 var(--pix-font); color: #3d2a35;
     background: #fdf6fa; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 0 0 0 1px #b88aa2, 4px 4px 0 rgba(214,58,134,.35);
     animation: statusFloat 4.6s ease-in-out infinite alternate; visibility: hidden; }
-  #status.ready { visibility: visible; }
+  #status.ready.placed { visibility: visible; }   /* shown only once the layout has put it in its spot */
   @keyframes statusFloat { from { translate: 0 0; } to { translate: 0 -5px; } }
   #status .bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 6px; color: #fff; font-size: 9px;
     background: linear-gradient(90deg, #ff5fa2, #39C5BB); }
@@ -4482,6 +4485,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   [ICON_ROW, ICON_GRID, ICON_COL].forEach((a) => { const f = a.setup; a.setup = () => { noLabels(false); f(); }; });
 
   function layout() {
+    // wait for the 3D vape (start() below gives up after 5s), so nothing gets placed where the vape will be
+    if (!(window.vapeSim && window.vapeSim.getVapeRect) && !gaveUp) return;
     if (window.y2kTweets) window.y2kTweets.mount(phoneLayout());
     const obs = obstacles();
     const R = (sel) => rectOf($(sel));
@@ -4503,6 +4508,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
           (w, h) => hi && ({ x: hi.left - w - 14, y: hi.top + 6 }),
         ], [1, 0.85, 0.72], obs);
         if (st) obs.push(st);
+        sb.classList.add('placed');
       }
       // journal: next to the away message, else by the TV, else between vape and Miku
       const jEl = journalEl();
@@ -4584,7 +4590,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         }
       }
     } else {
-      const below = hi ? hi.bottom + 8 : H * 0.4;
+      let below = hi ? hi.bottom + 8 : H * 0.4;
       const sb = statusBox();
       if (sb && sb.classList.contains('ready')) {
         // phones: a slim strip in the gap between the TV and the slogan
@@ -4597,6 +4603,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
           (w, h) => v && ({ x: W / 2 - w / 2, y: v.top - h - 6 }),
         ], [1, 0.9, 0.8, 0.72, 0.64], obs);
         if (st) obs.push(st);
+        if (st && st.bottom + 8 > below) below = st.bottom + 8;   // the pet and flip phone start under the away msg
+        sb.classList.add('placed');
       }
       const pt = place(pet, [PLAIN], [
         (w, h) => ({ x: 4, y: below }),
@@ -4604,22 +4612,14 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         (w, h) => ({ x: W - w - 4, y: below }),
       ], [1, 0.85, 0.7], obs);
       if (pt) obs.push(pt);
+      // the flip phone tries the right side first (a bit smaller if it must), so the left column stays free for the icons
       const ph = place(phone, [PLAIN], [
         (w, h) => ({ x: W - w - 8, y: below + 4 }),
         (w, h) => v && ({ x: W - w - 8, y: v.top }),
+      ], [1, 0.85, 0.7, 0.6], obs, true) || place(phone, [PLAIN], [
         (w, h) => pt && ({ x: 6, y: pt.bottom + 8 }),
       ], [1, 0.85, 0.7], obs);
       if (ph) obs.push(ph);
-      const jEl = journalEl();
-      if (jEl) {
-        const jr = place(jEl, [PLAIN], [
-          (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 14 }),
-          (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
-          (w, h) => v && ({ x: W - w - 4, y: v.top }),
-          (w, h) => v && ({ x: 4, y: v.top }),
-        ], [1, 0.85, 0.72], obs);
-        if (jr) obs.push(jr);
-      }
       const ic = place(icons, [ICON_COL, ICON_COL_NL, ICON_GRID_NL, ICON_ROW_NL], [
         (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
         (w, h) => ph && ({ x: W - w - 4, y: ph.bottom + 8 }),
@@ -4631,6 +4631,17 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         (w, h) => v && ({ x: 4, y: v.top }),
       ], [1, 0.85, 0.72, 0.6], obs);
       if (ic) obs.push(ic);
+      // the little diary goes after the icons, so it never takes their spot
+      const jEl = journalEl();
+      if (jEl) {
+        const jr = place(jEl, [PLAIN], [
+          (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 14 }),
+          (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
+          (w, h) => v && ({ x: W - w - 4, y: v.top }),
+          (w, h) => v && ({ x: 4, y: v.top }),
+        ], [1, 0.85, 0.72], obs);
+        if (jr) obs.push(jr);
+      }
       const rm = place(remote, [PLAIN], [
         (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 20 }),
         (w, h) => v && ({ x: W - w - 6, y: v.top }),
@@ -4651,14 +4662,19 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
 
   // run once the 3D vape is ready, then again whenever the window changes size
-  let tries = 0;
+  let tries = 0, gaveUp = false;
   (function start() {
     if (!(window.vapeSim && window.vapeSim.getVapeRect) && tries++ < 50) return setTimeout(start, 100);
+    gaveUp = true;
     setTimeout(layout, 300);
     setTimeout(layout, 2500);   // once more after everything has settled
+    setTimeout(layout, 6000);   // slow phone connections: the vape model can arrive late
   })();
   let rt = 0;
-  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 250); });
+  const soon = () => { clearTimeout(rt); rt = setTimeout(layout, 250); };
+  addEventListener('resize', soon);
+  // in-app browsers (X, Instagram) and iPhone toolbars change the visible height without a window resize
+  if (window.visualViewport) visualViewport.addEventListener('resize', soon);
   addEventListener('orientationchange', () => setTimeout(layout, 400));
   // Miku and the fonts can finish loading after the first layout and change sizes, so lay out again then
   const mikuImg = document.getElementById('miku');
