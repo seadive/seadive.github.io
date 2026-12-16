@@ -1545,7 +1545,7 @@ function playlistId(v) {
 window.onYouTubeIframeAPIReady = () => {
   const vars = {
     listType: 'playlist', list: playlistId(CONFIG.tv.youtubePlaylist),
-    playsinline: 1, controls: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 1,   // YouTube's own controls: hidden on the little TV, usable in the big tv.exe window
+    playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 1,   // no YouTube buttons on the video; the tv.exe window has its own (⛶ = full screen)
     loop: CONFIG.tv.loop ? 1 : 0,
   };
   if (location.protocol.startsWith('http')) vars.origin = location.origin;
@@ -2424,6 +2424,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         if (b > 8 && b < BEAT.beats - 2 && Math.random() < 0.12 + busy * 0.35) notes.push({ t: tb + spb / 2, hit: false, col: '#b07cff' });
       }
       if (soundOn()) for (let i = 0; i < 4; i++) tone(t0 - (4 - i) * spb, i === 3 ? 1046.5 : 784, 0.08, 'square', 0.06); // count-in
+      if (window.y2kBoard) window.y2kBoard.clear(win.ov.querySelector('.game-win'));
       state = { t0, spb, lat, notes, score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0, pops: [], end: t0 + BEAT.beats * spb + 0.6, done: false, shake: 0 };
       info.textContent = `best: ${best()}`;
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
@@ -2498,10 +2499,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       info.textContent = `best: ${Math.max(prev, state.score)}`;
       if (state.miss === 0 && state.perfect + state.good > 10) unlockOnce('beat-fc', 'beat tap: full combo ✧ rhythm idol');
       else if (state.score >= 4000) unlockOnce('beat-4000', 'beat tap: 4000+ points ♪');
+      const sc = state.score; setTimeout(() => { if (state && state.done && state.score === sc && window.y2kBoard) window.y2kBoard.show(win.ov.querySelector('.game-win'), cv, 'beat', sc); }, 1400);
     }
 
     cv.addEventListener('pointerdown', (e) => { e.preventDefault(); judge(); });
-    const onKey = (e) => { if (e.repeat) return; if (e.key === 'Escape') return; e.preventDefault(); judge(); };
+    const onKey = (e) => { if (e.repeat || e.target.closest && e.target.closest('input')) return; if (e.key === 'Escape') return; e.preventDefault(); judge(); };
     window.addEventListener('keydown', onKey, true);
     win.onClose = () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey, true); if (state) state.done = true; };
     win.again.onclick = start;
@@ -2521,6 +2523,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const best = () => store.get('vapeSimBestPop', 0);
 
     function start() {
+      if (window.y2kBoard) window.y2kBoard.clear(win.ov.querySelector('.game-win'));
       state = { bubbles: [], bits: [], score: 0, pops: 0, time: POP.seconds, spawn: 0, done: false, streak: 0 };
       info.textContent = `best: ${best()}`;
       last = performance.now();
@@ -2583,6 +2586,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       label(g, `best ${Math.max(prev, state.score)}`, W / 2, H * 0.78, 15, '#8a6f7d');
       info.textContent = `best: ${Math.max(prev, state.score)}`;
       if (state.score >= 50) unlockOnce('pop-50', 'sparkle pop: 50+ points ✧ bubble queen');
+      const sc = state.score; setTimeout(() => { if (state && state.done && state.score === sc && window.y2kBoard) window.y2kBoard.show(win.ov.querySelector('.game-win'), cv, 'pop', sc); }, 1400);
     }
     cv.addEventListener('pointerdown', (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); tap(e.clientX - r.left, e.clientY - r.top); });
     win.onClose = () => { cancelAnimationFrame(raf); if (state) state.done = true; };
@@ -2591,6 +2595,118 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
 
   window.y2kGames = { beatTap, sparklePop };
+})();
+</script>
+
+<!-- =====================================================================
+     LEADERBOARDS: shared top 10 for each minigame, stored in a free Supabase table.
+     After a round, a little panel shows the top 10 and asks if you want to add yourself (optional).
+     Paste your Supabase Project URL + publishable (or anon) key below; leave them empty to turn it all off.
+     ===================================================================== -->
+<style>
+  .lb { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; box-sizing: border-box; overflow: auto;
+    background: linear-gradient(180deg, rgba(255,240,247,.97), rgba(226,250,247,.97)); font: 11px var(--pix-font); color: #3d2a35; animation: lbIn .3s ease-out; }
+  @keyframes lbIn { from { opacity: 0; transform: translateY(8px); } }
+  .lb h4 { margin: 0; font: 700 15px var(--y2k-font); color: #d63a86; text-align: center; text-shadow: 0 1px 0 #fff; }
+  .lb .you { text-align: center; color: #1fa89f; }
+  .lb .add { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; align-items: center; }
+  .lb .add input { width: 9.5em; padding: 4px 6px; font: 12px var(--pix-font); color: #3d2a35; background: #fff; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; outline: none; }
+  .lb .add input:focus { box-shadow: 0 0 0 2px #ff9cc6; }
+  .lb .ok { margin: 0; }
+  .lb ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .lb li { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 6px; align-items: center; padding: 3px 6px; background: rgba(255,255,255,.7); border: 1px solid #f3cfe0; border-radius: 4px; }
+  .lb li:nth-child(1) { background: linear-gradient(90deg, #fff3b8, #fff); border-color: #f1d36b; }
+  .lb li:nth-child(2) { background: linear-gradient(90deg, #eef0f6, #fff); border-color: #c9cad6; }
+  .lb li:nth-child(3) { background: linear-gradient(90deg, #ffe0cf, #fff); border-color: #eab595; }
+  .lb li.me { outline: 2px solid #39C5BB; }
+  .lb li b { color: #d63a86; text-align: right; }
+  .lb li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb .note { text-align: center; color: #8a6f7d; }
+  .lb .note b { color: #d63a86; }
+  .lb .x { position: absolute; top: 6px; right: 8px; cursor: pointer; color: #8a6f7d; font-size: 13px; }
+  .lb .row2 { display: flex; justify-content: center; gap: 8px; }
+</style>
+<script>
+(() => {
+  const LEADERBOARD = {
+    url: '',     // e.g. 'https://abcdefgh.supabase.co'
+    key: '',     // Project Settings > API Keys: the publishable key (sb_publishable_...) or the legacy anon key
+  };
+  const NAMES = { beat: 'beat tap', pop: 'sparkle pop', snake: 'leek snake' };
+  const on = () => !!(LEADERBOARD.url && LEADERBOARD.key);
+  const headers = () => {
+    const h = { apikey: LEADERBOARD.key, 'Content-Type': 'application/json' };
+    if (LEADERBOARD.key.startsWith('eyJ')) h.Authorization = 'Bearer ' + LEADERBOARD.key;   // legacy anon keys
+    return h;
+  };
+  const base = () => LEADERBOARD.url.replace(/\/+$/, '') + '/rest/v1/scores';
+  function top10(game) {
+    return fetch(`${base()}?select=name,score&game=eq.${game}&order=score.desc,created_at.asc&limit=10`, { headers: headers() })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+  }
+  function submit(game, name, score) {
+    return fetch(base(), { method: 'POST', headers: { ...headers(), Prefer: 'return=minimal' }, body: JSON.stringify({ game, name, score }) })
+      .then((r) => (r.ok ? true : Promise.reject(r.status)));
+  }
+  // keep names short + friendly
+  const BAD = /(n[i1]gg|f[a@]gg?[o0]t|r[e3]t[a@]rd|kys|wh[o0]re|sl[u]t|c[u]nt|r[a@]pe|h[i1]tl[e3]r|n[a@]z[i1])/i;
+  function cleanName(s) {
+    s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    return BAD.test(s.replace(/[\s._-]/g, '')) ? '' : s;
+  }
+  const savedName = () => { try { return localStorage.getItem('seadiveLbName') || ''; } catch (_) { return ''; } };
+
+  // host: the element that holds the canvas; canvas: where the panel sits on top of
+  function show(host, canvas, game, score, opts = {}) {
+    if (!on() || !host || !canvas || !host.isConnected) return;
+    clear(host);
+    const p = document.createElement('div');
+    p.className = 'lb';
+    Object.assign(p.style, { left: canvas.offsetLeft + 'px', top: canvas.offsetTop + 'px', width: canvas.offsetWidth + 'px', height: canvas.offsetHeight + 'px' });
+    p.innerHTML = `<span class="x" title="see my results">✕</span><h4>🏆 ${NAMES[game]} top 10 🏆</h4>
+      ${score > 0 ? `<div class="you">your score: ${score}</div>
+      <div class="add">${savedName() ? `<span class="note">as <b class="nm"></b></span>` : '<input maxlength="12" placeholder="pick a username ♡" aria-label="username">'}<button class="ok" data-a="add">add me ♡</button><button class="ok" data-a="skip">no thanks</button></div>` : ''}
+      <ol><li><span></span><span>loading…</span><b></b></li></ol>
+      ${opts.again ? '<div class="row2"><button class="ok" data-a="again">play again</button></div>' : ''}`;
+    ['pointerdown', 'click', 'touchstart', 'keydown'].forEach((t) => p.addEventListener(t, (e) => e.stopPropagation()));
+    host.appendChild(p);
+    const ol = p.querySelector('ol'), input = p.querySelector('input'), addBtn = p.querySelector('[data-a="add"]');
+    const nm = p.querySelector('.nm'); if (nm) nm.textContent = savedName();
+    let mine = null;
+    function render(rows) {
+      ol.innerHTML = '';
+      if (!rows.length) { ol.innerHTML = '<li><span></span><span>no scores yet, be the first ♡</span><b></b></li>'; return; }
+      let marked = false;
+      rows.forEach((r, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${['👑', '♡', '✧'][i] || '#' + (i + 1)}</span><span></span><b>${r.score | 0}</b>`;
+        li.children[1].textContent = r.name;
+        if (!marked && mine && r.name === mine.name && r.score === mine.score) { li.classList.add('me'); marked = true; }
+        ol.appendChild(li);
+      });
+    }
+    const load = () => top10(game).then(render).catch(() => { ol.innerHTML = '<li><span></span><span>leaderboard is napping, try later ♡</span><b></b></li>'; });
+    load();
+    // the first time, you pick a username; after that this device keeps it and adding is one tap
+    if (addBtn) {
+      const add = () => {
+        const name = input ? cleanName(input.value) : savedName();
+        if (!name) { input.value = ''; input.placeholder = 'pick a nicer name ♡'; input.focus(); return; }
+        try { localStorage.setItem('seadiveLbName', name); } catch (_) {}
+        const row = p.querySelector('.add'); row.innerHTML = '<span class="note">adding…</span>';
+        submit(game, name, score)
+          .then(() => { mine = { name, score }; row.innerHTML = '<span class="note">you\'re on the board ✧</span>'; load(); })
+          .catch(() => { row.innerHTML = '<span class="note">couldn\'t add you, try again later ♡</span>'; });
+      };
+      addBtn.onclick = add;
+      if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+      p.querySelector('[data-a="skip"]').onclick = () => p.querySelector('.add').remove();
+    }
+    p.querySelector('.x').onclick = () => clear(host);
+    const again = p.querySelector('[data-a="again"]'); if (again) again.onclick = () => { clear(host); opts.again(); };
+  }
+  function clear(host) { if (host) host.querySelectorAll('.lb').forEach((x) => x.remove()); }
+  window.y2kBoard = { show, clear, on };
 })();
 </script>
 
@@ -4428,9 +4544,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
      ===================================================================== -->
 <style>
   #tv.big { z-index: 25 !important; transform: none !important; rotate: none !important; translate: none !important; animation: none !important; visibility: hidden; filter: none !important; }
-  #tv.big .tv-screen iframe { visibility: visible; position: fixed !important; right: auto; bottom: auto; opacity: 1 !important; border-radius: 0; z-index: 26; pointer-events: auto !important;
+  #tv.big .tv-screen iframe { visibility: visible; position: fixed !important; right: auto; bottom: auto; opacity: 1 !important; border-radius: 0; z-index: 26; pointer-events: none !important;
     box-shadow: 0 0 0 2px #1a0f1a; }
-  .tvbig-cover { position: fixed; z-index: 26; display: none; background: transparent; cursor: pointer; }
   #tv .tv-screen iframe:fullscreen { clip-path: none !important; }
   #tv.big.anim .tv-screen iframe { transition: left .45s cubic-bezier(.2,.9,.25,1.05), top .45s cubic-bezier(.2,.9,.25,1.05), width .45s cubic-bezier(.2,.9,.25,1.05), height .45s cubic-bezier(.2,.9,.25,1.05), border-radius .45s; }
   .tvbig-ov { position: fixed; inset: 0; z-index: 24; display: grid; place-items: center; background: rgba(40, 12, 30, .55); transition: background-color .35s; }
@@ -4481,11 +4596,10 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = r.height + 'px';
   }
   function targetRect() { const v = ov && ov.querySelector('.vid'); return v && v.getBoundingClientRect(); }
-  // YouTube keeps its controls up for ~3s after the mouse leaves, and that timer lives inside YouTube's frame.
-  // So on computers, the moment the mouse leaves the video we make the frame taller (the video stays put, it's
-  // fit to the width) and clip off the top/bottom strips where YouTube's title + control bar sit.
+  // YouTube's own buttons are switched off (controls: 0), but its title strip can still show at the top,
+  // so the frame is made a bit taller than the window (the video stays put, it's fit to the width)
+  // and the top/bottom strips are clipped off.
   const HIDE_PAD = 110;
-  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
   let uiHidden = false;
   function fitFrame(animate) {
     const f = frameEl(), r = targetRect(); if (!f || !r) return;
@@ -4494,20 +4608,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     placeFrame({ left: r.left, top: r.top - pad, width: r.width, height: r.height + pad * 2 });
     f.style.clipPath = pad ? `inset(${pad}px 0)` : '';
     if (!animate) requestAnimationFrame(() => ov && tvEl.classList.add('anim'));
-  }
-  // While hidden, a see-through cover sits on the video so this page notices the mouse coming back
-  // (once the mouse is inside YouTube's frame, the page itself stops getting mouse moves).
-  let cover = null;
-  function placeCover() {
-    const r = targetRect(); if (!cover || !r) return;
-    Object.assign(cover.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', display: uiHidden ? 'block' : 'none' });
-  }
-  function setUiHidden(h) { if (!ov || !canHover || h === uiHidden) return; uiHidden = h; fitFrame(false); placeCover(); }
-  const onEnter = () => setUiHidden(false), onLeave = () => setUiHidden(true);
-  function onPageMove(e) {            // any mouse move the page sees outside the video = the mouse left it
-    if (!ov || uiHidden) return;
-    const r = targetRect(); if (!r) return;
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) setUiHidden(true);
   }
 
   function refresh() {
@@ -4577,15 +4677,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     tvEl.classList.add('anim');
     placeFrame(target);
     uiHidden = false;
-    if (canHover) {
-      f.addEventListener('mouseenter', onEnter); f.addEventListener('mouseleave', onLeave);
-      cover = document.createElement('div'); cover.className = 'tvbig-cover';
-      cover.addEventListener('pointermove', onEnter); cover.addEventListener('pointerdown', onEnter);
-      document.body.appendChild(cover);
-      addEventListener('pointermove', onPageMove, true);
-      document.documentElement.addEventListener('mouseleave', onLeave);
-      setTimeout(() => { const fr = frameEl(); if (ov && fr && !fr.matches(':hover')) setUiHidden(true); }, 500);   // after the grow
-    }
+    setTimeout(() => { if (ov) { uiHidden = true; fitFrame(false); } }, 500);   // after the grow
     refresh(); timer = setInterval(refresh, 1500);
     return true;
   }
@@ -4633,9 +4725,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     removeEventListener('keydown', onKey, true);
     removeEventListener('resize', onResize);
     const back = tvEl.classList.contains('big') ? startRect : null;
-    { const f = frameEl(); if (f) { f.removeEventListener('mouseenter', onEnter); f.removeEventListener('mouseleave', onLeave); f.style.clipPath = ''; } uiHidden = false;
-      if (cover) { cover.remove(); cover = null; }
-      removeEventListener('pointermove', onPageMove, true); document.documentElement.removeEventListener('mouseleave', onLeave); }
+    { const f = frameEl(); if (f) f.style.clipPath = ''; uiHidden = false; }
     o.classList.add('out');
     const win = o.querySelector('.tvbig');
     if (back) {
@@ -4654,7 +4744,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   function onKey(e) { if (e.key === 'Escape') { if (guideEl()) closeGuide(); else closeBig(); } if (e.code === 'Space' || e.code === 'Enter') e.stopPropagation(); }
   function onResize() {
     if (!ov) return;
-    fitFrame(false); placeCover();
+    fitFrame(false);
   }
   window.y2kBigTV = openBig;
 })();
@@ -5615,7 +5705,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     let snake, dir, next, food, score, dead, timer;
     const DIRS = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
     const place = () => { let p; do { p = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)]; } while (snake.some((s) => s[0] === p[0] && s[1] === p[1])); return p; };
-    function reset() { snake = [[8, 8], [7, 8], [6, 8]]; dir = 'r'; next = 'r'; score = 0; dead = false; food = place(); ov.querySelector('.sc').textContent = 0; ov.querySelector('.msg').textContent = 'arrows / wasd / swipe'; }
+    function reset() { if (window.y2kBoard) window.y2kBoard.clear(ov.querySelector('.snake')); snake = [[8, 8], [7, 8], [6, 8]]; dir = 'r'; next = 'r'; score = 0; dead = false; food = place(); ov.querySelector('.sc').textContent = 0; ov.querySelector('.msg').textContent = 'arrows / wasd / swipe'; }
     function turn(d) { const opp = { u: 'd', d: 'u', l: 'r', r: 'l' }; if (dead) { reset(); return; } if (d !== opp[dir]) next = d; }
     function step() {
       if (dead) return draw();
@@ -5626,6 +5716,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         dead = true;
         if (score > best()) { try { localStorage.setItem('seadiveSnakeBest', score); } catch (_) {} ov.querySelector('.bs').textContent = score; $('.snb').textContent = score; }
         ov.querySelector('.msg').textContent = 'bonk! tap/key to retry';
+        const sc = score; setTimeout(() => { if (dead && score === sc && ov.isConnected && window.y2kBoard) window.y2kBoard.show(ov.querySelector('.snake'), cv, 'snake', sc, { again: reset }); }, 900);
         return draw();
       }
       snake.unshift(h);
@@ -5652,6 +5743,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const onKey = (e) => {
       const m = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }[e.code];
       if (e.key === 'Escape') return close();
+      if (e.target.closest && e.target.closest('input')) return;   // typing a leaderboard name
       if (m || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); turn(m || dir); }
     };
     let sx = 0, sy = 0;
