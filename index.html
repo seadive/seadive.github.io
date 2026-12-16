@@ -1501,6 +1501,85 @@ new GLTFLoader().load(MODEL_URL, (gltf) => {
 }, undefined, (e) => console.warn('vape.glb not loaded, keeping the hand-built vape', e));
 
 /* =====================================================================
+   3D TV (tv.glb, the user's model). Drawn ONCE into its own little canvas behind the
+   existing screen box, so the YouTube player, static, LED and everything else stay exactly
+   where they were. The model's front face lines up with the old TV picture (same 100:62 box),
+   and the camera looks straight ahead (shifted up-left), so the screen stays a perfect
+   rectangle while you still see a bit of the top and side for depth.
+   ===================================================================== */
+(function tv3d() {
+  const tvEl = document.getElementById('tv'), body = tvEl && tvEl.querySelector('.tv-body');
+  if (!body) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'tv3d';
+  let r3;
+  try { r3 = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (_) { return; }
+  r3.toneMapping = THREE.ACESFilmicToneMapping; r3.toneMappingExposure = 1.1; r3.outputColorSpace = THREE.SRGBColorSpace;
+  const sc = new THREE.Scene();
+  function makeEnv() { const pm = new THREE.PMREMGenerator(r3); sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
+  makeEnv();
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-1.5, 2.5, 3); sc.add(key);
+  sc.add(new THREE.HemisphereLight(0xffe6f2, 0xd8a0c0, 0.6));
+  // straight-on orthographic camera: the front face maps 1:1 onto the old TV picture box (x -0.5..0.5, y -0.31..0.31),
+  // so the screen box, LED and layout all line up; the tilt comes from #tv's own CSS rotation (-4deg / -3deg phones)
+  const cam = new THREE.OrthographicCamera(-0.5, 0.5, 0.31, -0.31, 0.01, 10);
+  cam.position.set(0, 0, 3);
+  let model = null, dial = null, dialSpin = 0, frame = { L: -0.5, R: 0.5, B: -0.31, T: 0.31 };
+
+  new GLTFLoader().load('tv.glb', (g) => {
+    model = g.scene;
+    sc.add(model);
+    dial = model.getObjectByName('Channel');
+    // exact outline from the real vertices (aerials on top), plus a hair of margin for the anti-aliased edge
+    const box = new THREE.Box3().setFromObject(model, true), m = 0.01;
+    frame = { L: box.min.x - m, R: box.max.x + m, B: box.min.y - m, T: box.max.y + m };
+    Object.assign(cam, { left: frame.L, right: frame.R, top: frame.T, bottom: frame.B });
+    cam.updateProjectionMatrix();
+    // canvas placement in % of the old TV picture box
+    Object.assign(cv.style, {
+      left: (frame.L + 0.5) * 100 + '%', width: (frame.R - frame.L) * 100 + '%',
+      top: (0.31 - frame.T) / 0.62 * 100 + '%', height: (frame.T - frame.B) / 0.62 * 100 + '%',
+    });
+    body.prepend(cv);
+    tvEl.classList.add('glb');
+    draw();
+    if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(body); else addEventListener('resize', () => draw());
+    if (window.y2kLayout) setTimeout(window.y2kLayout, 50);
+    // each new video: give the channel dial a click-turn
+    new MutationObserver(() => { if (tvEl.classList.contains('switching')) turnDial(); }).observe(tvEl, { attributes: true, attributeFilter: ['class'] });
+  }, undefined, (e) => console.warn('tv.glb not loaded, keeping the TV picture', e));
+
+  let lastKey = '';
+  function draw(force) {
+    if (!model) return;
+    const w = body.clientWidth, h = body.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (!w || !h) return;
+    const k = w + 'x' + h + '@' + dpr;
+    if (k === lastKey && !force) return;
+    lastKey = k;
+    r3.setPixelRatio(dpr);
+    r3.setSize(Math.round(w * (frame.R - frame.L)), Math.round(h * (frame.T - frame.B) / 0.62), false);
+    r3.render(sc, cam);
+  }
+  function turnDial() {
+    if (!dial || dialSpin) return;
+    const from = dial.rotation.z, t0 = performance.now();
+    dialSpin = 1;
+    (function step(now) {
+      const u = Math.min((now - t0) / 380, 1);
+      dial.rotation.z = from - (Math.PI / 3) * (1 - Math.pow(1 - u, 3));
+      r3.render(sc, cam);
+      if (u < 1) requestAnimationFrame(step); else dialSpin = 0;
+    })(t0);
+  }
+  // phones can drop the 3D canvas when memory is low: show the old TV picture until it's back
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); tvEl.classList.remove('glb'); });
+  cv.addEventListener('webglcontextrestored', () => { makeEnv(); tvEl.classList.add('glb'); draw(true); });
+  // zooming the browser / moving to another screen changes sharpness without a resize
+  addEventListener('resize', () => draw());
+})();
+
+/* =====================================================================
    Vapor particles
    ===================================================================== */
 // Wispy smoke textures: fractal noise inside a soft round mask (a few variants for variety)
@@ -4516,9 +4595,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const bottomLimit = () => { const m = document.querySelector('#y2k .marq'); const r = m && m.getBoundingClientRect(); return r && r.height ? r.top : appH() - 18; };
   const hit = (a, b) => a.left < b.right + M && a.right + M > b.left && a.top < b.bottom + M && a.bottom + M > b.top;
 
+  // the TV, including the 3D model's aerials that poke out above the box
+  function tvRect() {
+    const a = rectOf($('#tv')), c = rectOf($('#tv canvas.tv3d'));
+    if (!a || !c || !$('#tv').classList.contains('glb')) return a;
+    return { left: Math.min(a.left, c.left), top: Math.min(a.top, c.top), right: Math.max(a.right, c.right), bottom: Math.max(a.bottom, c.bottom) };
+  }
   function obstacles() {
     const list = [
-      grow(rectOf($('#tv')), 0.03), rectOf($('#y2k .hp-big')), rectOf($('#y2k .hp-mini')), rectOf($('#y2k .made')),
+      grow(tvRect(), 0.03), rectOf($('#y2k .hp-big')), rectOf($('#y2k .hp-mini')), rectOf($('#y2k .made')),
       grow(rectOf($('#y2k .cd')), 0.22), rectOf($('#y2k .hi')), rectOf($('#y2k .blinkie')), rectOf($('#miku'), 0.2, 0.02),
       rectOf($('#swatches')), rectOf($('#mute')), rectOf($('#hits')), rectOf($('#themeBtn')), rectOf($('#hint')),
       rectOf(deco.querySelector('.ring')),
@@ -4600,7 +4685,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     if (window.y2kTweets) window.y2kTweets.mount(phoneLayout());
     const obs = obstacles();
     const R = (sel) => rectOf($(sel));
-    const tv = grow(R('#tv'), 0.03), hi = R('#y2k .hi'), sw = R('#swatches'), mk = rectOf($('#miku'), 0.2);
+    const tv = grow(tvRect(), 0.03), hi = R('#y2k .hi'), sw = R('#swatches'), mk = rectOf($('#miku'), 0.2);
     const v = window.vapeSim && window.vapeSim.getVapeRect && window.vapeSim.getVapeRect();
     const W = innerWidth, H = appH();
 
@@ -5567,6 +5652,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     content: ""; position: absolute; inset: 2%; z-index: -1;
     border-radius: 12% / 18%; box-shadow: 0 7px 12px #b93a7a4d;
   }
+  /* 3D model TV (tv.glb): the canvas replaces the picture and the CSS antennas; the screen box stays on top */
+  #tv .tv-body > canvas.tv3d { position: absolute; z-index: -1; pointer-events: none; filter: drop-shadow(0 8px 10px #b93a7a40); }
+  #tv.glb .tv-body::after, #tv.glb .tv-body::before, #tv.glb .antenna, #tv.glb .tv-feet { display: none; }
+  #tv.glb .tv-screen { width: 67.15%; }   /* meets the model's bezel exactly */
+  /* the model's aerials stand a bit taller than the old ones: nudge the TV down so their tips stay on screen */
+  #tv.glb { top: max(15vh, calc(var(--tv-w) * 0.30)); }
+  @media (max-aspect-ratio: 4/5) { #tv.glb { top: calc(env(safe-area-inset-top) + 20px + var(--tv-w) * 0.30); } }
+  @media (max-width: 600px), (max-aspect-ratio: 4/5) and (max-width: 600px) { #tv.glb { top: calc(env(safe-area-inset-top) + 58px + var(--tv-w) * 0.1); } }
+  @media (max-width: 600px) and (max-height: 759px) { #tv.glb { top: calc(env(safe-area-inset-top) + 54px + var(--tv-w) * 0.1); } }
   #tv .tv-scan { display: none; }
   #tv .tv-glare { display: none; }
   #tv .tv-screen {
