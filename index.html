@@ -177,6 +177,9 @@
     opacity: 0; transition: opacity 0.6s ease; pointer-events: none;
   }
   #tv.on iframe { opacity: 1; }
+  /* on the little TV, the player is taller than the screen so YouTube's title (top) and control bar (bottom)
+     sit just outside it and stay hidden; the video itself is in the middle, so it still fills the screen */
+  #tv:not(.big) .tv-screen iframe { inset: auto; left: 0; top: -64px; width: 100%; height: calc(100% + 128px); }
   /* iPhone fallback: if the browser blocks sound, the TV becomes tappable */
   .tv-tap {
     position: absolute; left: 50%; bottom: 8%; translate: -50% 0; z-index: 2;
@@ -1542,7 +1545,7 @@ function playlistId(v) {
 window.onYouTubeIframeAPIReady = () => {
   const vars = {
     listType: 'playlist', list: playlistId(CONFIG.tv.youtubePlaylist),
-    playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0,
+    playsinline: 1, controls: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 1,   // YouTube's own controls: hidden on the little TV, usable in the big tv.exe window
     loop: CONFIG.tv.loop ? 1 : 0,
   };
   if (location.protocol.startsWith('http')) vars.origin = location.origin;
@@ -1552,7 +1555,8 @@ window.onYouTubeIframeAPIReady = () => {
   const frame = document.createElement('iframe');
   frame.id = 'ytPlayer';
   frame.src = 'https://www.youtube.com/embed/videoseries?' + params.toString();
-  frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.title = 'TV';
   document.getElementById('ytPlayer').replaceWith(frame);
@@ -4424,7 +4428,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
      ===================================================================== -->
 <style>
   #tv.big { z-index: 25 !important; transform: none !important; rotate: none !important; translate: none !important; animation: none !important; visibility: hidden; filter: none !important; }
-  #tv.big .tv-screen iframe { visibility: visible; position: fixed !important; right: auto; bottom: auto; opacity: 1 !important; border-radius: 0; z-index: 26;
+  #tv.big .tv-screen iframe { visibility: visible; position: fixed !important; right: auto; bottom: auto; opacity: 1 !important; border-radius: 0; z-index: 26; pointer-events: auto !important;
     box-shadow: 0 0 0 2px #1a0f1a; }
   #tv.big.anim .tv-screen iframe { transition: left .45s cubic-bezier(.2,.9,.25,1.05), top .45s cubic-bezier(.2,.9,.25,1.05), width .45s cubic-bezier(.2,.9,.25,1.05), height .45s cubic-bezier(.2,.9,.25,1.05), border-radius .45s; }
   .tvbig-ov { position: fixed; inset: 0; z-index: 24; display: grid; place-items: center; background: rgba(40, 12, 30, .55); transition: background-color .35s; }
@@ -4494,7 +4498,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ov.className = 'tvbig-ov out';
     ov.innerHTML = `<div class="win98 tvbig"><div class="bar"><span>tv.exe ♡</span><b>×</b></div><div class="vid"></div>
       <div class="ctl"><button class="ok" data-k="prev" title="previous channel">◂ CH</button><span class="ch"></span><button class="ok" data-k="next" title="next channel">CH ▸</button>
-      <button class="ok" data-k="pwr" title="pause / play">❚❚</button><button class="ok" data-k="shuf" title="random">✦</button><button class="ok" data-k="mute" title="mute">♪</button><button class="ok" data-k="guide" title="all channels">▦ channels</button>
+      <button class="ok" data-k="pwr" title="pause / play">❚❚</button><button class="ok" data-k="shuf" title="random">✦</button><button class="ok" data-k="mute" title="mute">♪</button><button class="ok" data-k="guide" title="all channels">▦ channels</button><button class="ok" data-k="full" title="full screen">⛶</button>
       <label class="vol" title="TV volume"><span>🔈</span><input type="range" min="0" max="100" step="1" aria-label="TV volume"><b></b></label></div></div>`;
     document.body.appendChild(ov);
     const win = ov.querySelector('.tvbig');
@@ -4519,6 +4523,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       else if (k === 'shuf') { const c = tv.count || 15; let n; do { n = Math.floor(Math.random() * c); } while (c > 1 && n === tv.channel); tv.tuneTo(n); }
       else if (k === 'mute') { if (tv.tvMuted) tv.unmuteTV(); else document.getElementById('mute').click(); }
       else if (k === 'guide') { toggleGuide(); return; }
+      else if (k === 'full') {                 // full screen the video itself (YouTube's own ⛶ button works too)
+        const f = frameEl(); if (!f) return;
+        try { (f.requestFullscreen || f.webkitRequestFullscreen || f.webkitEnterFullscreen).call(f); } catch (_) {}
+        return;
+      }
       setTimeout(refresh, 300);
     });
     addEventListener('keydown', onKey, true);
