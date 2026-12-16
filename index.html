@@ -1953,61 +1953,71 @@ function hitAt(x, y) {
 }
 /* Hold + drag on the vape spins it around in place (mouse or finger); a quick tap still takes a hit.
    The hit now fires when you let go, so we can tell a tap from a spin. */
-const spin = { yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, drag: null, last: -1e9 };
-const SPIN = { speed: 0.011, maxPitch: 1.25, friction: 3.2, returnAfter: 4, moveTol: 7 };
+const spin = { q: new THREE.Quaternion(), vx: 0, vy: 0, drag: null, last: -1e9 };
+const SPIN = { speed: 0.011, friction: 3.2, returnAfter: 4, moveTol: 7 };
+const AX_X = new THREE.Vector3(1, 0, 0), AX_Y = new THREE.Vector3(0, 1, 0), qTmp = new THREE.Quaternion(), qId = new THREE.Quaternion();
+// turn the vape freely: left/right spins it around, up/down flips it over (any angle, no limit)
+function spinBy(ax, ay) {
+  qTmp.setFromAxisAngle(AX_Y, ax); spin.q.premultiply(qTmp);
+  qTmp.setFromAxisAngle(AX_X, ay); spin.q.premultiply(qTmp);
+  spin.q.normalize();
+}
 function overVapeAt(x, y) {
   ndc.set((x / viewW()) * 2 - 1, -(y / viewH()) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   return raycaster.intersectObject(vape, true).length > 0;
 }
+function dragMove(x, y) {
+  const d = spin.drag;
+  if (!d.moved && Math.hypot(x - d.x, y - d.y) < SPIN.moveTol) return;
+  if (!d.moved) { d.moved = true; d.px = x; d.py = y; canvas.classList.add('spinning'); return; }
+  const now = performance.now(), dx = x - d.px, dy = y - d.py, ms = Math.max(8, now - d.pt);
+  spinBy(dx * SPIN.speed, dy * SPIN.speed);
+  spin.vx = dx * SPIN.speed / ms * 1000; spin.vy = dy * SPIN.speed / ms * 1000;
+  d.px = x; d.py = y; d.pt = now; spin.last = clock.elapsedTime;
+}
+function dragEnd(tapOk) {
+  const d = spin.drag;
+  if (!d) return;
+  spin.drag = null; canvas.classList.remove('spinning');
+  if (performance.now() - d.pt > 90) { spin.vx = 0; spin.vy = 0; }   // held still before letting go: no fling
+  if (!d.moved && tapOk) startHit();
+  spin.last = clock.elapsedTime;
+}
 canvas.addEventListener('pointerdown', (e) => {
   if (e.__tap) return hitAt(e.clientX, e.clientY);   // a finished tap re-sent by the phone scroll helper
   if (e.button > 0 || !overVapeAt(e.clientX, e.clientY)) return;
-  spin.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, pt: performance.now(), moved: false };
-  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  spin.drag = { id: e.pointerId, touch: e.pointerType === 'touch', x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, pt: performance.now(), moved: false };
+  if (!spin.drag.touch) try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
-canvas.addEventListener('pointermove', (e) => {
-  const d = spin.drag;
-  if (!d || d.id !== e.pointerId) return;
-  if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < SPIN.moveTol) return;
-  if (!d.moved) { d.moved = true; d.px = e.clientX; d.py = e.clientY; canvas.classList.add('spinning'); return; }
-  const now = performance.now(), dx = e.clientX - d.px, dy = e.clientY - d.py, ms = Math.max(8, now - d.pt);
-  spin.yaw += dx * SPIN.speed;
-  spin.pitch = THREE.MathUtils.clamp(spin.pitch + dy * SPIN.speed, -SPIN.maxPitch, SPIN.maxPitch);
-  spin.vYaw = dx * SPIN.speed / ms * 1000; spin.vPitch = dy * SPIN.speed / ms * 1000;
-  d.px = e.clientX; d.py = e.clientY; d.pt = now; spin.last = clock.elapsedTime;
-});
-function endSpin(e, cancelled) {
-  const d = spin.drag;
-  if (!d || d.id !== e.pointerId) return;
-  spin.drag = null; canvas.classList.remove('spinning');
-  if (performance.now() - d.pt > 90) { spin.vYaw = 0; spin.vPitch = 0; }   // held still before letting go: no fling
-  if (!d.moved && !cancelled) startHit();
-  spin.last = clock.elapsedTime;
-}
-canvas.addEventListener('pointerup', (e) => endSpin(e, false));
-canvas.addEventListener('pointercancel', (e) => endSpin(e, true));
-// phones: while a finger is spinning the vape, don't scroll the page
-window.addEventListener('touchmove', (e) => { if (spin.drag) e.preventDefault(); }, { passive: false });
+// mouse / pen
+canvas.addEventListener('pointermove', (e) => { const d = spin.drag; if (d && !d.touch && d.id === e.pointerId) dragMove(e.clientX, e.clientY); });
+canvas.addEventListener('pointerup', (e) => { const d = spin.drag; if (d && !d.touch && d.id === e.pointerId) dragEnd(true); });
+canvas.addEventListener('pointercancel', (e) => { const d = spin.drag; if (d && !d.touch && d.id === e.pointerId) dragEnd(false); });
+// fingers: touch events keep coming even when the browser would rather scroll (it cancels pointer events on up/down swipes)
+window.addEventListener('touchmove', (e) => {
+  if (!spin.drag || !spin.drag.touch) return;
+  e.preventDefault();   // don't scroll the page while spinning
+  const t = e.touches[0]; if (t) dragMove(t.clientX, t.clientY);
+}, { passive: false });
+window.addEventListener('touchend', (e) => { if (spin.drag && spin.drag.touch && !e.touches.length) dragEnd(true); });
+window.addEventListener('touchcancel', () => { if (spin.drag && spin.drag.touch) dragEnd(false); });
 
 // called every frame: fling, then after a few quiet seconds turn back to the front
 function updateSpin(dt, k) {
   if (!spin.drag) {
-    spin.yaw += spin.vYaw * dt; spin.pitch += spin.vPitch * dt;
-    const f = Math.exp(-SPIN.friction * dt); spin.vYaw *= f; spin.vPitch *= f;
-    if (Math.abs(spin.pitch) > SPIN.maxPitch) { spin.pitch = Math.sign(spin.pitch) * SPIN.maxPitch; spin.vPitch = 0; }
-    const back = k > 0 || clock.elapsedTime - spin.last > SPIN.returnAfter;
-    if (back) {
-      // take the short way round, then ease home (quickly while taking a hit)
-      spin.yaw = Math.atan2(Math.sin(spin.yaw), Math.cos(spin.yaw));
+    if (Math.abs(spin.vx) + Math.abs(spin.vy) > 1e-4) {
+      spinBy(spin.vx * dt, spin.vy * dt);
+      const f = Math.exp(-SPIN.friction * dt); spin.vx *= f; spin.vy *= f;
+    }
+    if (k > 0 || clock.elapsedTime - spin.last > SPIN.returnAfter) {
+      // ease home the short way (quickly while taking a hit)
       const e = 1 - Math.exp(-(k > 0 ? 9 : 2.2) * dt);
-      spin.yaw -= spin.yaw * e; spin.pitch -= spin.pitch * e; spin.vYaw *= 1 - e; spin.vPitch *= 1 - e;
+      spin.q.slerp(qId, e); spin.vx *= 1 - e; spin.vy *= 1 - e;
     }
   }
-  qSpin.setFromEuler(eSpin.set(spin.pitch, spin.yaw, 0, 'XYZ'));
-  vape.quaternion.premultiply(qSpin);
+  vape.quaternion.premultiply(spin.q);
 }
-const qSpin = new THREE.Quaternion(), eSpin = new THREE.Euler();
 window.addEventListener('keydown', (e) => {
   if ((e.code === 'Space' || e.code === 'Enter') && scrollY < innerHeight * 0.5) { e.preventDefault(); startHit(); }
 });
@@ -4711,6 +4721,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     }
 
     if (window.y2kTod) window.y2kTod();
+    // self-check: phones report their new size late after rotating or when toolbars slide, so if the
+    // 3D view hasn't caught up yet or something ended up on the vape, try again shortly
+    const sc = document.getElementById('scene'), vNow = window.vapeSim && window.vapeSim.getVapeRect && window.vapeSim.getVapeRect();
+    const stale = sc && (Math.abs(sc.clientWidth - innerWidth) > 2);
+    const onVape = vNow && [icons, pet, phone, statusBox(), journalEl()].some((el) => {
+      if (!el || getComputedStyle(el).visibility === 'hidden') return false;
+      const r = rectOf(el); return r && hit(r, vNow);
+    });
+    if ((stale || onVape) && retries < 8) { retries++; clearTimeout(retryT); retryT = setTimeout(layout, 350); }
+    else if (!stale && !onVape) retries = 0;
     // hide any sticker that now sits under an icon, the pet or the phone
     const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), rectOf(document.getElementById('tweets')), rectOf(document.getElementById('tweetsBtn')), statusBox() && rectOf(statusBox()), journalEl() && rectOf(journalEl())].filter(Boolean);
     document.querySelectorAll('#y2k .stk').forEach((s) => {
@@ -4721,7 +4741,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
 
   // run once the 3D vape is ready, then again whenever the window changes size
-  let tries = 0, gaveUp = false;
+  let tries = 0, gaveUp = false, retries = 0, retryT = 0;
   (function start() {
     if (!(window.vapeSim && window.vapeSim.getVapeRect) && tries++ < 50) return setTimeout(start, 100);
     gaveUp = true;
@@ -4734,7 +4754,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   addEventListener('resize', soon);
   // in-app browsers (X, Instagram) and iPhone toolbars change the visible height without a window resize
   if (window.visualViewport) visualViewport.addEventListener('resize', soon);
-  addEventListener('orientationchange', () => setTimeout(layout, 400));
+  // after turning the phone, sizes keep settling for a bit (iPhone especially), so lay out a few times
+  addEventListener('orientationchange', () => { retries = 0; [400, 900, 1600].forEach((t) => setTimeout(layout, t)); });
+  // coming back up from "scroll for more": the toolbars may have changed size meanwhile, so tidy up again
+  let wasDown = false, st2 = 0;
+  addEventListener('scroll', () => {
+    const down = scrollY > innerHeight * 0.3;
+    if (wasDown && !down) { clearTimeout(st2); st2 = setTimeout(() => { retries = 0; layout(); }, 300); }
+    wasDown = down;
+  }, { passive: true });
   // Miku and the fonts can finish loading after the first layout and change sizes, so lay out again then
   const mikuImg = document.getElementById('miku');
   if (mikuImg && !mikuImg.complete) mikuImg.addEventListener('load', () => setTimeout(layout, 50), { once: true });
