@@ -6189,6 +6189,83 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 })();
 </script>
 
+<!-- =====================================================================
+     Room computer screen: plays whatever the TV is playing, live and muted,
+     in a second tiny YouTube player that keeps itself in sync with the TV.
+     It only runs while the room is on screen (and the TV is on), to save data.
+     ===================================================================== -->
+<style>
+  #room .pcscreen { position: absolute; z-index: 2; pointer-events: none; overflow: hidden; background: #000; border-radius: 9% / 11%;
+    clip-path: polygon(8% 0, 99% 0, 93.5% 100%, 0 100%); opacity: 0; transition: opacity .6s; }
+  #room .pcscreen.on { opacity: 1; }
+  /* the player is made at a normal size (YouTube won't play in very tiny frames) and shrunk to fit the monitor;
+     the extra height keeps YouTube's title strip out of view */
+  #room .pcscreen iframe { position: absolute; left: 50%; top: 50%; border: 0; width: 320px; height: 360px; margin: -180px 0 0 -160px;
+    transform: scale(var(--k, .3)); transform-origin: 50% 50%; }
+  #room .pcscreen .glass { position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at 28% 18%, rgba(255,255,255,.38), transparent 42%),
+      radial-gradient(ellipse at center, transparent 55%, rgba(60,0,40,.5));
+    box-shadow: inset 0 0 10px rgba(255,150,205,.7); }
+</style>
+<script>
+(() => {
+  const room = document.getElementById('room'); if (!room) return;
+  const svg = room.querySelector('svg'); if (!svg) return;
+  const VB = 1672, SCR = { x: 1395, y: 324, w: 122, h: 105 };   // the monitor's glass, in the room picture's own pixels
+  const box = document.createElement('div');
+  box.className = 'pcscreen';
+  box.innerHTML = '<div id="pcPlayer"></div><i class="glass"></i>';
+  room.appendChild(box);
+  function place() {
+    const rr = room.getBoundingClientRect(), sr = svg.getBoundingClientRect(), cs = getComputedStyle(svg);
+    const bl = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
+    const s = (sr.width - bl - (parseFloat(cs.borderRightWidth) || 0)) / VB;
+    const l = sr.left - rr.left + bl, t = sr.top - rr.top + bt;
+    Object.assign(box.style, { left: l + SCR.x * s + 'px', top: t + SCR.y * s + 'px', width: SCR.w * s + 'px', height: SCR.h * s + 'px' });
+    box.style.setProperty('--k', (SCR.h * s * 16 / 9) / 320);   // video fills the screen's height
+  }
+  place();
+  if (window.ResizeObserver) new ResizeObserver(place).observe(svg); else addEventListener('resize', place);
+
+  let visible = false;
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; sync(); }, { rootMargin: '150px' }).observe(svg);
+
+  let mini = null, ready = false, curId = '';
+  const st = (p) => { try { return p.getPlayerState(); } catch (_) { return -1; } };
+  function sync() {
+    const tv = window.vapeSim && window.vapeSim.tv, main = window.vapeSim && window.vapeSim.player;
+    const live = visible && tv && tv.on && !tv.off && main && main.getVideoData && window.YT && YT.Player;
+    if (!live) { box.classList.remove('on'); if (mini && ready) try { mini.pauseVideo(); } catch (_) {} return; }
+    let id = '', t = 0, ms = -1;
+    try { id = (main.getVideoData() || {}).video_id || ''; t = main.getCurrentTime() || 0; ms = main.getPlayerState(); } catch (_) {}
+    if (!id) return;
+    if (!mini) {
+      curId = id;
+      const vars = { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0, start: Math.floor(t) };
+      if (location.protocol.startsWith('http')) vars.origin = location.origin;
+      mini = new YT.Player('pcPlayer', { videoId: id, playerVars: vars, events: {
+        onReady: (e) => { ready = true; e.target.mute(); sync(); },
+        onStateChange: (e) => { if (e.data === YT.PlayerState.PLAYING) box.classList.add('on'); },
+      } });
+      return;
+    }
+    if (!ready) return;
+    try {
+      mini.mute();                                       // always silent: the TV has the sound
+      if (id !== curId) { curId = id; mini.loadVideoById(id, t); return; }
+      if (ms === YT.PlayerState.PLAYING) {
+        if (st(mini) !== YT.PlayerState.PLAYING) mini.playVideo();
+        if (Math.abs(mini.getCurrentTime() - t) > 1.5) mini.seekTo(t + 0.4, true);
+      } else if (ms === YT.PlayerState.PAUSED && st(mini) === YT.PlayerState.PLAYING) mini.pauseVideo();
+      const s = st(mini);
+      box.classList.toggle('on', s === YT.PlayerState.PLAYING || s === YT.PlayerState.PAUSED || s === YT.PlayerState.BUFFERING);
+    } catch (_) {}
+  }
+  setInterval(sync, 1500);
+})();
+</script>
+
 
 <script>
 /* =====================================================================
