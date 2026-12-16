@@ -342,6 +342,31 @@
   }
 </style>
 
+<script>
+/* HLOCK - phones in a browser: when you scroll, Safari/X slide their toolbars away and the window gets
+   taller, which used to move and resize the vape and reshuffle the icons. So the scene keeps the height it
+   had at the top of the page, and only takes a new height when the phone is turned (width changes). */
+(function () {
+  var root = document.documentElement;
+  var touch = matchMedia('(pointer: coarse)').matches;
+  var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (!touch || standalone) return;
+  var lockW = 0, lockH = 0;
+  function update() {
+    var w = innerWidth, h = innerHeight;
+    if (Math.abs(w - lockW) > 30 || !lockH) { lockW = w; lockH = h; }          // first time or turned the phone
+    else if (scrollY < 4 && Math.abs(h - lockH) > 0 && Math.abs(h - lockH) < 160 ) { lockH = Math.min(lockH, h); } // at the top: settle on the smaller (toolbars showing) height
+    root.style.setProperty('--lock-h', lockH + 'px');
+    root.style.setProperty('--lock-d', Math.max(0, h - lockH) + 'px');
+    root.classList.add('hlock');
+  }
+  update();
+  addEventListener('resize', update);
+  if (window.visualViewport) visualViewport.addEventListener('resize', update);
+  addEventListener('orientationchange', function () { setTimeout(update, 300); setTimeout(update, 900); });
+  window.lockedH = function () { return root.classList.contains('hlock') ? lockH : innerHeight; };
+})();
+</script>
 <!-- Three.js from a CDN via an import map (no build step) -->
 <script>
 /* iPhone home-screen app fix: some iOS versions make the page shorter than the
@@ -350,7 +375,7 @@
 (function () {
   var root = document.documentElement;
   window.__appGap = 0;
-  window.appH = function () { return innerHeight + window.__appGap; };
+  window.appH = function () { return (window.lockedH ? window.lockedH() : innerHeight) + window.__appGap; };
   var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   var forced = /[?&]appgap=(\d+)/.exec(location.search); // test hook
   if (!standalone && !forced) return;
@@ -3165,6 +3190,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   html.app-gap #vignette, html.app-gap canvas#scene, html.app-gap .game-overlay, html.app-gap .remote-pop,
   html.app-gap .tvbig-ov, html.app-gap #loading { bottom: auto !important; height: calc(100% + var(--app-gap)) !important; }
   html.app-gap #miku, html.app-gap #hint, html.app-gap #swatches { margin-bottom: calc(-1 * var(--app-gap)); }
+  /* phones: the browser's toolbars grow/shrink while scrolling; keep the scene the same height so nothing jumps (see HLOCK) */
+  html.hlock #y2k, html.hlock #deco, html.hlock canvas#scene { bottom: auto !important; height: var(--lock-h) !important; }
+  html.hlock #miku, html.hlock #hint, html.hlock #swatches { margin-bottom: var(--lock-d); }
   /* home-screen web app: no browser bars, so keep edges clear of notch + home bar */
   html, body { overscroll-behavior: none; background-color: #ffd6e8; }
   @media (display-mode: standalone), (display-mode: fullscreen) {
@@ -4750,19 +4778,19 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     setTimeout(layout, 6000);   // slow phone connections: the vape model can arrive late
   })();
   let rt = 0;
-  const soon = () => { clearTimeout(rt); rt = setTimeout(layout, 250); };
+  // phones: toolbars sliding in/out only change the height, and the scene is height-locked then (HLOCK), so skip those
+  let lastLW = innerWidth, lastLH = appH();
+  const soon = () => {
+    const w = innerWidth, h = appH();
+    if (w === lastLW && h === lastLH) return;
+    lastLW = w; lastLH = h;
+    clearTimeout(rt); rt = setTimeout(layout, 250);
+  };
   addEventListener('resize', soon);
   // in-app browsers (X, Instagram) and iPhone toolbars change the visible height without a window resize
   if (window.visualViewport) visualViewport.addEventListener('resize', soon);
   // after turning the phone, sizes keep settling for a bit (iPhone especially), so lay out a few times
   addEventListener('orientationchange', () => { retries = 0; [400, 900, 1600].forEach((t) => setTimeout(layout, t)); });
-  // coming back up from "scroll for more": the toolbars may have changed size meanwhile, so tidy up again
-  let wasDown = false, st2 = 0;
-  addEventListener('scroll', () => {
-    const down = scrollY > innerHeight * 0.3;
-    if (wasDown && !down) { clearTimeout(st2); st2 = setTimeout(() => { retries = 0; layout(); }, 300); }
-    wasDown = down;
-  }, { passive: true });
   // Miku and the fonts can finish loading after the first layout and change sizes, so lay out again then
   const mikuImg = document.getElementById('miku');
   if (mikuImg && !mikuImg.complete) mikuImg.addEventListener('load', () => setTimeout(layout, 50), { once: true });
