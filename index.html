@@ -1971,11 +1971,13 @@ function resize() {
   // Phones: push the vape lower so it never covers the slogan row (more on short screens, e.g. Safari with bars)
   if (w <= 600 && w / h < 0.8) portraitDrop = h < 760 ? 1.0 : 1.0;
   // Short phone screens (Safari with its bars, X's browser): shrink the resting vape so it fits above the color buttons (full size during a hit)
-  phoneScale = (w <= 600 && w / h < 0.8) ? THREE.MathUtils.clamp((h - 240) / 640, 0.62, 1) : 1;
+  const visH = Math.min(h, innerHeight, (window.visualViewport && visualViewport.height) || h);   // what's really visible (iPhone bars can hide part of the canvas)
+  phoneScale = (w <= 600 && w / h < 0.8) ? THREE.MathUtils.clamp((visH - 240) / 640, 0.62, 1) : 1;
   landscapeShift = w / h > 1.2 ? CONFIG.landscapeVapeShift : 0;
 }
 let portraitDrop = 0, landscapeShift = 0, phoneScale = 1;
 window.addEventListener('resize', resize);
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 resize();
 
 /* =====================================================================
