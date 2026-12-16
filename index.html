@@ -55,6 +55,37 @@
       radial-gradient(90% 70% at 50% 45%, #fff6f9 0%, rgba(255,246,249,0) 70%),
       linear-gradient(180deg, #fde3ec 0%, #fbd6e3 55%, #f6c4d6 100%);
   }
+  /* A soft studio sunburst, with the centre left clear. */
+  #bg::before, #bg::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+  }
+  #bg::before {
+    background: repeating-conic-gradient(from -5deg at 50% 53%, #fff7fb80 0deg 9deg, transparent 9.2deg 18deg);
+    mask-image: radial-gradient(ellipse at 50% 53%, transparent 12%, black 75%);
+    transform-origin: 50% 53%;
+  }
+  #bg::after {
+    --glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath fill='white' d='M12 0Q13 15 24 16Q13 17 12 32Q11 17 0 16Q11 15 12 0'/%3E%3C/svg%3E");
+    background: var(--glint) 9% 26% / 14px 19px no-repeat,
+                var(--glint) 24% 72% / 9px 12px no-repeat,
+                var(--glint) 78% 17% / 10px 14px no-repeat,
+                var(--glint) 93% 63% / 16px 22px no-repeat;
+    opacity: .65;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #bg::before { animation: studioRays 14s ease-in-out infinite alternate; }
+    #bg::after { animation: studioGlints 5s ease-in-out infinite; }
+  }
+  @keyframes studioRays {
+    from { transform: scale(1.08) rotate(-1deg); opacity: .68; }
+    to { transform: scale(1.08) rotate(1deg); opacity: 1; }
+  }
+  @keyframes studioGlints {
+    0%, 100% { opacity: .24; }
+    45% { opacity: .96; }
+    65% { opacity: .52; }
+    76% { opacity: .75; }
+  }
   #bg .blob {
     position: absolute; border-radius: 50%;
     filter: blur(60px); opacity: 0.7;
