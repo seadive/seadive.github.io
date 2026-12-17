@@ -1144,25 +1144,28 @@ const nBeforeEdge = vape.children.length;
     const tip = edgeAt(0);
     if (tipZ !== null) {
       const hx = tip ? tip.x : tipX;
-      // the quilting puffs up next to the edge: lift the whole clasp (never sideways) until the chrome heart's
-      // back clears every bit of flap under its outline (heart is about 0.2 wide, 0.17 tall, back face 0.008 behind)
-      let under = -Infinity;
-      for (let k = 0; k < verts.length; k += 3) {
-        if (Math.abs(verts[k] - hx) < .105 && verts[k + 1] > -.09 && verts[k + 1] < .1) under = Math.max(under, verts[k + 2]);
-      }
-      const lift = Math.max(0, under + .004 - (tipZ + .012 - .008));
-      claspPieces.forEach(({ piece, dz }) => { piece.position.set(hx, 0, tipZ + dz + lift); });
-      // a short chrome stud joins the lifted heart to the piping, so it reads as one mounted clasp
-      if (lift > .005) {
-        const len = lift + .012;
-        if (!fitEdgeTrims.stud) {
-          fitEdgeTrims.stud = new THREE.Mesh(new THREE.CylinderGeometry(.034, .04, 1, 20), claspPieces[0].piece.material);
-          fitEdgeTrims.stud.rotation.x = Math.PI / 2;
-          vape.add(fitEdgeTrims.stud);
+      // the quilting puffs up next to the edge and would swallow the heart's chrome rim. The heart stays put;
+      // instead the padding right under it is pressed in a little, the way a real clasp sits on a quilted bag.
+      const back = tipZ + .012 - .008 - .003;            // just behind the chrome heart's back face
+      const cy = .004, rx = .1, ry = .09, feather = .035;
+      flap.traverse((o) => {
+        if (!o.isMesh || !o.geometry.attributes.position) return;
+        const toV = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), toL = toV.clone().invert();
+        const a = o.geometry.attributes.position, q = new THREE.Vector3();
+        let changed = false;
+        for (let k = 0; k < a.count; k++) {
+          q.fromBufferAttribute(a, k).applyMatrix4(toV);
+          if (q.z <= back) continue;
+          // distance outside the heart's outline (0 inside), softened over "feather"
+          const d = Math.max(0, Math.hypot((q.x - hx) / rx, (q.y - cy) / ry) - 1) * Math.min(rx, ry);
+          if (d >= feather) continue;
+          const w = 1 - d / feather, f = w * w * (3 - 2 * w);
+          q.z = q.z + (back - q.z) * f;
+          q.applyMatrix4(toL); a.setXYZ(k, q.x, q.y, q.z); changed = true;
         }
-        fitEdgeTrims.stud.scale.set(1, len, 1);
-        fitEdgeTrims.stud.position.set(hx, 0, tipZ + len / 2);
-      }
+        if (changed) { a.needsUpdate = true; o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); }
+      });
+      claspPieces.forEach(({ piece, dz }) => { piece.position.set(hx, 0, tipZ + dz); });
     }
     return fitted;
   };
