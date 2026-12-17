@@ -2241,17 +2241,12 @@ function pressFireBtn() {
   const node = fireBtn.node;
   if (node.userData.pressing) return;
   node.userData.pressing = true;
-  // push the button straight into the side panel (along the panel's outward direction), then spring it back out
-  const box = new THREE.Box3().setFromObject(node), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-  // outward = from the body's middle to the side panel's middle (falls back to the button itself)
-  const from = vape.getWorldPosition(new THREE.Vector3());
-  const out = (fireBtn.panel ? new THREE.Box3().setFromObject(fireBtn.panel).getCenter(new THREE.Vector3()) : c.clone()).sub(from);
-  out.projectOnVector(new THREE.Vector3(1, 0, 0).applyQuaternion(vape.getWorldQuaternion(new THREE.Quaternion())));   // straight sideways
-  const thick = Math.min(size.x, size.y, size.z) / Math.max(1e-6, (node.parent ? node.parent.getWorldScale(new THREE.Vector3()).x : 1));
-  const p0 = node.position.clone(), wIn = out.clone().normalize().negate();   // inward, in world space
-  const parentQ = node.parent ? node.parent.getWorldQuaternion(new THREE.Quaternion()).invert() : new THREE.Quaternion();
-  const dirP = wIn.applyQuaternion(parentQ).normalize();                    // the same, in the button's parent space
-  const depth = Math.max(thick * 0.55, 0.004);
+  // push the button straight into the side panel and spring it back out. The side panel faces the vape's +x,
+  // and the button's parent (the vape, or the Blender model's root) uses the same axes, so "in" is -x there.
+  // It only travels 40% of its own thickness, so it never sinks out of sight.
+  let thick = 0.02;
+  if (node.geometry) { node.geometry.computeBoundingBox(); const bb = node.geometry.boundingBox; thick = (bb.max.x - bb.min.x) * node.scale.x; }
+  const p0 = node.position.clone(), depth = thick * 0.4;
   const t0 = performance.now(), down = 90, hold = 70, up = 160;
   (function step(now) {
     const e = now - t0;
@@ -2259,7 +2254,7 @@ function pressFireBtn() {
     if (e < down) k = e / down;
     else if (e < down + hold) k = 1;
     else k = Math.max(0, 1 - (e - down - hold) / up);
-    node.position.copy(p0).addScaledVector(dirP, depth * k);
+    node.position.set(p0.x - depth * k, p0.y, p0.z);
     if (e < down + hold + up) requestAnimationFrame(step);
     else { node.position.copy(p0); node.userData.pressing = false; }
   })(t0);
