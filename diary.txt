@@ -8,9 +8,9 @@
 # "title:" is optional. Leave a blank line between paragraphs.
 
 [status]
-mood: ☁ chillin'
-listening: xQc ♪
-status: i'm just chillin'
+mood: tired
+listening: my dreams
+status: sleeping zzZzZ
 
 === 2026-12-15 | 😆
 hai guys not much going on just made a vape kpop simulator LMAO welcome :D
