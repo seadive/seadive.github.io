@@ -1885,7 +1885,59 @@ const library = {
     "K/DA - FIRESTARTER ft. MIYEON and SOYEON of i-dle, Sophie Powers, Mimi Webb (Official Music Video)",
     "K/DA - MORE ft. Madison Beer, (G)I-DLE, Lexie Liu, Jaira Burns, Seraphine (Official Music Video)"
   ],
-  posters: [], // optional filenames, e.g. ['01.jpg', '02.jpg']
+  // Original playlist artwork. Only the guide loads these images, never the player.
+  posters: [
+    'https://i.ytimg.com/vi/inxzQt78lOk/mqdefault.jpg',
+    'https://i.ytimg.com/vi/UsbRoaH6y-Q/mqdefault.jpg',
+    'https://i.ytimg.com/vi/0JQ9k6kcKVs/mqdefault.jpg',
+    'https://i.ytimg.com/vi/1yMzV0NdB9g/mqdefault.jpg',
+    'https://i.ytimg.com/vi/yeioUTv7pxs/mqdefault.jpg',
+    'https://i.ytimg.com/vi/UCmgGZbfjmk/mqdefault.jpg',
+    'https://i.ytimg.com/vi/46h0LvDHgIs/mqdefault.jpg',
+    'https://i.ytimg.com/vi/mLQBjeERh9E/mqdefault.jpg',
+    'https://i.ytimg.com/vi/Ec0Z1v7jKDQ/mqdefault.jpg',
+    'https://i.ytimg.com/vi/_H043SYWpF4/mqdefault.jpg',
+    'https://i.ytimg.com/vi/ES9oYbzYCh8/mqdefault.jpg',
+    'https://i.ytimg.com/vi/9nEp9eeGaJk/mqdefault.jpg',
+    'https://i.ytimg.com/vi/tbDGl7jEazA/mqdefault.jpg',
+    'https://i.ytimg.com/vi/rsNhWkC4neE/mqdefault.jpg',
+    'https://i.ytimg.com/vi/sL0pCS6K9bc/mqdefault.jpg',
+    'https://i.ytimg.com/vi/x3eqqoZPV_E/mqdefault.jpg',
+    'https://i.ytimg.com/vi/H69tJmsgd9I/mqdefault.jpg',
+    'https://i.ytimg.com/vi/83C3TZ4Zm_o/mqdefault.jpg',
+    'https://i.ytimg.com/vi/11cta61wi0g/mqdefault.jpg',
+    'https://i.ytimg.com/vi/x8RIixqumUc/mqdefault.jpg',
+    'https://i.ytimg.com/vi/SToSz9n0TfI/mqdefault.jpg',
+    'https://i.ytimg.com/vi/ZncbtRo7RXs/mqdefault.jpg',
+    'https://i.ytimg.com/vi/27C4pfRsf9g/mqdefault.jpg',
+    'https://i.ytimg.com/vi/FyG21rXCxlY/mqdefault.jpg',
+    'https://i.ytimg.com/vi/BTlj6Sls7KE/mqdefault.jpg',
+    'https://i.ytimg.com/vi/lOpdrEgmYzY/mqdefault.jpg',
+    'https://i.ytimg.com/vi/Y1Lah0BM0KQ/mqdefault.jpg',
+    'https://i.ytimg.com/vi/Vk5-c_v4gMU/mqdefault.jpg',
+    'https://i.ytimg.com/vi/oKBwWQI-IoI/mqdefault.jpg',
+    'https://i.ytimg.com/vi/Km71Rr9K-Bw/mqdefault.jpg',
+    'https://i.ytimg.com/vi/YQuGVN71zJE/mqdefault.jpg',
+    'https://i.ytimg.com/vi/sVTy_wmn5SU/mqdefault.jpg',
+    'https://i.ytimg.com/vi/zhHB4dZTChw/mqdefault.jpg',
+    'https://i.ytimg.com/vi/1jKnI_ib8c8/mqdefault.jpg',
+    'https://i.ytimg.com/vi/sM5qxK5aukg/mqdefault.jpg',
+    'https://i.ytimg.com/vi/_Pk6xfju3l0/mqdefault.jpg',
+    'https://i.ytimg.com/vi/wpokz1JhGl0/mqdefault.jpg',
+    'https://i.ytimg.com/vi/hlULtigNNao/mqdefault.jpg',
+    'https://i.ytimg.com/vi/phuiiNCxRMg/mqdefault.jpg',
+    'https://i.ytimg.com/vi/HeqsjDF7Lw0/mqdefault.jpg',
+    'https://i.ytimg.com/vi/ZeerrnuLi5E/mqdefault.jpg',
+    'https://i.ytimg.com/vi/oUZttxRcPZw/mqdefault.jpg',
+    'https://i.ytimg.com/vi/f5_wn8mexmM/mqdefault.jpg',
+    'https://i.ytimg.com/vi/ArmDp-zijuc/mqdefault.jpg',
+    'https://i.ytimg.com/vi/-01oDwXKSuE/mqdefault.jpg',
+    'https://i.ytimg.com/vi/qZlu2j2SiBA/mqdefault.jpg',
+    'https://i.ytimg.com/vi/b9xndFqGJ4k/mqdefault.jpg',
+    'https://i.ytimg.com/vi/UOxkGD8qRB4/mqdefault.jpg',
+    'https://i.ytimg.com/vi/Mmw-PpWhKFg/mqdefault.jpg',
+    'https://i.ytimg.com/vi/3VTkBuxU4yk/mqdefault.jpg',
+  ],
 };
 function installNativeTV() {
   const root = new URL(library.baseUrl.replace(/\/+$/, '') + '/', location.href);
@@ -5310,8 +5362,14 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       const img = b.querySelector('img');
       if (tracks) {
         tt.textContent = tracks[i].title;
-        if (tracks[i].poster) img.src = tracks[i].poster;
-        else img.remove();
+        if (tracks[i].poster) {
+          img.onerror = () => {
+            img.onerror = null;
+            if (img.src.endsWith('/mqdefault.jpg')) img.src = img.src.replace('/mqdefault.jpg', '/hqdefault.jpg');
+            else img.remove();
+          };
+          img.src = tracks[i].poster;
+        } else img.remove();
       } else {
       img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
       tt.textContent = titleCache[id] || '♪ ♪ ♪';
