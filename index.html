@@ -5778,6 +5778,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 .ab-name small { display: block; font: 10px var(--pix-font); color: #1a7d76; margin-top: 3px; }
   #page2 .ab-online { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 9px; color: #1a9d94; }
   #page2 .ab-online::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #39C5BB; box-shadow: 0 0 6px #39C5BB; animation: blinkie 1s steps(1) infinite; }
+  /* away message says sleeping -> red OFFLINE! */
+  #page2 .ab-online.off { color: #e0263a; }
+  #page2 .ab-online.off::before { background: #ff2d3f; box-shadow: 0 0 6px #ff2d3f; }
   #page2 .ab-rows { margin: 10px 0 0; display: grid; gap: 3px; }
   #page2 .ab-rows div b { color: #d63a86; font-weight: 400; }
   #page2 .ab-bio { margin-top: 8px; padding: 6px 8px; background: #fff5fa; border: 1px dashed #ffb3d6; white-space: pre-wrap; font: 12px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -6472,6 +6475,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
   const sec = (p, k) => p[k] || { kv: {}, rows: [] };
 
+  // about.exe's online light follows the away message: any status with "sleep" in it shows a red OFFLINE!
+  function syncOnline() {
+    const el = document.querySelector('#page2 .ab-online');
+    if (!el) return;
+    const off = /sleep/i.test(window.y2kStatus || '');
+    el.classList.toggle('off', off);
+    el.textContent = off ? 'OFFLINE!' : 'online now!';
+  }
+  addEventListener('y2kdiary', syncOnline);
   function renderAbout(p) {
     const a = sec(p, 'about').kv;
     const pic = safeUrl(a.pic);
@@ -6487,6 +6499,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         const l = safeUrl(link), im = art(pic2) || (safeUrl(pic2) && isImg(pic2) ? `<img src="${esc(pic2)}" alt="">` : art('heart'));
         return `<a ${l ? `href="${esc(l)}" target="_blank" rel="noopener"` : ''}><div class="t8">${im}</div>${esc(n)}</a>`;
       }).join('')}</div>` : ''}`;
+    syncOnline();
   }
 
   const LINK_COLORS = ['linear-gradient(90deg,#ff5fa2,#ffb3d6,#ff5fa2)', 'linear-gradient(90deg,#39C5BB,#9ff3ea,#39C5BB)', 'linear-gradient(90deg,#b388ff,#ffd1e8,#b388ff)', 'linear-gradient(90deg,#3d2a35,#b01e66,#3d2a35)'];
