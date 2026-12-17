@@ -2498,6 +2498,7 @@ function loop() {
 
 document.getElementById('loading').remove();
 // Exposed for debugging/tweaking from the console
+const _restRot = new THREE.Euler();
 window.vapeSim = {
   // where the side fire button is on screen right now (null when it's turned away)
   fireBtnPoint() {
@@ -2515,6 +2516,26 @@ window.vapeSim = {
   },
   // On-screen rectangle of the visible vape (used to keep icons and the pet out of its way)
   getVapeRect() {
+    // The icons/pet/remote are laid out around the vape's RESTING spot, covering the whole idle bob
+    // (top and bottom of it). Measuring wherever it happened to be (mid-bob, mid-puff when it's pulled
+    // up close, or turned by a spin) gave a different outline each time, so a relayout could push
+    // pieces around or hide them until the next one.
+    const P = CONFIG.pose, I = CONFIG.idle;
+    const pos = vape.position.clone(), q = vape.quaternion.clone(), sc = vape.scale.clone();
+    let u = null;
+    for (const side of [-1, 1]) {
+      vape.position.set(P.idlePosition[0] + landscapeShift, P.idlePosition[1] - portraitDrop + side * I.bobAmount, P.idlePosition[2]);
+      vape.quaternion.setFromEuler(_restRot.set(P.idleRotation[0], P.idleRotation[1], P.idleRotation[2]));
+      vape.scale.setScalar(phoneScale);
+      const r = this.measureVapeRect();
+      if (r) u = u ? { left: Math.min(u.left, r.left), top: Math.min(u.top, r.top), right: Math.max(u.right, r.right), bottom: Math.max(u.bottom, r.bottom) } : r;
+    }
+    vape.position.copy(pos); vape.quaternion.copy(q); vape.scale.copy(sc);
+    vape.updateWorldMatrix(true, true);
+    return u;
+  },
+  // the vape's outline right where it is drawn now
+  measureVapeRect() {
     // project the actual mesh vertices (sampled) so the rectangle hugs the visible vape
     const v = new THREE.Vector3(), m = new THREE.Matrix4(), w = viewW(), h = viewH();
     vape.updateWorldMatrix(true, true);
@@ -5079,49 +5100,88 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         if (st && st.bottom + 8 > below) below = st.bottom + 8;   // the pet and flip phone start under the away msg
         sb.classList.add('placed');
       }
-      const pt = place(pet, [PLAIN], [
-        (w, h) => ({ x: 4, y: below }),
-        (w, h) => v && ({ x: 4, y: v.top }),
-        (w, h) => ({ x: W - w - 4, y: below }),
-      ], [1, 0.85, 0.7], obs);
-      if (pt) obs.push(pt);
-      // the flip phone tries the right side first (a bit smaller if it must), so the left column stays free for the icons
-      const ph = place(phone, [PLAIN], [
-        (w, h) => ({ x: W - w - 8, y: below + 4 }),
-        (w, h) => v && ({ x: W - w - 8, y: v.top }),
-      ], [1, 0.85, 0.7, 0.6], obs, true) || place(phone, [PLAIN], [
-        (w, h) => pt && ({ x: 6, y: pt.bottom + 8 }),
-      ], [1, 0.85, 0.7], obs);
-      if (ph) obs.push(ph);
-      const ic = place(icons, [ICON_COL, ICON_COL_NL, ICON_GRID_NL, ICON_ROW_NL], [
-        (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
-        (w, h) => ph && ({ x: W - w - 4, y: ph.bottom + 8 }),
-        (w, h) => pt && ({ x: 4, y: pt.top }),
-        (w, h) => ph && ({ x: 4, y: ph.bottom + 8 }),
-        (w, h) => pt && ({ x: W - w - 4, y: pt.bottom + 8 }),
-        (w, h) => hi && ({ x: W / 2 - w / 2, y: hi.bottom + 2 }),
-        (w, h) => v && ({ x: W - w - 4, y: v.top }),
-        (w, h) => v && ({ x: 4, y: v.top }),
-      ], [1, 0.85, 0.72, 0.6], obs);
-      if (ic) obs.push(ic);
-      // the little diary goes after the icons, so it never takes their spot
-      const jEl = journalEl();
-      if (jEl) {
-        const jr = place(jEl, [PLAIN], [
-          (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 14 }),
-          (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
-          (w, h) => v && ({ x: W - w - 4, y: v.top }),
+      // phones: try a few arrangements and keep the first one where every piece gets a spot
+      // (A = the usual one; B = icons as a 2x2 grid so the remote fits under them;
+      //  C = icons in a row along the bottom where the color swatches used to be, remote in the left column)
+      const base = obs.slice(), PIECES = () => [pet, phone, icons, journalEl(), remote].filter(Boolean);
+      const shown = () => PIECES().filter((el) => el.style.visibility !== 'hidden').length;
+      const runPhone = (variant) => {
+        obs.length = 0; base.forEach((o) => obs.push(o));
+        const pt = place(pet, [PLAIN], [
+          (w, h) => ({ x: 4, y: below }),
           (w, h) => v && ({ x: 4, y: v.top }),
-        ], [1, 0.85, 0.72], obs);
-        if (jr) obs.push(jr);
+          (w, h) => ({ x: W - w - 4, y: below }),
+        ], [1, 0.85, 0.7], obs);
+        if (pt) obs.push(pt);
+        // the flip phone tries the right side first (a bit smaller if it must), so the left column stays free for the icons
+        const ph = place(phone, [PLAIN], [
+          (w, h) => ({ x: W - w - 8, y: below + 4 }),
+          (w, h) => v && ({ x: W - w - 8, y: v.top }),
+        ], [1, 0.85, 0.7, 0.6], obs, true) || place(phone, [PLAIN], [
+          (w, h) => pt && ({ x: 6, y: pt.bottom + 8 }),
+        ], [1, 0.85, 0.7], obs);
+        if (ph) obs.push(ph);
+        const floor = bottomLimit() - 6;
+        let ic, rm = null;
+        if (variant === 'C') {
+          ic = place(icons, [ICON_ROW_NL], [
+            (w, h) => ({ x: 4, y: floor - h }),
+            (w, h) => ({ x: W / 2 - w / 2, y: floor - h }),
+            (w, h) => ({ x: W - w - 4, y: floor - h }),
+          ], [1, 0.85, 0.72, 0.6], obs, true);
+          if (ic) obs.push(ic);
+          rm = place(remote, [PLAIN], [
+            (w, h) => pt && ({ x: 4, y: pt.bottom + 10 }),
+            (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 20 }),
+            (w, h) => v && ({ x: 4, y: v.top }),
+          ], [0.62, 0.52], obs, true);   // small enough that the diary still fits under it
+          if (rm) obs.push(rm);
+        } else {
+          ic = place(icons, variant === 'B' ? [ICON_GRID_NL, ICON_GRID] : [ICON_COL, ICON_COL_NL, ICON_GRID_NL, ICON_ROW_NL], [
+            (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
+            (w, h) => ph && ({ x: W - w - 4, y: ph.bottom + 8 }),
+            (w, h) => pt && ({ x: 4, y: pt.top }),
+            (w, h) => ph && ({ x: 4, y: ph.bottom + 8 }),
+            (w, h) => pt && ({ x: W - w - 4, y: pt.bottom + 8 }),
+            (w, h) => hi && ({ x: W / 2 - w / 2, y: hi.bottom + 2 }),
+            (w, h) => v && ({ x: W - w - 4, y: v.top }),
+            (w, h) => v && ({ x: 4, y: v.top }),
+          ], [1, 0.85, 0.72, 0.6], obs, variant === 'B');
+          if (ic) obs.push(ic);
+        }
+        // the little diary goes after the icons, so it never takes their spot
+        const jEl = journalEl();
+        if (jEl) {
+          const jr = place(jEl, [PLAIN], [
+            (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 14 }),
+            (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
+            (w, h) => rm && ({ x: 4, y: rm.bottom + 8 }),
+            (w, h) => ic && ({ x: ic.right + 8, y: floor - h }),
+            (w, h) => v && ({ x: W - w - 4, y: v.top }),
+            (w, h) => v && ({ x: 4, y: v.top }),
+            (w, h) => v && mk && ({ x: (v.right + mk.left) / 2 - w / 2, y: (v.top + v.bottom) / 2 - h / 2 }),   // short phones: between the vape and Miku
+          ], [1, 0.85, 0.72, 0.6], obs, variant !== 'A');
+          if (jr) obs.push(jr);
+        }
+        if (variant !== 'C') {
+          rm = place(remote, [PLAIN], [
+            (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 20 }),
+            (w, h) => v && ({ x: W - w - 6, y: v.top }),
+            (w, h) => ic && ({ x: 4, y: ic.bottom + 8 }),
+            (w, h) => v && ({ x: W - w - 4, y: (v.top + v.bottom) / 2 - h / 2 }),
+          ], [0.85, 0.72, 0.62, 0.52], obs, variant === 'B');
+          if (rm) obs.push(rm);
+        }
+        return shown();
+      };
+      const all = PIECES().length;
+      let best = null;
+      for (const variant of ['A', 'B', 'C']) {
+        const n = runPhone(variant);
+        if (n === all) { best = null; break; }
+        if (!best || n > best.n) best = { variant, n };
       }
-      const rm = place(remote, [PLAIN], [
-        (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 20 }),
-        (w, h) => v && ({ x: W - w - 6, y: v.top }),
-        (w, h) => ic && ({ x: 4, y: ic.bottom + 8 }),
-        (w, h) => v && ({ x: W - w - 4, y: (v.top + v.bottom) / 2 - h / 2 }),
-      ], [0.85, 0.72, 0.62, 0.52], obs);
-      if (rm) obs.push(rm);
+      if (best && best.variant !== 'C') runPhone(best.variant);   // nobody fit everything: use the one that showed the most
     }
 
     if (window.y2kTod) window.y2kTod();
