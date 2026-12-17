@@ -172,7 +172,7 @@
     box-shadow: inset 0 0 0 4px #f1d6e3, inset 0 0 22px rgba(0,0,0,0.85), 0 0 0 3px rgba(190,70,120,0.35);
   }
   /* YouTube's embedded player fills the screen; it shows once the TV is on */
-  .tv-screen iframe {
+  .tv-screen :is(iframe, video) {
     position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
     opacity: 0; transition: opacity 0.6s ease; pointer-events: none;
   }
@@ -191,10 +191,10 @@
   .tv-pfs { position: fixed; inset: 0; z-index: 28; background: #000; }
   html.tv-pfs-on #tv.big { z-index: 29 !important; }
   .tv-pfs-x { position: fixed !important; z-index: 30; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); margin: 0; padding: 6px 12px; opacity: .85; }
-  html.tv-pfs-on #tv.big .tv-screen iframe { box-shadow: none; }
+  html.tv-pfs-on #tv.big .tv-screen :is(iframe, video) { box-shadow: none; }
   #tv .tv-screen:fullscreen { visibility: visible; border-radius: 0; box-shadow: none; background: #000; }
-  #tv .tv-screen:fullscreen > :not(iframe):not(.tv-hide) { display: none; }
-  #tv .tv-screen:fullscreen iframe { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; clip-path: none !important; opacity: 1 !important; }
+  #tv .tv-screen:fullscreen > :not(iframe):not(video):not(.tv-hide) { display: none; }
+  #tv .tv-screen:fullscreen :is(iframe, video) { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; clip-path: none !important; opacity: 1 !important; }
   #tv .tv-screen:fullscreen .tv-hide { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
   /* iPhone fallback: if the browser blocks sound, the TV becomes tappable */
   .tv-tap {
@@ -205,11 +205,11 @@
     display: none; pointer-events: none;
   }
   #tv.needs-tap { z-index: 6; pointer-events: auto; }
-  #tv.needs-tap iframe { pointer-events: auto; }
+  #tv.needs-tap :is(iframe, video) { pointer-events: auto; }
   #tv.needs-tap .tv-tap { display: block; }
   .tv-screen video {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    filter: saturate(1.15) contrast(1.05);
+    filter: none; object-fit: contain; background: black;
     opacity: 0; transition: opacity 0.6s ease;
   }
   /* Animated static while the TV is waiting for the first hit */
@@ -1828,7 +1828,77 @@ function playlistId(v) {
   return m ? m[1] : String(v).trim();
 }
 
-// Load YouTube's player script
+// Set baseUrl to the public folder containing 01.mp4, 02.mp4, etc.
+// Optional titles and posters are in channel order. Leave baseUrl blank for YouTube.
+const library = {
+  baseUrl: '',
+  count: 15,
+  titles: [],  // e.g. ['Artist - Song', 'Artist - Next Song']
+  posters: [], // optional filenames, e.g. ['01.jpg', '02.jpg']
+};
+function installNativeTV() {
+  const root = new URL(library.baseUrl.replace(/\/+$/, '') + '/', location.href);
+  const tracks = Array.from({ length: library.count }, (_, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    return { src: new URL(num + '.mp4', root).href,
+      title: library.titles[i] || 'Channel ' + num,
+      poster: library.posters[i] ? new URL(library.posters[i], root).href : '' };
+  });
+  const video = document.createElement('video');
+  video.id = 'nativeTV';
+  video.playsInline = true;
+  video.preload = 'none';
+  video.setAttribute('aria-label', 'Seadive TV');
+  document.getElementById('ytPlayer').replaceWith(video);
+  let failures = 0, attempt = 0;
+  function play() {
+    const current = ++attempt;
+    video.play().catch(err => {
+      if (current === attempt && err.name === 'NotAllowedError') tvEl.classList.add('needs-tap');
+    });
+  }
+  function select(i) {
+    channel = i;
+    tvEl.classList.remove('needs-tap');
+    video.src = tracks[i].src;
+    play();
+  }
+  video.addEventListener('playing', () => {
+    failures = 0;
+    tvEl.classList.remove('needs-tap');
+  });
+  tvEl.addEventListener('pointerdown', () => {
+    if (tvEl.classList.contains('needs-tap')) play();
+  });
+  video.addEventListener('ended', () => {
+    if (channel + 1 < tracks.length || CONFIG.tv.loop) nextChannel();
+    else tvEl.classList.add('off');
+  });
+  video.addEventListener('error', () => {
+    if (!video.error || tvEl.classList.contains('off')) return;
+    if (++failures < tracks.length) { nextChannel(); return; }
+    failures = 0;
+    tvEl.classList.add('off', 'show-ch');
+    clearTimeout(chTimer);
+    tvCh.textContent = 'TV unavailable';
+  });
+  // Same interface used by the remote, music.exe and the room monitor.
+  player = {
+    video, tracks,
+    getPlaylist: () => tracks.map(t => t.src),
+    getPlaylistIndex: () => channel,
+    getCurrentTime: () => video.currentTime,
+    getVideoData: () => ({ title: tracks[channel].title, video_id: tracks[channel].src }),
+    playVideoAt: select,
+    pauseVideo() { ++attempt; video.pause(); tvEl.classList.remove('needs-tap'); },
+    playVideo() { if (video.error) select(channel); else play(); },
+    mute() { video.muted = true; }, unMute() { video.muted = false; },
+    setVolume(v) { video.volume = v / 100; }
+  };
+  ytReady = true;
+  player.setVolume(tvVol);
+}
+
 let hideUiTimer = 0;
 const COVER_START_BUTTONS = false;   // off: the user prefers YouTube's buttons over static covering the start of the video;   // true = cover the first ~3s of each video with static (only needed if YouTube shows its buttons at the start)
 // Owner-only switch: open the site with ?ytcontrols to get YouTube's own buttons back in tv.exe (e.g. to change
@@ -1882,11 +1952,11 @@ window.onYouTubeIframeAPIReady = () => {
     },
   });
 };
-if (location.protocol === 'file:') {
+if (!library.baseUrl && location.protocol === 'file:') {
   // YouTube refuses to play inside a page opened straight from a file
   console.warn('YouTube embeds only work when this page is opened from a web address (e.g. your GitHub Pages link), not as a file.');
 }
-{
+if (!library.baseUrl) {
   const tag = document.createElement('script');
   tag.src = 'https://www.youtube.com/iframe_api';
   document.head.appendChild(tag);
@@ -1907,6 +1977,7 @@ let tvMuted = IS_IOS;
 // TV volume (0-100): starts at the CONFIG level, or whatever this visitor last picked on the big-TV slider
 let tvVol = Math.round((matchMedia('(pointer: coarse)').matches ? CONFIG.tv.mobileVolume : CONFIG.tv.volume) * 100);
 try { const v = parseInt(localStorage.getItem('seadiveTvVol'), 10); if (v >= 0 && v <= 100) tvVol = v; } catch (_) {}
+if (library.baseUrl) installNativeTV();
 function setTVVolume(v) {
   tvVol = Math.max(0, Math.min(100, Math.round(v)));
   try { localStorage.setItem('seadiveTvVol', String(tvVol)); } catch (_) {}
@@ -1945,7 +2016,7 @@ let tapHintUsed = false; // the "tap the TV" hint only ever shows once, and goes
 function watchForBlock() {
   clearTimeout(blockTimer);
   // only phones/tablets block video after a tap; on computers a slow-loading video just means it's still buffering
-  if (tapHintUsed || !matchMedia('(pointer: coarse)').matches) return;
+  if (player?.video || tapHintUsed || !matchMedia('(pointer: coarse)').matches) return;
   blockTimer = setTimeout(() => {
     const st = player && player.getPlayerState();
     if (!tapHintUsed && player && st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) tvEl.classList.add('needs-tap');
@@ -1972,6 +2043,7 @@ function playFromStart() {
 
 // Next video on every puff
 function nextChannel() {
+  tvEl.classList.remove("off");
   if (!player || !ytReady) return;
   const list = player.getPlaylist() || [];
   channel = list.length ? (player.getPlaylistIndex() + 1) % list.length : channel + 1;
@@ -3938,7 +4010,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
      for channel 12). Works once the TV is on (after the first hit).
      ===================================================================== -->
 <style>
-  #tv.on.off iframe { opacity: 0 !important; }
+  #tv.on.off :is(iframe, video) { opacity: 0 !important; }
   .tv-snd { position: fixed; z-index: 5; translate: -50% -100%; display: none; padding: 6px 12px; border-radius: 999px; white-space: nowrap;
     font: 700 13px var(--y2k-font); color: #d63a86; animation: icoBob .9s ease-in-out infinite alternate; }
   .tv-snd.show { display: block; }
@@ -5000,11 +5072,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
      ===================================================================== -->
 <style>
   #tv.big { z-index: 25 !important; transform: none !important; rotate: none !important; translate: none !important; animation: none !important; visibility: hidden; filter: none !important; }
-  #tv.big .tv-screen iframe { visibility: visible; position: fixed !important; right: auto; bottom: auto; opacity: 1 !important; border-radius: 0; z-index: 26; pointer-events: none !important;
+  #tv.big .tv-screen :is(iframe, video) { visibility: visible; position: fixed !important; right: auto; bottom: auto; opacity: 1 !important; border-radius: 0; z-index: 26; pointer-events: none !important;
     box-shadow: 0 0 0 2px #1a0f1a; }
-  #tv .tv-screen iframe:fullscreen { clip-path: none !important; }
-  html.ytctrl #tv.big .tv-screen iframe { pointer-events: auto !important; }   /* ?ytcontrols: YouTube's buttons are clickable */
-  #tv.big.anim .tv-screen iframe { transition: left .45s cubic-bezier(.2,.9,.25,1.05), top .45s cubic-bezier(.2,.9,.25,1.05), width .45s cubic-bezier(.2,.9,.25,1.05), height .45s cubic-bezier(.2,.9,.25,1.05), border-radius .45s; }
+  #tv .tv-screen :is(iframe, video):fullscreen { clip-path: none !important; }
+  html.ytctrl #tv.big .tv-screen :is(iframe, video) { pointer-events: auto !important; }   /* ?ytcontrols: YouTube's buttons are clickable */
+  #tv.big.anim .tv-screen :is(iframe, video) { transition: left .45s cubic-bezier(.2,.9,.25,1.05), top .45s cubic-bezier(.2,.9,.25,1.05), width .45s cubic-bezier(.2,.9,.25,1.05), height .45s cubic-bezier(.2,.9,.25,1.05), border-radius .45s; }
   .tvbig-ov { position: fixed; inset: 0; z-index: 24; display: grid; place-items: center; background: rgba(40, 12, 30, .55); transition: background-color .35s; }
   .tvbig-ov.out { background-color: rgba(40, 12, 30, 0); }
   .tvbig { position: relative !important; left: auto !important; top: auto !important; translate: none !important; animation: none !important; width: min(94vw, 980px) !important;
@@ -5047,7 +5119,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const tvApi = () => window.vapeSim && window.vapeSim.tv;
   let ov = null, startRect = null, timer = 0;
 
-  const frameEl = () => tvEl.querySelector('.tv-screen iframe');
+  const frameEl = () => tvEl.querySelector('.tv-screen :is(iframe, video)');
   function placeFrame(r) {
     const f = frameEl(); if (!f) return;
     f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = r.height + 'px';
@@ -5172,6 +5244,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     if (!ov) return;
     if (guideEl()) return closeGuide();
     const t = tvApi(); const ids = t.list;
+    const tracks = window.vapeSim.player?.tracks;
     const g = document.createElement('div');
     g.className = 'win98 tvguide';
     ['pointerdown', 'click', 'touchstart', 'wheel'].forEach((ev) => g.addEventListener(ev, (e) => e.stopPropagation()));
@@ -5181,14 +5254,22 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ids.forEach((id, i) => {
       const b = document.createElement('button');
       b.className = 'chi' + (i === t.channel ? ' cur' : '');
-      b.innerHTML = `<span class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg"><i>CH ${String(i + 1).padStart(2, '0')}</i></span><span class="tt"></span>`;
+      b.innerHTML = `<span class="th"><img loading="lazy" alt=""><i>CH ${String(i + 1).padStart(2, '0')}</i></span><span class="tt"></span>`;
       const tt = b.querySelector('.tt');
+      const img = b.querySelector('img');
+      if (tracks) {
+        tt.textContent = tracks[i].title;
+        if (tracks[i].poster) img.src = tracks[i].poster;
+        else img.remove();
+      } else {
+      img.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
       tt.textContent = titleCache[id] || '♪ ♪ ♪';
       if (!titleCache[id]) {
         fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`)
           .then((res) => res.ok ? res.json() : null)
           .then((d) => { if (d && d.title) { titleCache[id] = d.title; tt.textContent = d.title; saveTitles(); } })
           .catch(() => {});
+      }
       }
       b.onclick = () => { tvApi().tuneTo(i); closeGuide(); setTimeout(refresh, 300); };
       grid.appendChild(b);
@@ -6728,9 +6809,30 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; sync(); }, { rootMargin: '150px' }).observe(svg);
 
   let mini = null, ready = false, curId = '', showT = 0, shownOk = false;   // shownOk: playing long enough that YouTube's start buttons are gone
+  // Draw the same decoded frames, with no second stream or audio.
+  let mirror;
+  function paint(video) {
+    if (!visible || video.paused || video.readyState < 2) {
+      box.classList.remove('on');
+      return;
+    }
+    mirror.getContext('2d').drawImage(video, 0, 0, 320, 180);
+    box.classList.add('on');
+    setTimeout(() => paint(video), 66);
+  }
   const st = (p) => { try { return p.getPlayerState(); } catch (_) { return -1; } };
   function sync() {
     const tv = window.vapeSim && window.vapeSim.tv, main = window.vapeSim && window.vapeSim.player;
+    if (main?.video) {
+      if (!mirror) {
+        mirror = document.createElement('canvas');
+        mirror.width = 320; mirror.height = 180;
+        mirror.style.cssText = 'width:100%;height:100%;object-fit:cover';
+        box.querySelector('#pcPlayer').replaceWith(mirror);
+      }
+      if (!box.classList.contains('on') && tv.on && !tv.off) paint(main.video);
+      return;
+    }
     const live = visible && tv && tv.on && !tv.off && main && main.getVideoData && window.YT && YT.Player;
     if (!live) { box.classList.remove('on'); if (mini && ready) try { mini.pauseVideo(); } catch (_) {} return; }
     let id = '', t = 0, ms = -1;
