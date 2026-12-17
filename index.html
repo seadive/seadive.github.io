@@ -1110,26 +1110,29 @@ const nBeforeEdge = vape.children.length;
       const h = ray.intersectObjects(targets, true)[0];
       return { p: h ? h.point.clone().applyMatrix4(inv) : p.clone(), n, hit: !!h };
     };
-    let fitted = 0;
+    let fitted = 0, claspZ = null;
     for (const t of trims) {
-      const on = t.pts.map(surf);
-      if (on.filter((q) => q.hit).length < on.length - 2) continue;   // model too different: leave this trim as it was
+      const all = t.pts.map(surf);
+      if (all.filter((q) => q.hit).length < all.length - 2) continue;   // model too different: leave this trim as it was
       fitted++;
+      // keep only the run along the flap's front edge: it starts at the flap's top corner (with a chrome end cap)
+      // and ends behind the heart clasp, instead of wrapping round onto the side and stopping in mid-air
+      const on = all.filter((q, i) => t.pts[i].z >= z - 1e-3);
       const sink = (q, k) => q.p.clone().addScaledVector(q.n, k);
       const base = on.map((q) => sink(q, .006));                       // chrome sits about two-thirds proud of the surface
-      // ends: one more point that dives under the surface, so the pipe disappears into the bag
-      const first = on[0], last = on[on.length - 1];
-      const tip0 = sink(first, -.03).add(first.p.clone().sub(on[1].p).setLength(.015));
-      const tip1 = sink(last, -.03).add(last.p.clone().sub(on[on.length - 2].p).setLength(.015));
-      const mk = (lift) => new THREE.CatmullRomCurve3([tip0, ...base.map((b, i) => b.clone().addScaledVector(on[i].n, lift)), tip1]);
-      const set = (mesh, r, lift) => { mesh.geometry.dispose(); mesh.geometry = new THREE.TubeGeometry(mk(lift), 60, r, 10, false); mesh.position.set(0, 0, 0); };
+      const mk = (lift) => new THREE.CatmullRomCurve3(base.map((b, i) => b.clone().addScaledVector(on[i].n, lift)));
+      const set = (mesh, r, lift) => { mesh.geometry.dispose(); mesh.geometry = new THREE.TubeGeometry(mk(lift), 48, r, 10, false); mesh.position.set(0, 0, 0); };
       set(t.chrome, .018, 0);
-      set(t.lens, .0105, .012);    // the coloured light guide rides on top of the chrome, facing out everywhere
+      set(t.lens, .0105, .012);    // the coloured light guide rides on top of the chrome
       set(t.halo, .026, .013);
+      // rounded chrome cap on the top end, so the pipe finishes neatly
+      if (!t.cap) { t.cap = new THREE.Mesh(new THREE.SphereGeometry(.024, 16, 12), t.chrome.material); vape.add(t.cap); }
+      t.cap.position.copy(base[0]).addScaledVector(on[0].n, .004);
+      const tail = base[base.length - 1];
+      claspZ = claspZ === null ? tail.z : Math.max(claspZ, tail.z);
     }
-    // heart clasp: sits right on the flap's surface
-    const c = surf(V(.379, 0, z));
-    if (c.hit) claspPieces.forEach(({ piece, dz }) => { piece.position.z = c.p.z + dz - .012 + .006; });
+    // heart clasp: same height above the trims as it was designed (chrome heart +.012, pink enamel +.038)
+    if (claspZ !== null) claspPieces.forEach(({ piece, dz }) => { piece.position.z = claspZ + dz; });
     return fitted;
   };
 }
