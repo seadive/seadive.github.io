@@ -351,11 +351,21 @@
   var touch = matchMedia('(pointer: coarse)').matches;
   var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   if (!touch || standalone) return;
-  var lockW = 0, lockH = 0, shownH = -1, shownD = -1;
+  var lockW = 0, lockH = 0, shownH = -1, shownD = -1, settleT = 0;
   function update() {
     var w = innerWidth, h = innerHeight;
     if (Math.abs(w - lockW) > 30 || !lockH) { lockW = w; lockH = h; }          // first time or turned the phone
-    else if (scrollY < 4 && Math.abs(h - lockH) > 0 && Math.abs(h - lockH) < 160 ) { lockH = Math.min(lockH, h); } // at the top: settle on the smaller (toolbars showing) height
+    else if (h !== lockH && (scrollY < 4 || performance.now() < 5000)) {
+      // at the top of the page (or while it's still opening), take the real height once it stops changing.
+      // In-app browsers like X's report a too-short window at first and only grow afterwards.
+      clearTimeout(settleT);
+      settleT = setTimeout(function () {
+        if ((scrollY < 4 || performance.now() < 5000) && innerHeight !== lockH && Math.abs(innerWidth - lockW) <= 30) {
+          lockH = innerHeight; update();
+          setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);   // let the 3D view and icon layout catch up
+        }
+      }, 350);
+    }
     // only touch the styles when a number really changed (toolbars fire lots of resizes while you scroll)
     var d = Math.max(0, h - lockH);
     if (lockH !== shownH) root.style.setProperty('--lock-h', (shownH = lockH) + 'px');
