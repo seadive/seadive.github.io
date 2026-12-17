@@ -2989,6 +2989,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   .lb .note b { color: #d63a86; }
   .lb .x { position: absolute; top: 6px; right: 8px; cursor: pointer; color: #8a6f7d; font-size: 13px; }
   .lb .row2 { display: flex; justify-content: center; gap: 8px; }
+  /* view-only leaderboard window (games.exe > 🏆 leaderboards) */
+  .lbv-win { width: min(92vw, 360px); }
+  .lbv-win .tabs { display: flex; gap: 4px; padding: 8px 8px 0; flex-wrap: wrap; justify-content: center; }
+  .lbv-win .tabs .ok { margin: 0; padding: 4px 8px; font-size: 11px; }
+  .lbv-win .tabs .ok.on { background: #ffd6e8; box-shadow: inset 1px 1px 0 #8a6f7d, inset -1px -1px 0 #fff; }
+  .lbv-win .lb { position: static; max-height: min(52vh, 340px); animation: none; margin: 8px; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; }
+  .lbv-win .foot { display: flex; justify-content: center; padding: 0 8px 10px; }
+  .lbv-win .foot .ok { margin: 0; }
+  .lbv-win .lb li { grid-template-columns: 2.8em 1fr auto; }
 </style>
 <script>
 (() => {
@@ -3071,7 +3080,47 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const again = p.querySelector('[data-a="again"]'); if (again) again.onclick = () => { clear(host); opts.again(); };
   }
   function clear(host) { if (host) host.querySelectorAll('.lb').forEach((x) => x.remove()); }
-  window.y2kBoard = { show, clear, on };
+  // view-only top 10 window (no playing needed): games.exe > 🏆 leaderboards
+  function view(start) {
+    document.querySelectorAll('.lbv-ov').forEach((x) => x.remove());
+    const ov = document.createElement('div');
+    ov.className = 'game-overlay lbv-ov';
+    ov.innerHTML = `<div class="win98 game-win lbv-win"><div class="bar"><span>leaderboards.exe</span><b>×</b></div>
+      <div class="tabs">${Object.keys(NAMES).map((g) => `<button class="ok" data-g="${g}">${NAMES[g]}</button>`).join('')}</div>
+      <div class="lb"><h4></h4><ol></ol></div><div class="foot"><button class="ok close">close</button></div></div>`;
+    ['pointerdown', 'click', 'touchstart', 'keydown'].forEach((t) => ov.addEventListener(t, (e) => e.stopPropagation()));
+    document.body.appendChild(ov);
+    const ol = ov.querySelector('ol'), h4 = ov.querySelector('h4');
+    const msg = (t) => { ol.innerHTML = '<li><span></span><span></span><b></b></li>'; ol.firstChild.children[1].textContent = t; };
+    let cur = '';
+    function pick(game) {
+      cur = game;
+      ov.querySelectorAll('.tabs .ok').forEach((b) => b.classList.toggle('on', b.dataset.g === game));
+      h4.textContent = '🏆 ' + NAMES[game] + ' top 10 🏆';
+      if (!on()) { msg('leaderboard is napping ♡'); return; }
+      msg('loading…');
+      top10(game).then((rows) => {
+        if (cur !== game) return;
+        if (!rows.length) { msg('no scores yet, be the first ♡'); return; }
+        ol.innerHTML = '';
+        rows.forEach((r, i) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<span>${['👑', '♡', '✧'][i] || '#' + (i + 1)}</span><span></span><b>${r.score | 0}</b>`;
+          li.children[1].textContent = r.name;
+          ol.appendChild(li);
+        });
+      }).catch(() => { if (cur === game) msg('leaderboard is napping, try later ♡'); });
+    }
+    ov.querySelectorAll('.tabs .ok').forEach((b) => { b.onclick = () => pick(b.dataset.g); });
+    const close = () => { ov.remove(); removeEventListener('keydown', esc, true); };
+    const esc = (e) => { if (e.key === 'Escape') close(); };
+    addEventListener('keydown', esc, true);
+    ov.querySelector('.bar b').onclick = close;
+    ov.querySelector('.close').onclick = close;
+    ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+    pick(NAMES[start] ? start : 'beat');
+  }
+  window.y2kBoard = { show, clear, on, view };
 })();
 </script>
 
@@ -3461,7 +3510,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     games(el) {
       select(el); beep([660, 880], 0.07);
       popup('games.exe', '<div class="ico">🎮</div><div class="msg"><strong>✧ pick a game ✧</strong>tip: the CD and the headphones open these too</div>',
-        [['♪ beat tap', () => window.y2kGames && window.y2kGames.beatTap()], ['✧ sparkle pop', () => window.y2kGames && window.y2kGames.sparklePop()], ['🌱 leek snake', () => window.y2kGames && window.y2kGames.leekSnake && window.y2kGames.leekSnake()]]);
+        [['♪ beat tap', () => window.y2kGames && window.y2kGames.beatTap()], ['✧ sparkle pop', () => window.y2kGames && window.y2kGames.sparklePop()], ['🌱 leek snake', () => window.y2kGames && window.y2kGames.leekSnake && window.y2kGames.leekSnake()], ['🏆 leaderboards', () => window.y2kBoard && window.y2kBoard.view && window.y2kBoard.view()]]);
     },
     web(el) { select(el); beep([523, 784], 0.07); },
     secret(el) {
