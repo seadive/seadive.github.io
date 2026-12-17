@@ -1142,7 +1142,28 @@ const nBeforeEdge = vape.children.length;
     }
     // heart clasp on the flap's point, same height above the piping as designed (chrome +.012, pink enamel +.038)
     const tip = edgeAt(0);
-    if (tipZ !== null) claspPieces.forEach(({ piece, dz }) => { piece.position.set(tip ? tip.x : tipX, 0, tipZ + dz); });
+    if (tipZ !== null) {
+      const hx = tip ? tip.x : tipX;
+      // the quilting puffs up next to the edge: lift the whole clasp (never sideways) until the chrome heart's
+      // back clears every bit of flap under its outline (heart is about 0.2 wide, 0.17 tall, back face 0.008 behind)
+      let under = -Infinity;
+      for (let k = 0; k < verts.length; k += 3) {
+        if (Math.abs(verts[k] - hx) < .105 && verts[k + 1] > -.09 && verts[k + 1] < .1) under = Math.max(under, verts[k + 2]);
+      }
+      const lift = Math.max(0, under + .004 - (tipZ + .012 - .008));
+      claspPieces.forEach(({ piece, dz }) => { piece.position.set(hx, 0, tipZ + dz + lift); });
+      // a short chrome stud joins the lifted heart to the piping, so it reads as one mounted clasp
+      if (lift > .005) {
+        const len = lift + .012;
+        if (!fitEdgeTrims.stud) {
+          fitEdgeTrims.stud = new THREE.Mesh(new THREE.CylinderGeometry(.034, .04, 1, 20), claspPieces[0].piece.material);
+          fitEdgeTrims.stud.rotation.x = Math.PI / 2;
+          vape.add(fitEdgeTrims.stud);
+        }
+        fitEdgeTrims.stud.scale.set(1, len, 1);
+        fitEdgeTrims.stud.position.set(hx, 0, tipZ + len / 2);
+      }
+    }
     return fitted;
   };
 }
