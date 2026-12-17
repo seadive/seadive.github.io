@@ -1092,47 +1092,57 @@ const nBeforeEdge = vape.children.length;
     claspPieces.push({ piece, dz: depth - z });
   }
 
-  /* The trims were drawn for the hand-built box. The Blender model's corners and quilted flap sit a little
-     differently, which left gaps and open pipe ends you could see from the side. Once the model is in,
-     each guide point is dropped straight onto the model's real surface (pipe half sunk into it, so there's
-     no gap), and both ends dip into the body so no open end shows. */
-  const ray = new THREE.Raycaster(), V = (x, y, zz) => new THREE.Vector3(x, y, zz);
-  window.fitEdgeTrims = function fitEdgeTrims(targets) {
+  /* The trims were drawn for the hand-built box, whose flap edge is somewhere else. Once the Blender model
+     is in, both pipes are re-laid along the model's real flap edge (read from its vertices): from the flap's
+     corners, where they end in a round chrome cap, to its point in the middle, where the heart clasp sits. */
+  const V = (x, y, zz) => new THREE.Vector3(x, y, zz);
+  window.fitEdgeTrims = function fitEdgeTrims(flap) {
+    if (!flap) return 0;
     vape.updateMatrixWorld(true);
-    const inv = vape.matrixWorld.clone().invert();
-    const surf = (p) => {
-      // outward direction: away from a thin core inside the body
-      const core = V(THREE.MathUtils.clamp(p.x, -.3, .3), p.y, THREE.MathUtils.clamp(p.z, -.08, .08));
-      const n = p.clone().sub(core); if (n.lengthSq() < 1e-6) n.set(0, 0, 1); n.normalize();
-      const o = vape.localToWorld(p.clone().addScaledVector(n, .35));
-      const dW = vape.localToWorld(p.clone()).sub(o).normalize();
-      ray.set(o, dW); ray.far = .8;
-      const h = ray.intersectObjects(targets, true)[0];
-      return { p: h ? h.point.clone().applyMatrix4(inv) : p.clone(), n, hit: !!h };
+    const inv = vape.matrixWorld.clone().invert(), m = new THREE.Matrix4(), v = new THREE.Vector3();
+    // every flap vertex, in the vape's own space
+    const verts = [];
+    flap.traverse((o) => {
+      if (!o.isMesh || !o.geometry.attributes.position) return;
+      m.multiplyMatrices(inv, o.matrixWorld);
+      const a = o.geometry.attributes.position;
+      for (let k = 0; k < a.count; k++) { v.fromBufferAttribute(a, k).applyMatrix4(m); verts.push(v.x, v.y, v.z); }
+    });
+    if (!verts.length) return 0;
+    let yMin = Infinity, yMax = -Infinity;
+    for (let k = 1; k < verts.length; k += 3) { yMin = Math.min(yMin, verts[k]); yMax = Math.max(yMax, verts[k]); }
+    // the flap's right-hand edge at height y: its outermost point, and the middle of the lip there
+    const edgeAt = (y) => {
+      let xm = -Infinity;
+      for (let k = 0; k < verts.length; k += 3) if (Math.abs(verts[k + 1] - y) < .02 && verts[k] > xm) xm = verts[k];
+      let zs = 0, zn = 0;
+      for (let k = 0; k < verts.length; k += 3) if (Math.abs(verts[k + 1] - y) < .02 && verts[k] > xm - .02) { zs += verts[k + 2]; zn++; }
+      return zn ? V(xm, y, zs / zn) : null;
     };
-    let fitted = 0, claspZ = null;
+    const out = V(.55, 0, .835);      // the piping's light faces out front-right
+    let fitted = 0, tipZ = null, tipX = null;
     for (const t of trims) {
-      const all = t.pts.map(surf);
-      if (all.filter((q) => q.hit).length < all.length - 2) continue;   // model too different: leave this trim as it was
+      const sign = Math.sign(t.pts[0].y);
+      // from the flap's corner (a little in from its end) to just short of the heart in the middle
+      const y0 = sign > 0 ? yMax - .07 : yMin + .07, y1 = sign * .04, base = [];
+      for (let k = 0; k <= 10; k++) { const e = edgeAt(y0 + (y1 - y0) * k / 10); if (e) base.push(e); }
+      if (base.length < 6) continue;
       fitted++;
-      // keep only the run along the flap's front edge: it starts at the flap's top corner (with a chrome end cap)
-      // and ends behind the heart clasp, instead of wrapping round onto the side and stopping in mid-air
-      const on = all.filter((q, i) => t.pts[i].z >= z - 1e-3);
-      const sink = (q, k) => q.p.clone().addScaledVector(q.n, k);
-      const base = on.map((q) => sink(q, .006));                       // chrome sits about two-thirds proud of the surface
-      const mk = (lift) => new THREE.CatmullRomCurve3(base.map((b, i) => b.clone().addScaledVector(on[i].n, lift)));
+      const mk = (lift) => new THREE.CatmullRomCurve3(base.map((b) => b.clone().addScaledVector(out, lift)));
       const set = (mesh, r, lift) => { mesh.geometry.dispose(); mesh.geometry = new THREE.TubeGeometry(mk(lift), 48, r, 10, false); mesh.position.set(0, 0, 0); };
-      set(t.chrome, .018, 0);
-      set(t.lens, .0105, .012);    // the coloured light guide rides on top of the chrome
+      set(t.chrome, .018, 0);           // chrome piping wrapped round the flap's edge
+      set(t.lens, .0105, .012);         // the coloured light guide rides on top of it
       set(t.halo, .026, .013);
-      // rounded chrome cap on the top end, so the pipe finishes neatly
-      if (!t.cap) { t.cap = new THREE.Mesh(new THREE.SphereGeometry(.024, 16, 12), t.chrome.material); vape.add(t.cap); }
-      t.cap.position.copy(base[0]).addScaledVector(on[0].n, .004);
+      // rounded chrome cap where the piping stops at the flap's corner
+      if (!t.cap) { t.cap = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 12), t.chrome.material); vape.add(t.cap); }
+      t.cap.position.copy(base[0]);
       const tail = base[base.length - 1];
-      claspZ = claspZ === null ? tail.z : Math.max(claspZ, tail.z);
+      tipZ = tipZ === null ? tail.z : Math.max(tipZ, tail.z);
+      tipX = tipX === null ? tail.x : Math.max(tipX, tail.x);
     }
-    // heart clasp: same height above the trims as it was designed (chrome heart +.012, pink enamel +.038)
-    if (claspZ !== null) claspPieces.forEach(({ piece, dz }) => { piece.position.z = claspZ + dz; });
+    // heart clasp on the flap's point, same height above the piping as designed (chrome +.012, pink enamel +.038)
+    const tip = edgeAt(0);
+    if (tipZ !== null) claspPieces.forEach(({ piece, dz }) => { piece.position.set(tip ? tip.x : tipX, 0, tipZ + dz); });
     return fitted;
   };
 }
@@ -1552,7 +1562,7 @@ new GLTFLoader().load(MODEL_URL, (gltf) => {
   chainPivot.children.forEach((o) => { o.visible = false; });
   vape.add(root);
   // snap ChatGPT's chrome/light trims and heart clasp onto the model's real surface
-  try { root.updateMatrixWorld(true); window.fitEdgeTrims && window.fitEdgeTrims([bodyNode, part('flap')].filter(Boolean)); } catch (e) { console.warn('trim fit skipped', e); }
+  try { root.updateMatrixWorld(true); window.fitEdgeTrims && window.fitEdgeTrims(part('flap')); } catch (e) { console.warn('trim fit skipped', e); }
   // the file's chain is stiff, so it's swapped for a dangly one that hangs with gravity (see makeRope)
   const ch = part('chain');
   if (ch) {
