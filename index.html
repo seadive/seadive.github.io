@@ -443,7 +443,6 @@
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.google.com">
-<link rel="dns-prefetch" href="https://googlevideo.com">
 <script async src="https://www.youtube.com/iframe_api"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1862,7 +1861,7 @@ window.onYouTubeIframeAPIReady = () => {
         else if (e.data === YT.PlayerState.PLAYING) hideUiTimer = setTimeout(() => tvEl.classList.remove('hideui'), 3300);
         else tvEl.classList.add('hideui');
         // pre-load finished: the first video has started buffering, so pause it at 0:00 until the first puff
-        if (prebuffering && e.data === YT.PlayerState.PLAYING) {
+        if (!tvStarted && e.data === YT.PlayerState.PLAYING) {
           prebuffering = false; prebuffered = true;
           player.pauseVideo(); player.seekTo(0, true);
           return;
@@ -1968,17 +1967,17 @@ tvEl.addEventListener('pointerdown', dismissTapHint);
 // at 0:00 once it's loading, so the first puff starts it instantly instead of waiting for YouTube
 let prebuffering = false, prebuffered = false;
 function prebuffer() {
-  if (tvStarted || !player) return;
+  if (tvStarted || !player || (navigator.connection && navigator.connection.saveData)) return;   // skip on data-saver
   prebuffering = true;
   try { player.mute(); player.playVideoAt(0); } catch (_) { prebuffering = false; }
-  setTimeout(() => { prebuffering = false; }, 15000);   // phone blocked it: never mind, the puff loads it as before
 }
 
 function playFromStart() {
-  const ready = prebuffered && player.getPlaylistIndex() === 0;
+  // use whatever the pre-load got ready (video 1 if video 0 couldn't be embedded), or the one still loading
+  const ready = prebuffered || prebuffering, idx = ready ? Math.max(0, player.getPlaylistIndex()) : 0;
   prebuffering = false; prebuffered = false;
   applyTVSound();
-  channel = 0;
+  channel = idx;
   if (ready) { player.seekTo(0, true); player.playVideo(); }
   else player.playVideoAt(0);
   showChannel();
