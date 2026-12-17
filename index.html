@@ -714,7 +714,7 @@
       </filter>
     </defs>
   </svg>
-  <div id="tv" aria-hidden="true">
+  <div id="tv" class="glb glbwait" aria-hidden="true">
     <div class="antenna left"></div><div class="antenna right"></div>
     <div class="tv-body">
       <div class="tv-screen">
@@ -1520,10 +1520,12 @@ new GLTFLoader().load(MODEL_URL, (gltf) => {
 (function tv3d() {
   const tvEl = document.getElementById('tv'), body = tvEl && tvEl.querySelector('.tv-body');
   if (!body) return;
+  // no 3D TV after all: fall back to the old CSS TV picture
+  const fallback = () => tvEl.classList.remove('glb', 'glbwait');
   const cv = document.createElement('canvas');
   cv.className = 'tv3d';
   let r3;
-  try { r3 = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (_) { return; }
+  try { r3 = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (_) { fallback(); return; }
   r3.toneMapping = THREE.ACESFilmicToneMapping; r3.toneMappingExposure = 1.1; r3.outputColorSpace = THREE.SRGBColorSpace;
   const sc = new THREE.Scene();
   function makeEnv() { const pm = new THREE.PMREMGenerator(r3); sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
@@ -1553,11 +1555,12 @@ new GLTFLoader().load(MODEL_URL, (gltf) => {
     body.prepend(cv);
     tvEl.classList.add('glb');
     draw();
+    tvEl.classList.remove('glbwait');
     if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(body); else addEventListener('resize', () => draw());
     if (window.y2kLayout) setTimeout(window.y2kLayout, 50);
     // each new video: give the channel dial a click-turn
     new MutationObserver(() => { if (tvEl.classList.contains('switching')) turnDial(); }).observe(tvEl, { attributes: true, attributeFilter: ['class'] });
-  }, undefined, (e) => console.warn('tv.glb not loaded, keeping the TV picture', e));
+  }, undefined, (e) => { console.warn('tv.glb not loaded, keeping the TV picture', e); fallback(); });
 
   let lastKey = '';
   function draw(force) {
@@ -4280,6 +4283,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     background: #fdf6fa; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 0 0 0 1px #b88aa2, 4px 4px 0 rgba(214,58,134,.35);
     animation: statusFloat 4.6s ease-in-out infinite alternate; visibility: hidden; }
   #status.ready.placed { visibility: visible; }   /* shown only once the layout has put it in its spot */
+  /* icons, pet, flip phone, remote and diary stay invisible until the layout has put them in their spots */
+  html:not(.laid) #deco .icons, html:not(.laid) #deco .pet, html:not(.laid) #deco .phone, html:not(.laid) #remote, html:not(.laid) #journal { opacity: 0 !important; }
   @keyframes statusFloat { from { translate: 0 0; } to { translate: 0 -5px; } }
   #status .bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 6px; color: #fff; font-size: 9px;
     background: linear-gradient(90deg, #ff5fa2, #39C5BB); }
@@ -5086,6 +5091,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     });
     if ((stale || onVape) && retries < 8) { retries++; clearTimeout(retryT); retryT = setTimeout(layout, 350); }
     else if (!stale && !onVape) retries = 0;
+    // first good layout done: show the placed pieces (hidden until now so they don't flash in a temporary spot)
+    if ((!stale && !onVape) || retries >= 8) document.documentElement.classList.add('laid');
     // hide any sticker that now sits under an icon, the pet or the phone
     const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), rectOf(document.getElementById('tweets')), rectOf(document.getElementById('tweetsBtn')), statusBox() && rectOf(statusBox()), journalEl() && rectOf(journalEl())].filter(Boolean);
     document.querySelectorAll('#y2k .stk').forEach((s) => {
@@ -5905,6 +5912,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
   /* 3D model TV (tv.glb): the canvas replaces the picture and the CSS antennas; the screen box stays on top */
   #tv .tv-body > canvas.tv3d { position: absolute; z-index: -1; pointer-events: none; filter: drop-shadow(0 8px 10px #b93a7a40); }
+  /* the 3D TV is expected from the start: hide the box until its first frame is drawn, so the old CSS TV never flashes */
+  #tv.glbwait .tv-body { visibility: hidden; }
   #tv.glb .tv-body::after, #tv.glb .tv-body::before, #tv.glb .antenna, #tv.glb .tv-feet { display: none; }
   #tv.glb .tv-screen { width: 67.15%; }   /* meets the model's bezel exactly */
   /* the model's aerials stand a bit taller than the old ones: nudge the TV down so their tips stay on screen */
@@ -7048,5 +7057,8 @@ href="https://statcounter.com/" target="_blank"><img class="statcounter"
 src="https://c.statcounter.com/13382007/0/a7074f6f/1/" alt="Web Analytics"
 referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 <!-- End of Statcounter Code -->
+<script>/* safety net: if the 3D TV never arrives (no WebGL, blocked CDN), show the old TV picture */
+setTimeout(function () { var t = document.getElementById('tv'); if (t && t.classList.contains('glbwait')) t.classList.remove('glb', 'glbwait'); }, 12000);
+setTimeout(function () { document.documentElement.classList.add('laid'); }, 9000);</script>
 </body>
 </html>
