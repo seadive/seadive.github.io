@@ -3015,7 +3015,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   // keep names short + friendly
   const BAD = /(n[i1]gg|f[a@]gg?[o0]t|r[e3]t[a@]rd|kys|wh[o0]re|sl[u]t|c[u]nt|r[a@]pe|h[i1]tl[e3]r|n[a@]z[i1])/i;
   function cleanName(s) {
-    s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+    // symbols like <3 and emoji are fine: names are always shown as plain text. 12 characters max (emoji count as 1).
+    s = Array.from(String(s || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 12).join('');
     return BAD.test(s.replace(/[\s._-]/g, '')) ? '' : s;
   }
   const savedName = () => { try { return localStorage.getItem('seadiveLbName') || ''; } catch (_) { return ''; } };
@@ -3029,7 +3030,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     Object.assign(p.style, { left: canvas.offsetLeft + 'px', top: canvas.offsetTop + 'px', width: canvas.offsetWidth + 'px', height: canvas.offsetHeight + 'px' });
     p.innerHTML = `<span class="x" title="see my results">✕</span><h4>🏆 ${NAMES[game]} top 10 🏆</h4>
       ${score > 0 ? `<div class="you">your score: ${score}</div>
-      <div class="add">${savedName() ? `<span class="note">as <b class="nm"></b></span>` : '<input maxlength="12" placeholder="pick a username ♡" aria-label="username">'}<button class="ok" data-a="add">add me ♡</button><button class="ok" data-a="skip">no thanks</button></div>` : ''}
+      <div class="add">${savedName() ? `<span class="note">as <b class="nm"></b></span>` : '<input maxlength="24" placeholder="pick a username ♡" aria-label="username">'}<button class="ok" data-a="add">add me ♡</button><button class="ok" data-a="skip">no thanks</button></div>` : ''}
       <ol><li><span></span><span>loading…</span><b></b></li></ol>
       ${opts.again ? '<div class="row2"><button class="ok" data-a="again">play again</button></div>' : ''}`;
     ['pointerdown', 'click', 'touchstart', 'keydown'].forEach((t) => p.addEventListener(t, (e) => e.stopPropagation()));
