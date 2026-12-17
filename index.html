@@ -847,7 +847,9 @@ const CONFIG = {
   // On portrait phones, move the vape down to make room for the TV above it
   portraitVapeDrop: 0.7,
   // On wide screens, nudge the vape right so it doesn't cover the TV
-  landscapeVapeShift: 0.3,
+  landscapeVapeShift: 0.035,
+  // On wide screens, also lower it a bit so the mouthpiece stays clear of the slogan
+  landscapeVapeDrop: 0.2,
 };
 
 /* =====================================================================
@@ -2236,11 +2238,30 @@ function onFireBtnAt(x, y) {
 }
 function pressFireBtn() {
   setVapeColor(colorIdx + 1);
-  const node = fireBtn.node, s0 = node.scale.clone(), t0 = performance.now();
-  (function step(now) {                                             // a tiny click-in squish
-    const u = Math.min((now - t0) / 220, 1), k = 1 - 0.25 * Math.sin(u * Math.PI);
-    node.scale.set(s0.x * k, s0.y, s0.z);
-    if (u < 1) requestAnimationFrame(step); else node.scale.copy(s0);
+  const node = fireBtn.node;
+  if (node.userData.pressing) return;
+  node.userData.pressing = true;
+  // push the button straight into the side panel (along the panel's outward direction), then spring it back out
+  const box = new THREE.Box3().setFromObject(node), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  // outward = from the body's middle to the side panel's middle (falls back to the button itself)
+  const from = vape.getWorldPosition(new THREE.Vector3());
+  const out = (fireBtn.panel ? new THREE.Box3().setFromObject(fireBtn.panel).getCenter(new THREE.Vector3()) : c.clone()).sub(from);
+  out.projectOnVector(new THREE.Vector3(1, 0, 0).applyQuaternion(vape.getWorldQuaternion(new THREE.Quaternion())));   // straight sideways
+  const thick = Math.min(size.x, size.y, size.z) / Math.max(1e-6, (node.parent ? node.parent.getWorldScale(new THREE.Vector3()).x : 1));
+  const p0 = node.position.clone(), wIn = out.clone().normalize().negate();   // inward, in world space
+  const parentQ = node.parent ? node.parent.getWorldQuaternion(new THREE.Quaternion()).invert() : new THREE.Quaternion();
+  const dirP = wIn.applyQuaternion(parentQ).normalize();                    // the same, in the button's parent space
+  const depth = Math.max(thick * 0.55, 0.004);
+  const t0 = performance.now(), down = 90, hold = 70, up = 160;
+  (function step(now) {
+    const e = now - t0;
+    let k;
+    if (e < down) k = e / down;
+    else if (e < down + hold) k = 1;
+    else k = Math.max(0, 1 - (e - down - hold) / up);
+    node.position.copy(p0).addScaledVector(dirP, depth * k);
+    if (e < down + hold + up) requestAnimationFrame(step);
+    else { node.position.copy(p0); node.userData.pressing = false; }
   })(t0);
 }
 CONFIG.colors.swatches.forEach((s, i) => {
@@ -2386,6 +2407,7 @@ function resize() {
   const visH = Math.min(h, innerHeight, (window.visualViewport && visualViewport.height) || h);   // what's really visible (iPhone bars can hide part of the canvas)
   phoneScale = (w <= 600 && w / h < 0.8) ? THREE.MathUtils.clamp((visH - 240) / 640, 0.62, 1) : 1;
   landscapeShift = w / h > 1.2 ? CONFIG.landscapeVapeShift : 0;
+  if (w / h > 1.2) portraitDrop = CONFIG.landscapeVapeDrop;
 }
 let portraitDrop = 0, landscapeShift = 0, phoneScale = 1;
 window.addEventListener('resize', resize);
@@ -5239,7 +5261,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
 <style>
   .remote-pop { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; background: rgba(255, 220, 236, .35); animation: smsIn .25s ease-out; }
-  .remote-pop #remote { position: relative !important; left: auto !important; top: auto !important; transform: scale(1.7) !important; transform-origin: 50% 50% !important; rotate: 0deg; animation: none; pointer-events: auto; visibility: visible !important; }
+  .remote-pop #remote { position: relative !important; left: auto !important; top: auto !important; transform: scale(var(--rs, 1.7)) !important; transform-origin: 50% 50% !important; rotate: 0deg; animation: none; pointer-events: auto; visibility: visible !important; }
   .remote-pop .hint { position: absolute; bottom: 18%; left: 50%; translate: -50% 0; font: 10px var(--pix-font); color: #b01e66; text-shadow: 0 0 4px #fff, 0 0 2px #fff; white-space: nowrap; }
 </style>
 <script>
@@ -5259,11 +5281,25 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     pop = document.createElement('div');
     pop.className = 'remote-pop';
     pop.innerHTML = '<div class="hint">tap outside to close ♡</div>';
+    // as big as comfortably fits the screen (about 3/4 of its height)
+    const h = remote.offsetHeight || 220, w = remote.offsetWidth || 66;
+    pop.style.setProperty('--rs', Math.max(1.7, Math.min(3.2, innerHeight * 0.74 / h, innerWidth * 0.8 / w)).toFixed(2));
     pop.appendChild(remote);
     document.body.appendChild(pop);
     const openedAt = performance.now();
     pop.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (performance.now() - openedAt < 350) return; if (e.target === pop || e.target.classList.contains('hint')) closePop(); });
   }
+  // tap the little remote anywhere and it pops up big, so its buttons are easy to hit
+  let swallow = 0;
+  remote.addEventListener('pointerdown', (e) => {
+    if (pop) return;
+    e.stopPropagation(); e.preventDefault();
+    swallow = performance.now();
+    openPop();
+  }, true);
+  remote.addEventListener('click', (e) => {
+    if (performance.now() - swallow < 600) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   window.addEventListener('pointerdown', (e) => {
     if (pop || (e.target.closest && e.target.closest('button, .win98, .game-overlay, #deco .tap, .remote-pop, #page2, #tweets'))) return;
     if (tvEl.classList.contains('needs-tap')) return;          // that tap belongs to YouTube
