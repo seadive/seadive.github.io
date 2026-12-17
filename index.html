@@ -438,13 +438,6 @@
 }
 </script>
 
-<!-- PERF: open the connections to YouTube right away and start loading its player script early,
-     instead of waiting until the 3D code has downloaded (the TV hooks onto it once it's ready) -->
-<link rel="preconnect" href="https://www.youtube.com">
-<link rel="preconnect" href="https://i.ytimg.com">
-<link rel="preconnect" href="https://www.google.com">
-<link rel="dns-prefetch" href="https://googlevideo.com">
-<script async src="https://www.youtube.com/iframe_api"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wdth,wght@75..125,600..700&family=Rubik:wght@900&family=Silkscreen&display=swap" rel="stylesheet">
@@ -1851,7 +1844,6 @@ window.onYouTubeIframeAPIReady = () => {
         ytReady = true;
         player.setVolume(tvVol);
         if (pendingStart) { pendingStart = false; playFromStart(); }
-        else prebuffer();
       },
       // A video that can't be embedded (or was removed) is skipped automatically
       onError: (e) => { console.warn('YouTube video skipped, error', e.data); setTimeout(() => player.nextVideo(), 400); },
@@ -1861,12 +1853,6 @@ window.onYouTubeIframeAPIReady = () => {
         if (!COVER_START_BUTTONS) tvEl.classList.remove('hideui');
         else if (e.data === YT.PlayerState.PLAYING) hideUiTimer = setTimeout(() => tvEl.classList.remove('hideui'), 3300);
         else tvEl.classList.add('hideui');
-        // pre-load finished: the first video has started buffering, so pause it at 0:00 until the first puff
-        if (prebuffering && e.data === YT.PlayerState.PLAYING) {
-          prebuffering = false; prebuffered = true;
-          player.pauseVideo(); player.seekTo(0, true);
-          return;
-        }
         if (e.data === YT.PlayerState.PLAYING) {
           clearTimeout(blockTimer);
           if (tvEl.classList.contains('needs-tap')) tapHintUsed = true;
@@ -1886,9 +1872,7 @@ if (location.protocol === 'file:') {
   // YouTube refuses to play inside a page opened straight from a file
   console.warn('YouTube embeds only work when this page is opened from a web address (e.g. your GitHub Pages link), not as a file.');
 }
-// the player script is loaded early from <head>; if it was already ready before this code ran, start now
-if (window.YT && window.YT.loaded && window.YT.Player) window.onYouTubeIframeAPIReady();
-else if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+{
   const tag = document.createElement('script');
   tag.src = 'https://www.youtube.com/iframe_api';
   document.head.appendChild(tag);
@@ -1964,23 +1948,10 @@ function dismissTapHint() {
 window.addEventListener('blur', dismissTapHint);
 tvEl.addEventListener('pointerdown', dismissTapHint);
 
-// PERF: when the page opens, quietly start the first video muted (the TV screen is still invisible) and pause it
-// at 0:00 once it's loading, so the first puff starts it instantly instead of waiting for YouTube
-let prebuffering = false, prebuffered = false;
-function prebuffer() {
-  if (tvStarted || !player) return;
-  prebuffering = true;
-  try { player.mute(); player.playVideoAt(0); } catch (_) { prebuffering = false; }
-  setTimeout(() => { prebuffering = false; }, 15000);   // phone blocked it: never mind, the puff loads it as before
-}
-
 function playFromStart() {
-  const ready = prebuffered && player.getPlaylistIndex() === 0;
-  prebuffering = false; prebuffered = false;
   applyTVSound();
   channel = 0;
-  if (ready) { player.seekTo(0, true); player.playVideo(); }
-  else player.playVideoAt(0);
+  player.playVideoAt(0);
   showChannel();
   watchForBlock();
 }
