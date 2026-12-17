@@ -335,6 +335,7 @@
   #hint.hidden { opacity: 0; }
   /* Swatches dip out of the way while the vape is at your mouth */
   #swatches { transition: opacity 0.4s ease; }
+  #swatches { display: none !important; }   /* color now changes with the fire button on the vape's side panel */
   body.hitting #swatches { opacity: 0.15; pointer-events: none; }
   #loading {
     position: fixed; inset: 0; z-index: 4; display: grid; place-items: center;
@@ -1037,6 +1038,7 @@ vape.add(backQuilt);
 
 // Curved chrome edging follows the envelope seams. Two inset light guides
 // meet at the clasp and return around the side of the bag.
+const fireBtn = { node: null, panel: null };   // the side panel's fire button: tap it to change the vape color
 const keepParts = new Set();        // hand-built extras that stay when the Blender model loads (edge lights, side screen)
 const edgeLights = [];
 const nBeforeEdge = vape.children.length;
@@ -1153,6 +1155,7 @@ mouthGroup.add(ledLight);
   );
   button.position.set(W / 2 + 0.012, H / 2 - 0.36, 0);
   vape.add(button);
+  fireBtn.node = button; fireBtn.panel = panel;   // tapping it changes the vape's color (until vape.glb swaps in its own)
 
   const usb = new THREE.Mesh(
     new RoundedBoxGeometry(0.02, 0.1, 0.04, 3, 0.015),
@@ -1471,6 +1474,7 @@ new GLTFLoader().load(MODEL_URL, (gltf) => {
   const root = gltf.scene;
   const part = (n) => root.getObjectByName(n);
   const bodyNode = part('body'); if (!bodyNode) return;
+  if (part('fire_button')) { fireBtn.node = part('fire_button'); fireBtn.panel = part('side_panel') || fireBtn.panel; }
   // scale + centre it so its body matches the hand-built body (W x H x D)
   const bb = new THREE.Box3().setFromObject(bodyNode), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
   const s = W / size.x;
@@ -2203,6 +2207,42 @@ function startTV() {
    HUD: swatches and hits counter
    ===================================================================== */
 const swatchRow = document.getElementById('swatches');
+/* The swatch row is hidden now (more room on phones): tapping the fire button on the side panel
+   steps through the same colors instead. */
+let colorIdx = 0;
+function setVapeColor(i) {
+  colorIdx = (i + CONFIG.colors.swatches.length) % CONFIG.colors.swatches.length;
+  const s = CONFIG.colors.swatches[colorIdx];
+  bodyMat.color.set(s.hex);
+  flapMat.color.set(s.hex);
+  swatchRow.querySelectorAll('.swatch').forEach((x, j) => x.classList.toggle('active', j === colorIdx));
+  window.y2kFound && window.y2kFound('color');
+}
+const _fb = { c: new THREE.Vector3(), p: new THREE.Vector3(), n: new THREE.Vector3(), b: new THREE.Box3() };
+// true when (x, y) is on (or right next to) the fire button and the button's side is turned toward you
+function onFireBtnAt(x, y) {
+  const node = fireBtn.node;
+  if (!node) return false;
+  let shown = true; node.traverseAncestors((a) => { if (!a.visible) shown = false; });
+  if (!node.visible || !shown) return false;
+  _fb.b.setFromObject(node); _fb.b.getCenter(_fb.c);
+  // which way the side panel faces: from the vape's middle out through the button
+  vape.getWorldPosition(_fb.n); _fb.n.subVectors(_fb.c, _fb.n).normalize();
+  _fb.p.subVectors(camera.position, _fb.c);
+  if (_fb.n.dot(_fb.p) <= 0) return false;                          // spun away: the button is on the far side
+  const sp = _fb.c.clone().project(camera), sx = (sp.x + 1) / 2 * viewW(), sy = (1 - sp.y) / 2 * viewH();
+  const tip = _fb.b.max.clone().project(camera), r = Math.hypot((tip.x - sp.x) / 2 * viewW(), (tip.y - sp.y) / 2 * viewH());
+  return Math.hypot(x - sx, y - sy) <= Math.max(26, r + 12);        // a little extra room for fingers
+}
+function pressFireBtn() {
+  setVapeColor(colorIdx + 1);
+  const node = fireBtn.node, s0 = node.scale.clone(), t0 = performance.now();
+  (function step(now) {                                             // a tiny click-in squish
+    const u = Math.min((now - t0) / 220, 1), k = 1 - 0.25 * Math.sin(u * Math.PI);
+    node.scale.set(s0.x * k, s0.y, s0.z);
+    if (u < 1) requestAnimationFrame(step); else node.scale.copy(s0);
+  })(t0);
+}
 CONFIG.colors.swatches.forEach((s, i) => {
   const b = document.createElement('button');
   b.className = 'swatch' + (i === 0 ? ' active' : '');
@@ -2212,11 +2252,7 @@ CONFIG.colors.swatches.forEach((s, i) => {
   b.addEventListener('pointerdown', (e) => e.stopPropagation());
   b.addEventListener('click', (e) => {
     e.stopPropagation();
-    bodyMat.color.set(s.hex);
-    flapMat.color.set(s.hex);
-    swatchRow.querySelectorAll('.swatch').forEach((x) => x.classList.remove('active'));
-    b.classList.add('active');
-    window.y2kFound && window.y2kFound('color'); 
+    setVapeColor(i);
   });
   swatchRow.appendChild(b);
 });
@@ -2287,7 +2323,7 @@ function dragEnd(tapOk) {
   if (!d) return;
   spin.drag = null; canvas.classList.remove('spinning');
   if (performance.now() - d.pt > 90) { spin.vx = 0; spin.vy = 0; }   // held still before letting go: no fling
-  if (!d.moved && tapOk) startHit();
+  if (!d.moved && tapOk) { if (onFireBtnAt(d.x, d.y)) pressFireBtn(); else startHit(); }
   spin.last = clock.elapsedTime;
 }
 canvas.addEventListener('pointerdown', (e) => {
@@ -2463,6 +2499,14 @@ function loop() {
 document.getElementById('loading').remove();
 // Exposed for debugging/tweaking from the console
 window.vapeSim = {
+  // where the side fire button is on screen right now (null when it's turned away)
+  fireBtnPoint() {
+    if (!fireBtn.node) return null;
+    const b = new THREE.Box3().setFromObject(fireBtn.node), c = b.getCenter(new THREE.Vector3()).project(camera);
+    const x = (c.x + 1) / 2 * viewW(), y = (1 - c.y) / 2 * viewH();
+    return onFireBtnAt(x, y) ? { x, y } : null;
+  },
+  colorIndex: () => colorIdx,
   isOverVape(x, y) {
     ndc.set((x / viewW()) * 2 - 1, -(y / viewH()) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
