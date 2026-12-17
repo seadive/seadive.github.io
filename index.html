@@ -1930,9 +1930,11 @@ function applyTVSound() {
 let tapHintUsed = false; // the "tap the TV" hint only ever shows once, and goes away on the first tap
 function watchForBlock() {
   clearTimeout(blockTimer);
-  if (tapHintUsed) return;
+  // only phones/tablets block video after a tap; on computers a slow-loading video just means it's still buffering
+  if (tapHintUsed || !matchMedia('(pointer: coarse)').matches) return;
   blockTimer = setTimeout(() => {
-    if (!tapHintUsed && player && player.getPlayerState() !== YT.PlayerState.PLAYING) tvEl.classList.add('needs-tap');
+    const st = player && player.getPlayerState();
+    if (!tapHintUsed && player && st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) tvEl.classList.add('needs-tap');
   }, 3000);
 }
 function dismissTapHint() {
@@ -5378,7 +5380,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #page2 .wa .ttl span { display: inline-block; padding-left: 100%; animation: waScroll 12s linear infinite; }
   @keyframes waScroll { to { transform: translateX(-100%); } }
   #page2 .wa .viz { display: flex; align-items: flex-end; gap: 2px; height: 34px; margin: 8px 0; }
-  #page2 .wa .viz i { flex: 1; background: linear-gradient(#ff5fa2, #ffb3d6 40%, #39C5BB); height: 20%; transition: height .12s; }
+  /* bars grow with scaleY (same look as changing height, but the GPU does it, so no page re-layout 60x a second) */
+  #page2 .wa .viz i { flex: 1; background: linear-gradient(#ff5fa2, #ffb3d6 40%, #39C5BB); height: 100%; transform-origin: 50% 100%; transform: scaleY(.2); transition: transform .12s; }
+  /* PERF: windows scrolled out of view pause their little animations (they pick up again when you scroll back) */
+  .offview, .offview * { animation-play-state: paused !important; }
+  html.p1off #y2k *, html.p1off #deco *, html.p1off #tv, html.p1off #tv * { animation-play-state: paused !important; }
   #page2 .wa .ctl { display: flex; gap: 4px; justify-content: center; }
   #page2 .wa .ctl button { all: unset; width: 34px; height: 20px; display: grid; place-items: center; font-size: 11px; color: #3d2a35; background: linear-gradient(#f8eef3, #d9c4cf); border: 1px solid; border-color: #fff #5c4652 #5c4652 #fff; cursor: inherit; }
   #page2 .wa .ctl button:active { border-color: #5c4652 #fff #fff #5c4652; }
@@ -6085,8 +6091,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
   setInterval(waTick, 1000); waTick();
   (function dance() {
-    // only animate while page 2 is on screen
-    if (scrollY > innerHeight * 0.4) bars.forEach((b, i) => { b.style.height = (vizOn ? 15 + Math.random() * 85 * (0.6 + 0.4 * Math.sin(Date.now() / 300 + i)) : 8 + Math.random() * 6) + '%'; });
+    // only animate while music.exe is on screen
+    if (scrollY > innerHeight * 0.4 && !$('#p2music').classList.contains('offview')) bars.forEach((b, i) => { b.style.transform = 'scaleY(' + (vizOn ? 15 + Math.random() * 85 * (0.6 + 0.4 * Math.sin(Date.now() / 300 + i)) : 8 + Math.random() * 6) / 100 + ')'; });
     setTimeout(() => requestAnimationFrame(dance), 130);
   })();
   $('#p2music .ctl').addEventListener('click', (e) => {
@@ -6734,6 +6740,17 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     if (el.getAnimations().some((a) => a.playState === 'running' && !(a instanceof CSSTransition))) return;
     el.animate([{ rotate: '0deg' }, { rotate: '-3deg' }, { rotate: '3deg' }, { rotate: '-1.5deg' }, { rotate: '0deg' }], { duration: 420, easing: 'ease-in-out' });
   });
+})();
+</script>
+<script>
+/* PERF: pause the animations of page 2 / page 3 windows (and the room) while they're scrolled off screen.
+   Nothing looks different: they're only paused where you can't see them. */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (e) { e.target.classList.toggle('offview', !e.isIntersecting); });
+  }, { rootMargin: '200px 0px' });
+  document.querySelectorAll('#page2 .pw, #page2 #tweets, #room, #page3 .bottom').forEach(function (el) { io.observe(el); });
 })();
 </script>
 <!-- Jelly Hearts cursor + sparkle trail, everywhere on the site (computers / mouse only) -->
