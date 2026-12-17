@@ -1821,10 +1821,14 @@ function playlistId(v) {
 // Load YouTube's player script
 let hideUiTimer = 0;
 const COVER_START_BUTTONS = false;   // off: the user prefers YouTube's buttons over static covering the start of the video;   // true = cover the first ~3s of each video with static (only needed if YouTube shows its buttons at the start)
+// Owner-only switch: open the site with ?ytcontrols to get YouTube's own buttons back in tv.exe (e.g. to change
+// the video quality). Visitors never see them; the normal link stays button-free.
+const YT_CONTROLS = /[?&]ytcontrols\b/.test(location.search);
+if (YT_CONTROLS) document.documentElement.classList.add('ytctrl');
 window.onYouTubeIframeAPIReady = () => {
   const vars = {
     listType: 'playlist', list: playlistId(CONFIG.tv.youtubePlaylist),
-    playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0,   // no YouTube buttons; the tv.exe window has its own (its ⛶ full-screens the whole TV screen box)
+    playsinline: 1, controls: YT_CONTROLS ? 1 : 0, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0,   // no YouTube buttons; the tv.exe window has its own (its ⛶ full-screens the whole TV screen box)
     loop: CONFIG.tv.loop ? 1 : 0,
   };
   if (location.protocol.startsWith('http')) vars.origin = location.origin;
@@ -4939,6 +4943,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #tv.big .tv-screen iframe { visibility: visible; position: fixed !important; right: auto; bottom: auto; opacity: 1 !important; border-radius: 0; z-index: 26; pointer-events: none !important;
     box-shadow: 0 0 0 2px #1a0f1a; }
   #tv .tv-screen iframe:fullscreen { clip-path: none !important; }
+  html.ytctrl #tv.big .tv-screen iframe { pointer-events: auto !important; }   /* ?ytcontrols: YouTube's buttons are clickable */
   #tv.big.anim .tv-screen iframe { transition: left .45s cubic-bezier(.2,.9,.25,1.05), top .45s cubic-bezier(.2,.9,.25,1.05), width .45s cubic-bezier(.2,.9,.25,1.05), height .45s cubic-bezier(.2,.9,.25,1.05), border-radius .45s; }
   .tvbig-ov { position: fixed; inset: 0; z-index: 24; display: grid; place-items: center; background: rgba(40, 12, 30, .55); transition: background-color .35s; }
   .tvbig-ov.out { background-color: rgba(40, 12, 30, 0); }
