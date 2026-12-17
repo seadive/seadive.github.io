@@ -342,39 +342,6 @@
   }
 </style>
 
-<script>
-/* HLOCK - phones in a browser: when you scroll, Safari/X slide their toolbars away and the window gets
-   taller, which used to move and resize the vape and reshuffle the icons. So the scene keeps the height it
-   had at the top of the page, and only takes a new height when the phone is turned (width changes). */
-(function () {
-  var root = document.documentElement;
-  var touch = matchMedia('(pointer: coarse)').matches;
-  var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  if (!touch || standalone) return;
-  var lockW = 0, lockH = 0, shownH = -1, shownD = -1;
-  function update() {
-    var w = innerWidth, h = innerHeight;
-    if (Math.abs(w - lockW) > 30 || !lockH) { lockW = w; lockH = h; }          // first time or turned the phone
-    else if (scrollY < 4 && Math.abs(h - lockH) > 0 && Math.abs(h - lockH) < 160 ) { lockH = Math.min(lockH, h); } // at the top: settle on the smaller (toolbars showing) height
-    // only touch the styles when a number really changed (toolbars fire lots of resizes while you scroll)
-    var d = Math.max(0, h - lockH);
-    if (lockH !== shownH) root.style.setProperty('--lock-h', (shownH = lockH) + 'px');
-    if (d !== shownD) root.style.setProperty('--lock-d', (shownD = d) + 'px');
-    root.classList.add('hlock');
-  }
-  update();
-  addEventListener('resize', update);
-  if (window.visualViewport) visualViewport.addEventListener('resize', update);
-  addEventListener('orientationchange', function () { setTimeout(update, 300); setTimeout(update, 900); });
-  // hide page 1 while page 2 covers it (with a margin, so it's back before it shows again)
-  var off = false;
-  addEventListener('scroll', function () {
-    var o = root.classList.contains('scrollpage') && scrollY > (lockH || innerHeight) + 60;
-    if (o !== off) root.classList.toggle('p1off', off = o);
-  }, { passive: true });
-  window.lockedH = function () { return root.classList.contains('hlock') ? lockH : innerHeight; };
-})();
-</script>
 <!-- Three.js from a CDN via an import map (no build step) -->
 <script>
 /* iPhone home-screen app fix: some iOS versions make the page shorter than the
@@ -383,7 +350,7 @@
 (function () {
   var root = document.documentElement;
   window.__appGap = 0;
-  window.appH = function () { return (window.lockedH ? window.lockedH() : innerHeight) + window.__appGap; };
+  window.appH = function () { return innerHeight + window.__appGap; };
   var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   var forced = /[?&]appgap=(\d+)/.exec(location.search); // test hook
   if (!standalone && !forced) return;
@@ -414,7 +381,6 @@
   window.addEventListener('pointerdown', function (e) {
     if (e.__tap || e.pointerType !== 'touch' || !document.documentElement.classList.contains('scrollpage')) return;
     if (e.target.closest && e.target.closest(SKIP)) return;
-    if (window.vapeSim && window.vapeSim.isOverVape && window.vapeSim.isOverVape(e.clientX, e.clientY)) return;   // the vape handles its own taps and spins
     e.stopImmediatePropagation();
     start = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.target };
   }, true);
@@ -737,7 +703,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =====================================================================
    CONFIG — tweak timings, colors, poses and particle amounts here
@@ -1027,9 +992,7 @@ vape.add(backQuilt);
 
 // Curved chrome edging follows the envelope seams. Two inset light guides
 // meet at the clasp and return around the side of the bag.
-const keepParts = new Set();        // hand-built extras that stay when the Blender model loads (edge lights, side screen)
 const edgeLights = [];
-const nBeforeEdge = vape.children.length;
 {
   const chrome = new THREE.MeshStandardMaterial({ color: 0xede8ff, metalness: .94, roughness: .19 });
   const enamel = new THREE.MeshPhysicalMaterial({
@@ -1074,8 +1037,6 @@ const nBeforeEdge = vape.children.length;
     vape.add(piece);
   }
 }
-
-vape.children.slice(nBeforeEdge).forEach((o) => keepParts.add(o));
 
 // --- Mouthpiece: clear aqua, flared collar, rounded tapered top (offset to one side)
 const MOUTH_X = 0.14;
@@ -1155,7 +1116,6 @@ mouthGroup.add(ledLight);
 // --- Right side: a glowing digital screen (Geek Bar style) set into the side panel.
 // Drawn on a canvas: battery + puff counter on top, a spinning heart "planet" in the middle,
 // juice % + drop on the bottom, inside a neon pink-to-orange frame. Brightens while you take a hit.
-const nBeforeScreen = vape.children.length;
 const sideScreen = (() => {
   const SW = 0.27, SH = 0.7, SY = -0.11;            // size on the panel (depth x height) and centre height
   const cv = document.createElement('canvas');
@@ -1279,7 +1239,6 @@ const sideScreen = (() => {
     },
   };
 })();
-vape.children.slice(nBeforeScreen).forEach((o) => keepParts.add(o));
 
 // --- Bottom: stadium-shaped mint inset with vent slots
 {
@@ -1359,225 +1318,6 @@ const hitBox = new THREE.Mesh(
 );
 hitBox.position.set(-0.2, -0.15, 0);
 vape.add(hitBox);
-
-/* ---- Blender model (vape.glb) ----
-   When it loads, it takes the place of the hand-built body, flap, mouthpiece, side panel, bottom and chain.
-   The glow, LED, edge lights, side screen, color swatches and chain swing keep working.
-   If the file is missing or fails to load, the hand-built vape simply stays. */
-const MODEL_URL = 'vape.glb';
-let rope = null;
-
-/* ---- Dangly chain strap: a little rope simulation (verlet) in the vape's own space.
-   Hooked at the top-left and bottom-left corners; gravity and the vape's movement make it sway,
-   and it can't pass through the body, so it drapes along the left side. */
-function makeRope(silverMat, ribbonMat) {
-  const A = new THREE.Vector3(-W / 2 + 0.01, 0.55, 0.12), B = new THREE.Vector3(-W / 2 + 0.01, -0.6, 0.12);
-  const N = 24, LEN = 2.0, SEG = LEN / N;               // points, total length, rest length per segment
-  const P = [], Q = [];                                   // current + previous positions
-  for (let i = 0; i <= N; i++) {                          // start as a soft loop hanging off the side
-    const u = i / N, a = u * Math.PI;
-    const v = new THREE.Vector3(-W / 2 - Math.sin(a) * 0.3, A.y + (B.y - A.y) * u - Math.sin(a) * 0.3, 0.12);
-    P.push(v); Q.push(v.clone());
-  }
-  const silver = silverMat || new THREE.MeshStandardMaterial({ color: CONFIG.colors.chain, metalness: 1, roughness: 0.22 });
-  const pink = ribbonMat || new THREE.MeshStandardMaterial({ color: CONFIG.colors.strap, roughness: 0.6 });
-  const LINK = 0.06, nLinks = Math.round(LEN / LINK);
-  const linkGeo = new THREE.TorusGeometry(0.032, 0.01, 8, 16); linkGeo.scale(1, 1.45, 1);
-  const beadGeo = new THREE.SphereGeometry(0.03, 10, 8); beadGeo.scale(0.75, 1.45, 0.75);   // pink leather woven through
-  const links = new THREE.InstancedMesh(linkGeo, silver, nLinks + 1);
-  const beads = new THREE.InstancedMesh(beadGeo, pink, nLinks);
-  [links, beads].forEach((m) => { m.frustumCulled = false; vape.add(m); });
-  for (const y of [A.y, B.y]) {                            // lobster clasps
-    const clasp = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.011, 8, 20), silver);
-    clasp.scale.set(0.8, 1.3, 1); clasp.rotation.y = Math.PI / 2; clasp.position.set(A.x - 0.005, y, A.z);
-    vape.add(clasp);
-  }
-  const curve = new THREE.CatmullRomCurve3(P, false, 'centripetal');
-  const g = new THREE.Vector3(), inert = new THREE.Vector3(), qInv = new THREE.Quaternion(), d = new THREE.Vector3();
-  const wp = new THREE.Vector3(), wp1 = new THREE.Vector3().copy(vape.position), wp2 = new THREE.Vector3().copy(vape.position);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), tw = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
-  const tan = new THREE.Vector3(), pt = new THREE.Vector3();
-  const BX = -W / 2 - 0.035, BY = H / 2, BZ = D / 2 + 0.03;
-  let acc = 0;
-  function step(h, accel) {
-    for (let i = 1; i < N; i++) {
-      const p = P[i], o = Q[i];
-      d.subVectors(p, o).multiplyScalar(0.985);            // velocity with a bit of air drag
-      o.copy(p);
-      p.add(d).addScaledVector(accel, h * h);
-    }
-    for (let k = 0; k < 14; k++) {
-      P[0].copy(A); P[N].copy(B);
-      for (let i = 0; i < N; i++) {
-        const a = P[i], b = P[i + 1];
-        d.subVectors(b, a); const len = d.length() || 1e-6, diff = (len - SEG) / len;
-        if (i === 0) b.addScaledVector(d, -diff);
-        else if (i === N - 1) a.addScaledVector(d, diff);
-        else { a.addScaledVector(d, diff * 0.5); b.addScaledVector(d, -diff * 0.5); }
-      }
-      for (let i = 1; i < N; i++) {                        // don't go through the body
-        const p = P[i];
-        if (p.x > BX && Math.abs(p.y) < BY && Math.abs(p.z) < BZ) {
-          const dx = p.x - BX, dzF = BZ - p.z, dzB = p.z + BZ;
-          if (dx <= Math.min(dzF, dzB)) p.x = BX; else if (dzF < dzB) p.z = BZ; else p.z = -BZ;
-        }
-      }
-    }
-  }
-  function draw() {
-    for (let i = 0; i <= nLinks; i++) {
-      const u = i / nLinks;
-      curve.getPointAt(u, pt); curve.getTangentAt(u, tan);
-      q.setFromUnitVectors(up, tan);
-      tw.setFromAxisAngle(tan, (i % 2) * Math.PI / 2 + Math.PI / 4); q.premultiply(tw);
-      m4.compose(pt, q, one); links.setMatrixAt(i, m4);
-      if (i < nLinks) {
-        curve.getPointAt((i + 0.5) / nLinks, pt); curve.getTangentAt((i + 0.5) / nLinks, tan);
-        q.setFromUnitVectors(up, tan); tw.setFromAxisAngle(tan, i * 0.9); q.premultiply(tw);
-        m4.compose(pt, q, one); beads.setMatrixAt(i, m4);
-      }
-    }
-    links.instanceMatrix.needsUpdate = true; beads.instanceMatrix.needsUpdate = true;
-  }
-  draw();
-  return {
-    update(dt) {
-      if (!(dt > 0)) return;
-      const H1 = 1 / 90;
-      vape.getWorldPosition(wp);
-      // the vape's own acceleration, felt the other way round by the chain (it lags behind and swings)
-      inert.copy(wp).sub(wp1).sub(wp1).add(wp2).divideScalar(Math.max(dt * dt, 1e-5)).multiplyScalar(-0.6);
-      if (inert.length() > 40) inert.setLength(40);
-      wp2.copy(wp1); wp1.copy(wp);
-      vape.getWorldQuaternion(qInv).invert();
-      g.set(0, -7, 0).add(inert).applyQuaternion(qInv).divideScalar(vape.scale.x || 1);
-      acc = Math.min(acc + dt, 0.1);
-      while (acc >= H1) { step(H1, g); acc -= H1; }
-      draw();
-    },
-  };
-}
-new GLTFLoader().load(MODEL_URL, (gltf) => {
-  const root = gltf.scene;
-  const part = (n) => root.getObjectByName(n);
-  const bodyNode = part('body'); if (!bodyNode) return;
-  // scale + centre it so its body matches the hand-built body (W x H x D)
-  const bb = new THREE.Box3().setFromObject(bodyNode), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
-  const s = W / size.x;
-  root.scale.setScalar(s);
-  root.position.set(-c.x * s, -c.y * s, -c.z * s);
-  root.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; } });
-  // body + quilted flap share the swatch material, so the color buttons still recolor it
-  [bodyNode, part('flap')].forEach((n) => n && n.traverse((o) => { if (o.isMesh) o.material = bodyMat; }));
-  // mouthpiece: the same clear aqua plastic as before (cheaper than the file's glass), LED ring moved under it
-  const mp = part('mouthpiece');
-  if (mp) {
-    const mpMat = new THREE.MeshPhysicalMaterial({
-      color: CONFIG.colors.mouthpiece, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.86,
-      clearcoat: 1, clearcoatRoughness: 0.05, ior: 1.5, specularIntensity: 1, envMapIntensity: 1.4,
-    });
-    mp.traverse((o) => { if (o.isMesh) { o.material = mpMat; o.renderOrder = 2; } });
-    const mb = new THREE.Box3().setFromObject(mp), mc = mb.getCenter(new THREE.Vector3());
-    mouthGroup.position.set((mc.x - c.x) * s, (mb.min.y - c.y) * s, (mc.z - c.z) * s);
-    const r = (mb.max.x - mb.min.x) * s / 2;            // fit the LED ring to the new mouthpiece base
-    mouthGroup.scale.set(r / 0.205, 1, ((mb.max.z - mb.min.z) * s / 2) / 0.205);
-  }
-  // hide the hand-built parts (keep the LED, edge lights, side screen, hit box)
-  vape.children.forEach((o) => { if (o !== mouthGroup && o !== chainPivot && o !== hitBox && !keepParts.has(o)) o.visible = false; });
-  mouthGroup.children.forEach((o) => { if (o.isMesh && o !== led) o.visible = false; });
-  chainPivot.children.forEach((o) => { o.visible = false; });
-  vape.add(root);
-  // the file's chain is stiff, so it's swapped for a dangly one that hangs with gravity (see makeRope)
-  const ch = part('chain');
-  if (ch) {
-    let silver = null, ribbon = null;
-    ch.traverse((o) => { if (o.isMesh) { const n = (o.material.name || '').toLowerCase(); if (n.includes('ribbon')) ribbon = o.material; else silver = silver || o.material; } });
-    ch.visible = false;
-    rope = makeRope(silver, ribbon);
-  }
-  // the model changes the vape's outline, so lay the icons/away msg out again (and once more after the chain settles)
-  window.vapeSim.modelReady = true;
-  [100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t));
-}, undefined, (e) => console.warn('vape.glb not loaded, keeping the hand-built vape', e));
-
-/* =====================================================================
-   3D TV (tv.glb, the user's model). Drawn ONCE into its own little canvas behind the
-   existing screen box, so the YouTube player, static, LED and everything else stay exactly
-   where they were. The model's front face lines up with the old TV picture (same 100:62 box),
-   and the camera looks straight ahead (shifted up-left), so the screen stays a perfect
-   rectangle while you still see a bit of the top and side for depth.
-   ===================================================================== */
-(function tv3d() {
-  const tvEl = document.getElementById('tv'), body = tvEl && tvEl.querySelector('.tv-body');
-  if (!body) return;
-  const cv = document.createElement('canvas');
-  cv.className = 'tv3d';
-  let r3;
-  try { r3 = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (_) { return; }
-  r3.toneMapping = THREE.ACESFilmicToneMapping; r3.toneMappingExposure = 1.1; r3.outputColorSpace = THREE.SRGBColorSpace;
-  const sc = new THREE.Scene();
-  function makeEnv() { const pm = new THREE.PMREMGenerator(r3); sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
-  makeEnv();
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-1.5, 2.5, 3); sc.add(key);
-  sc.add(new THREE.HemisphereLight(0xffe6f2, 0xd8a0c0, 0.6));
-  // straight-on orthographic camera: the front face maps 1:1 onto the old TV picture box (x -0.5..0.5, y -0.31..0.31),
-  // so the screen box, LED and layout all line up; the tilt comes from #tv's own CSS rotation (-4deg / -3deg phones)
-  const cam = new THREE.OrthographicCamera(-0.5, 0.5, 0.31, -0.31, 0.01, 10);
-  cam.position.set(0, 0, 3);
-  let model = null, dial = null, dialSpin = 0, frame = { L: -0.5, R: 0.5, B: -0.31, T: 0.31 };
-
-  new GLTFLoader().load('tv.glb', (g) => {
-    model = g.scene;
-    sc.add(model);
-    dial = model.getObjectByName('Channel');
-    // exact outline from the real vertices (aerials on top), plus a hair of margin for the anti-aliased edge
-    const box = new THREE.Box3().setFromObject(model, true), m = 0.01;
-    frame = { L: box.min.x - m, R: box.max.x + m, B: box.min.y - m, T: box.max.y + m };
-    Object.assign(cam, { left: frame.L, right: frame.R, top: frame.T, bottom: frame.B });
-    cam.updateProjectionMatrix();
-    // canvas placement in % of the old TV picture box
-    Object.assign(cv.style, {
-      left: (frame.L + 0.5) * 100 + '%', width: (frame.R - frame.L) * 100 + '%',
-      top: (0.31 - frame.T) / 0.62 * 100 + '%', height: (frame.T - frame.B) / 0.62 * 100 + '%',
-    });
-    body.prepend(cv);
-    tvEl.classList.add('glb');
-    draw();
-    if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(body); else addEventListener('resize', () => draw());
-    if (window.y2kLayout) setTimeout(window.y2kLayout, 50);
-    // each new video: give the channel dial a click-turn
-    new MutationObserver(() => { if (tvEl.classList.contains('switching')) turnDial(); }).observe(tvEl, { attributes: true, attributeFilter: ['class'] });
-  }, undefined, (e) => console.warn('tv.glb not loaded, keeping the TV picture', e));
-
-  let lastKey = '';
-  function draw(force) {
-    if (!model) return;
-    const w = body.clientWidth, h = body.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 3);
-    if (!w || !h) return;
-    const k = w + 'x' + h + '@' + dpr;
-    if (k === lastKey && !force) return;
-    lastKey = k;
-    r3.setPixelRatio(dpr);
-    r3.setSize(Math.round(w * (frame.R - frame.L)), Math.round(h * (frame.T - frame.B) / 0.62), false);
-    r3.render(sc, cam);
-  }
-  function turnDial() {
-    if (!dial || dialSpin) return;
-    const from = dial.rotation.z, t0 = performance.now();
-    dialSpin = 1;
-    (function step(now) {
-      const u = Math.min((now - t0) / 380, 1);
-      dial.rotation.z = from - (Math.PI / 3) * (1 - Math.pow(1 - u, 3));
-      r3.render(sc, cam);
-      if (u < 1) requestAnimationFrame(step); else dialSpin = 0;
-    })(t0);
-  }
-  // phones can drop the 3D canvas when memory is low: show the old TV picture until it's back
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); tvEl.classList.remove('glb'); });
-  cv.addEventListener('webglcontextrestored', () => { makeEnv(); tvEl.classList.add('glb'); draw(true); });
-  // zooming the browser / moving to another screen changes sharpness without a resize
-  addEventListener('resize', () => draw());
-})();
 
 /* =====================================================================
    Vapor particles
@@ -2063,73 +1803,7 @@ function hitAt(x, y) {
   raycaster.setFromCamera(ndc, camera);
   if (raycaster.intersectObject(vape, true).length) startHit();
 }
-/* Hold + drag on the vape spins it around in place (mouse or finger); a quick tap still takes a hit.
-   The hit now fires when you let go, so we can tell a tap from a spin. */
-const spin = { q: new THREE.Quaternion(), vx: 0, vy: 0, drag: null, last: -1e9 };
-const SPIN = { speed: 0.011, friction: 3.2, returnAfter: 4, moveTol: 7 };
-const AX_X = new THREE.Vector3(1, 0, 0), AX_Y = new THREE.Vector3(0, 1, 0), qTmp = new THREE.Quaternion(), qId = new THREE.Quaternion();
-// turn the vape freely: left/right spins it around, up/down flips it over (any angle, no limit)
-function spinBy(ax, ay) {
-  qTmp.setFromAxisAngle(AX_Y, ax); spin.q.premultiply(qTmp);
-  qTmp.setFromAxisAngle(AX_X, ay); spin.q.premultiply(qTmp);
-  spin.q.normalize();
-}
-function overVapeAt(x, y) {
-  ndc.set((x / viewW()) * 2 - 1, -(y / viewH()) * 2 + 1);
-  raycaster.setFromCamera(ndc, camera);
-  return raycaster.intersectObject(vape, true).length > 0;
-}
-function dragMove(x, y) {
-  const d = spin.drag;
-  if (!d.moved && Math.hypot(x - d.x, y - d.y) < SPIN.moveTol) return;
-  if (!d.moved) { d.moved = true; d.px = x; d.py = y; canvas.classList.add('spinning'); return; }
-  const now = performance.now(), dx = x - d.px, dy = y - d.py, ms = Math.max(8, now - d.pt);
-  spinBy(dx * SPIN.speed, dy * SPIN.speed);
-  spin.vx = dx * SPIN.speed / ms * 1000; spin.vy = dy * SPIN.speed / ms * 1000;
-  d.px = x; d.py = y; d.pt = now; spin.last = clock.elapsedTime;
-}
-function dragEnd(tapOk) {
-  const d = spin.drag;
-  if (!d) return;
-  spin.drag = null; canvas.classList.remove('spinning');
-  if (performance.now() - d.pt > 90) { spin.vx = 0; spin.vy = 0; }   // held still before letting go: no fling
-  if (!d.moved && tapOk) startHit();
-  spin.last = clock.elapsedTime;
-}
-canvas.addEventListener('pointerdown', (e) => {
-  if (e.__tap) return hitAt(e.clientX, e.clientY);   // a finished tap re-sent by the phone scroll helper
-  if (e.button > 0 || !overVapeAt(e.clientX, e.clientY)) return;
-  spin.drag = { id: e.pointerId, touch: e.pointerType === 'touch', x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, pt: performance.now(), moved: false };
-  if (!spin.drag.touch) try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-});
-// mouse / pen
-canvas.addEventListener('pointermove', (e) => { const d = spin.drag; if (d && !d.touch && d.id === e.pointerId) dragMove(e.clientX, e.clientY); });
-canvas.addEventListener('pointerup', (e) => { const d = spin.drag; if (d && !d.touch && d.id === e.pointerId) dragEnd(true); });
-canvas.addEventListener('pointercancel', (e) => { const d = spin.drag; if (d && !d.touch && d.id === e.pointerId) dragEnd(false); });
-// fingers: touch events keep coming even when the browser would rather scroll (it cancels pointer events on up/down swipes)
-window.addEventListener('touchmove', (e) => {
-  if (!spin.drag || !spin.drag.touch) return;
-  e.preventDefault();   // don't scroll the page while spinning
-  const t = e.touches[0]; if (t) dragMove(t.clientX, t.clientY);
-}, { passive: false });
-window.addEventListener('touchend', (e) => { if (spin.drag && spin.drag.touch && !e.touches.length) dragEnd(true); });
-window.addEventListener('touchcancel', () => { if (spin.drag && spin.drag.touch) dragEnd(false); });
-
-// called every frame: fling, then after a few quiet seconds turn back to the front
-function updateSpin(dt, k) {
-  if (!spin.drag) {
-    if (Math.abs(spin.vx) + Math.abs(spin.vy) > 1e-4) {
-      spinBy(spin.vx * dt, spin.vy * dt);
-      const f = Math.exp(-SPIN.friction * dt); spin.vx *= f; spin.vy *= f;
-    }
-    if (k > 0 || clock.elapsedTime - spin.last > SPIN.returnAfter) {
-      // ease home the short way (quickly while taking a hit)
-      const e = 1 - Math.exp(-(k > 0 ? 9 : 2.2) * dt);
-      spin.q.slerp(qId, e); spin.vx *= 1 - e; spin.vy *= 1 - e;
-    }
-  }
-  vape.quaternion.premultiply(spin.q);
-}
+canvas.addEventListener('pointerdown', (e) => hitAt(e.clientX, e.clientY));
 window.addEventListener('keydown', (e) => {
   if ((e.code === 'Space' || e.code === 'Enter') && scrollY < innerHeight * 0.5) { e.preventDefault(); startHit(); }
 });
@@ -2152,14 +1826,10 @@ function resize() {
   portraitDrop = w / h < 0.8 ? CONFIG.portraitVapeDrop : 0;
   // Phones: push the vape lower so it never covers the slogan row (more on short screens, e.g. Safari with bars)
   if (w <= 600 && w / h < 0.8) portraitDrop = h < 760 ? 1.0 : 1.0;
-  // Short phone screens (Safari with its bars, X's browser): shrink the resting vape so it fits above the color buttons (full size during a hit)
-  const visH = Math.min(h, innerHeight, (window.visualViewport && visualViewport.height) || h);   // what's really visible (iPhone bars can hide part of the canvas)
-  phoneScale = (w <= 600 && w / h < 0.8) ? THREE.MathUtils.clamp((visH - 240) / 640, 0.62, 1) : 1;
   landscapeShift = w / h > 1.2 ? CONFIG.landscapeVapeShift : 0;
 }
-let portraitDrop = 0, landscapeShift = 0, phoneScale = 1;
+let portraitDrop = 0, landscapeShift = 0;
 window.addEventListener('resize', resize);
-if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 resize();
 
 /* =====================================================================
@@ -2219,8 +1889,6 @@ function tick(dt) {
   qIdle.setFromEuler(idleRot);
   qHold.setFromEuler(holdRot);
   vape.quaternion.slerpQuaternions(qIdle, qHold, k);
-  updateSpin(dt, k);   // your own hold-and-drag spin on top of the pose
-  vape.scale.setScalar(phoneScale + (1 - phoneScale) * k);   // full size while it's at your mouth
 
   // Chain swings gently, and more while the vape is moving
   chainPivot.rotation.y = Math.sin(t * 1.1) * 0.12 + Math.sin(k * Math.PI) * 0.5;
@@ -2233,7 +1901,6 @@ function tick(dt) {
   ledGlow.material.opacity = 0.15 * L.idleGlow + 0.85 * holdAmt * flicker;
   ledLight.intensity = L.lightIntensity * holdAmt * flicker;
   sideScreen.update(t, holdAmt, hits);
-  if (rope) rope.update(dt);
   for (const edge of edgeLights) {
     edge.lens.emissiveIntensity = .08 + 2.2 * holdAmt * flicker;
     edge.halo.opacity = .38 * holdAmt * flicker;
@@ -2257,9 +1924,6 @@ function tick(dt) {
 
 function loop() {
   const dt = Math.min(clock.getDelta(), 1 / 20); // clamp so a background tab doesn't jump
-  // scrolled down to page 2: the vape is fully covered, so take a break from 3D and let the phone
-  // spend its power on drawing page 2 smoothly while you scroll
-  if (document.documentElement.classList.contains('scrollpage') && scrollY > viewH() + 10) { requestAnimationFrame(loop); return; }
   tick(dt);
   if (viewW() !== lastW || viewH() !== lastH) resize(); // catch silent size changes, never stretch
   renderer.render(scene, camera);
@@ -2283,7 +1947,7 @@ window.vapeSim = {
     camera.updateMatrixWorld();
     let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
     const add = () => { v.project(camera); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); };
-    vape.traverseVisible((o) => {   // skips hidden groups too (e.g. the model's stiff chain), so they don't count
+    vape.traverse((o) => {
       if (!o.isMesh || o === hitBox || !o.material || o.material.visible === false || !o.visible) return;
       const pos = o.geometry.attributes.position;
       if (!pos) return;
@@ -2318,7 +1982,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
      ===================================================================== -->
 <style>
   /* Y2K cursors (desktop): glossy pink arrow, and a heart over anything clickable */
-  canvas#scene.spinning { cursor: grabbing; }
+  html, body, canvas#scene, #room, #room > svg { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffd6ea%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff5fa2%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M3%202%20L3%2024%20L8.6%2018.8%20L12.6%2027.6%20L16.8%2025.8%20L12.8%2017.2%20L20.6%2017.2%20Z%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%231fa89f%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5%206%20L5%2015%20L9%2011.5%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M25%203%20L26.2%207.3%20L30.5%208.5%20L26.2%209.7%20L25%2014%20L23.8%209.7%20L19.5%208.5%20L23.8%207.3%20Z%22%20fill%3D%22%2339C5BB%22%20stroke%3D%22%23fff%22%20stroke-width%3D%22.8%22/%3E%3C/svg%3E") 3 2, auto; }
+  button, .swatch, #mute, #themeBtn, .win98 .ok, .win98 .bar b, a, #deco .tap, #room .hot, #room .target { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffb3d6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff3f93%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M16%2028%20C6%2021%202.5%2015.5%202.5%2010.5%20C2.5%206%205.8%203%209.6%203%20C12.6%203%2014.8%204.8%2016%207%20C17.2%204.8%2019.4%203%2022.4%203%20C26.2%203%2029.5%206%2029.5%2010.5%20C29.5%2015.5%2026%2021%2016%2028%20Z%22%20fill%3D%22url%28%23h%29%22%20stroke%3D%22%231fa89f%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M7%208.5%20C8%206.5%2010%206%2011.5%206.6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%221.4%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") 16 14, pointer !important; }
+  canvas#scene.hot { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffb3d6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff3f93%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M16%2028%20C6%2021%202.5%2015.5%202.5%2010.5%20C2.5%206%205.8%203%209.6%203%20C12.6%203%2014.8%204.8%2016%207%20C17.2%204.8%2019.4%203%2022.4%203%20C26.2%203%2029.5%206%2029.5%2010.5%20C29.5%2015.5%2026%2021%2016%2028%20Z%22%20fill%3D%22url%28%23h%29%22%20stroke%3D%22%231fa89f%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M7%208.5%20C8%206.5%2010%206%2011.5%206.6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%221.4%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") 16 14, pointer; }
   #fx { position: fixed; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
   /* cursor trail */
   .trail { position: absolute; line-height: 1; translate: -50% -50%; animation: trailFade 0.9s ease-out forwards; text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
@@ -2404,7 +2070,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     return x > r.left + sx && x < r.right - sx && y > r.top + sy && y < r.bottom - sy;
   };
 
-  /* ---- 1. Cursor + trail: now the Jelly Hearts set in SeadiveCursor.js (loaded at the end of the page) ---- */
+  /* ---- 1. Sparkle + note cursor trail ---- */
+  let lastTrail = 0;
+  window.addEventListener('pointermove', (e) => {
+    if (reduceMotion || e.target.closest?.("#room")) return;
+    const now = performance.now();
+    if (now - lastTrail < 35) return;
+    lastTrail = now;
+    addFx('trail', e.clientX + rand(-6, 6), e.clientY + rand(-6, 6), pick(['✦', '✧', '⋆', '♪', '♫', '✦']),
+      `color:${pick(COLORS)};font-size:${rand(10, 20)}px`);
+  }, { passive: true });
 
   /* ---- Easter egg: leek + note rain ---- */
   const LEEK = '<svg width="26" height="70" viewBox="0 0 26 70"><path d="M13 70 C8 60 9 40 10 28 L16 28 C17 40 18 60 13 70Z" fill="#fff" stroke="#cfe" /><path d="M10 30 C6 18 2 8 4 0 C9 8 11 18 13 26 C15 18 17 8 22 0 C24 8 20 18 16 30Z" fill="#4cc36a" stroke="#2f8f4a" stroke-width="1.2"/></svg>';
@@ -3232,9 +2907,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   @media (max-width: 600px), (max-aspect-ratio: 4/5) {
     #deco .ring, #y2k .stk.dt, #y2k .bfly.dt, #y2k .drift.dt { display: none; }
     #deco .icons { left: 4px; top: calc(env(safe-area-inset-top) + 58px + min(64vw, 260px) * 0.8 + 186px); flex-direction: column; gap: 6px; }
-    #deco .ico { width: 66px; padding: 2px 0; }
-    #deco .ico svg { width: 44px; height: 44px; }
-    #deco .ico span { font-size: 8px; }
+    #deco .ico { width: 54px; padding: 2px 0; }
+    #deco .ico svg { width: 34px; height: 34px; }
+    #deco .ico span { font-size: 7px; }
     #deco .pet { left: 4px; bottom: auto; top: calc(env(safe-area-inset-top) + 58px + min(64vw, 260px) * 0.8 + 100px); width: 60px; }
     #deco .pet .egg { width: 60px; height: 72px; }
     #deco .pet .egg::before { width: 10px; height: 10px; top: -9px; border-width: 2px; }
@@ -3250,7 +2925,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     #deco .pet { top: calc(env(safe-area-inset-top) + 54px + min(56vw, 230px) * 0.8 + 88px); }
     #deco .phone { top: calc(env(safe-area-inset-top) + 54px + min(56vw, 230px) * 0.8 + 92px); }
     #deco .icons { top: calc(env(safe-area-inset-top) + 54px + min(56vw, 230px) * 0.8 + 168px); gap: 2px; }
-    #deco .ico svg { width: 40px; height: 40px; }
+    #deco .ico svg { width: 28px; height: 28px; }
   }
   /* lighter on phones: no glitter crawl or CRT flicker */
   html.mobile #frame::before, html.mobile #frame::after { animation: none; }
@@ -3268,11 +2943,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   html.app-gap #vignette, html.app-gap canvas#scene, html.app-gap .game-overlay, html.app-gap .remote-pop,
   html.app-gap .tvbig-ov, html.app-gap #loading { bottom: auto !important; height: calc(100% + var(--app-gap)) !important; }
   html.app-gap #miku, html.app-gap #hint, html.app-gap #swatches { margin-bottom: calc(-1 * var(--app-gap)); }
-  /* phones: the browser's toolbars grow/shrink while scrolling; keep the scene the same height so nothing jumps (see HLOCK) */
-  html.hlock #y2k, html.hlock #deco, html.hlock canvas#scene { bottom: auto !important; height: var(--lock-h) !important; }
-  html.hlock #miku, html.hlock #hint, html.hlock #swatches { margin-bottom: var(--lock-d); }
-  /* page 2 fully covers page 1: stop drawing page 1's moving bits so scrolling stays smooth */
-  html.p1off #y2k, html.p1off #deco, html.p1off canvas#scene, html.p1off #miku, html.p1off #swatches, html.p1off #hint { visibility: hidden !important; }
   /* home-screen web app: no browser bars, so keep edges clear of notch + home bar */
   html, body { overscroll-behavior: none; background-color: #ffd6e8; }
   @media (display-mode: standalone), (display-mode: fullscreen) {
@@ -4038,7 +3708,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status { position: absolute; left: 0; top: 0; width: 214px; font: 11px/1.35 var(--pix-font); color: #3d2a35;
     background: #fdf6fa; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 0 0 0 1px #b88aa2, 4px 4px 0 rgba(214,58,134,.35);
     animation: statusFloat 4.6s ease-in-out infinite alternate; visibility: hidden; }
-  #status.ready.placed { visibility: visible; }   /* shown only once the layout has put it in its spot */
+  #status.ready { visibility: visible; }
   @keyframes statusFloat { from { translate: 0 0; } to { translate: 0 -5px; } }
   #status .bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 6px; color: #fff; font-size: 9px;
     background: linear-gradient(90deg, #ff5fa2, #39C5BB); }
@@ -4583,15 +4253,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   const bottomLimit = () => { const m = document.querySelector('#y2k .marq'); const r = m && m.getBoundingClientRect(); return r && r.height ? r.top : appH() - 18; };
   const hit = (a, b) => a.left < b.right + M && a.right + M > b.left && a.top < b.bottom + M && a.bottom + M > b.top;
 
-  // the TV, including the 3D model's aerials that poke out above the box
-  function tvRect() {
-    const a = rectOf($('#tv')), c = rectOf($('#tv canvas.tv3d'));
-    if (!a || !c || !$('#tv').classList.contains('glb')) return a;
-    return { left: Math.min(a.left, c.left), top: Math.min(a.top, c.top), right: Math.max(a.right, c.right), bottom: Math.max(a.bottom, c.bottom) };
-  }
   function obstacles() {
     const list = [
-      grow(tvRect(), 0.03), rectOf($('#y2k .hp-big')), rectOf($('#y2k .hp-mini')), rectOf($('#y2k .made')),
+      grow(rectOf($('#tv')), 0.03), rectOf($('#y2k .hp-big')), rectOf($('#y2k .hp-mini')), rectOf($('#y2k .made')),
       grow(rectOf($('#y2k .cd')), 0.22), rectOf($('#y2k .hi')), rectOf($('#y2k .blinkie')), rectOf($('#miku'), 0.2, 0.02),
       rectOf($('#swatches')), rectOf($('#mute')), rectOf($('#hits')), rectOf($('#themeBtn')), rectOf($('#hint')),
       rectOf(deco.querySelector('.ring')),
@@ -4668,12 +4332,10 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   [ICON_ROW, ICON_GRID, ICON_COL].forEach((a) => { const f = a.setup; a.setup = () => { noLabels(false); f(); }; });
 
   function layout() {
-    // wait for the 3D vape (start() below gives up after 5s), so nothing gets placed where the vape will be
-    if (!(window.vapeSim && window.vapeSim.getVapeRect) && !gaveUp) return;
     if (window.y2kTweets) window.y2kTweets.mount(phoneLayout());
     const obs = obstacles();
     const R = (sel) => rectOf($(sel));
-    const tv = grow(tvRect(), 0.03), hi = R('#y2k .hi'), sw = R('#swatches'), mk = rectOf($('#miku'), 0.2);
+    const tv = grow(R('#tv'), 0.03), hi = R('#y2k .hi'), sw = R('#swatches'), mk = rectOf($('#miku'), 0.2);
     const v = window.vapeSim && window.vapeSim.getVapeRect && window.vapeSim.getVapeRect();
     const W = innerWidth, H = appH();
 
@@ -4691,7 +4353,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
           (w, h) => hi && ({ x: hi.left - w - 14, y: hi.top + 6 }),
         ], [1, 0.85, 0.72], obs);
         if (st) obs.push(st);
-        sb.classList.add('placed');
       }
       // journal: next to the away message, else by the TV, else between vape and Miku
       const jEl = journalEl();
@@ -4773,7 +4434,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         }
       }
     } else {
-      let below = hi ? hi.bottom + 8 : H * 0.4;
+      const below = hi ? hi.bottom + 8 : H * 0.4;
       const sb = statusBox();
       if (sb && sb.classList.contains('ready')) {
         // phones: a slim strip in the gap between the TV and the slogan
@@ -4786,8 +4447,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
           (w, h) => v && ({ x: W / 2 - w / 2, y: v.top - h - 6 }),
         ], [1, 0.9, 0.8, 0.72, 0.64], obs);
         if (st) obs.push(st);
-        if (st && st.bottom + 8 > below) below = st.bottom + 8;   // the pet and flip phone start under the away msg
-        sb.classList.add('placed');
       }
       const pt = place(pet, [PLAIN], [
         (w, h) => ({ x: 4, y: below }),
@@ -4795,14 +4454,22 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         (w, h) => ({ x: W - w - 4, y: below }),
       ], [1, 0.85, 0.7], obs);
       if (pt) obs.push(pt);
-      // the flip phone tries the right side first (a bit smaller if it must), so the left column stays free for the icons
       const ph = place(phone, [PLAIN], [
         (w, h) => ({ x: W - w - 8, y: below + 4 }),
         (w, h) => v && ({ x: W - w - 8, y: v.top }),
-      ], [1, 0.85, 0.7, 0.6], obs, true) || place(phone, [PLAIN], [
         (w, h) => pt && ({ x: 6, y: pt.bottom + 8 }),
       ], [1, 0.85, 0.7], obs);
       if (ph) obs.push(ph);
+      const jEl = journalEl();
+      if (jEl) {
+        const jr = place(jEl, [PLAIN], [
+          (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 14 }),
+          (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
+          (w, h) => v && ({ x: W - w - 4, y: v.top }),
+          (w, h) => v && ({ x: 4, y: v.top }),
+        ], [1, 0.85, 0.72], obs);
+        if (jr) obs.push(jr);
+      }
       const ic = place(icons, [ICON_COL, ICON_COL_NL, ICON_GRID_NL, ICON_ROW_NL], [
         (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
         (w, h) => ph && ({ x: W - w - 4, y: ph.bottom + 8 }),
@@ -4814,17 +4481,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         (w, h) => v && ({ x: 4, y: v.top }),
       ], [1, 0.85, 0.72, 0.6], obs);
       if (ic) obs.push(ic);
-      // the little diary goes after the icons, so it never takes their spot
-      const jEl = journalEl();
-      if (jEl) {
-        const jr = place(jEl, [PLAIN], [
-          (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 14 }),
-          (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
-          (w, h) => v && ({ x: W - w - 4, y: v.top }),
-          (w, h) => v && ({ x: 4, y: v.top }),
-        ], [1, 0.85, 0.72], obs);
-        if (jr) obs.push(jr);
-      }
       const rm = place(remote, [PLAIN], [
         (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 20 }),
         (w, h) => v && ({ x: W - w - 6, y: v.top }),
@@ -4835,16 +4491,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     }
 
     if (window.y2kTod) window.y2kTod();
-    // self-check: phones report their new size late after rotating or when toolbars slide, so if the
-    // 3D view hasn't caught up yet or something ended up on the vape, try again shortly
-    const sc = document.getElementById('scene'), vNow = window.vapeSim && window.vapeSim.getVapeRect && window.vapeSim.getVapeRect();
-    const stale = sc && (Math.abs(sc.clientWidth - innerWidth) > 2);
-    const onVape = vNow && [icons, pet, phone, statusBox(), journalEl()].some((el) => {
-      if (!el || getComputedStyle(el).visibility === 'hidden') return false;
-      const r = rectOf(el); return r && hit(r, vNow);
-    });
-    if ((stale || onVape) && retries < 8) { retries++; clearTimeout(retryT); retryT = setTimeout(layout, 350); }
-    else if (!stale && !onVape) retries = 0;
     // hide any sticker that now sits under an icon, the pet or the phone
     const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), rectOf(document.getElementById('tweets')), rectOf(document.getElementById('tweetsBtn')), statusBox() && rectOf(statusBox()), journalEl() && rectOf(journalEl())].filter(Boolean);
     document.querySelectorAll('#y2k .stk').forEach((s) => {
@@ -4855,28 +4501,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
 
   // run once the 3D vape is ready, then again whenever the window changes size
-  let tries = 0, gaveUp = false, retries = 0, retryT = 0;
+  let tries = 0;
   (function start() {
     if (!(window.vapeSim && window.vapeSim.getVapeRect) && tries++ < 50) return setTimeout(start, 100);
-    gaveUp = true;
     setTimeout(layout, 300);
     setTimeout(layout, 2500);   // once more after everything has settled
-    setTimeout(layout, 6000);   // slow phone connections: the vape model can arrive late
   })();
   let rt = 0;
-  // phones: toolbars sliding in/out only change the height, and the scene is height-locked then (HLOCK), so skip those
-  let lastLW = innerWidth, lastLH = appH();
-  const soon = () => {
-    const w = innerWidth, h = appH();
-    if (w === lastLW && h === lastLH) return;
-    lastLW = w; lastLH = h;
-    clearTimeout(rt); rt = setTimeout(layout, 250);
-  };
-  addEventListener('resize', soon);
-  // in-app browsers (X, Instagram) and iPhone toolbars change the visible height without a window resize
-  if (window.visualViewport) visualViewport.addEventListener('resize', soon);
-  // after turning the phone, sizes keep settling for a bit (iPhone especially), so lay out a few times
-  addEventListener('orientationchange', () => { retries = 0; [400, 900, 1600].forEach((t) => setTimeout(layout, t)); });
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 250); });
+  addEventListener('orientationchange', () => setTimeout(layout, 400));
   // Miku and the fonts can finish loading after the first layout and change sizes, so lay out again then
   const mikuImg = document.getElementById('miku');
   if (mikuImg && !mikuImg.complete) mikuImg.addEventListener('load', () => setTimeout(layout, 50), { once: true });
@@ -5640,15 +5273,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     content: ""; position: absolute; inset: 2%; z-index: -1;
     border-radius: 12% / 18%; box-shadow: 0 7px 12px #b93a7a4d;
   }
-  /* 3D model TV (tv.glb): the canvas replaces the picture and the CSS antennas; the screen box stays on top */
-  #tv .tv-body > canvas.tv3d { position: absolute; z-index: -1; pointer-events: none; filter: drop-shadow(0 8px 10px #b93a7a40); }
-  #tv.glb .tv-body::after, #tv.glb .tv-body::before, #tv.glb .antenna, #tv.glb .tv-feet { display: none; }
-  #tv.glb .tv-screen { width: 67.15%; }   /* meets the model's bezel exactly */
-  /* the model's aerials stand a bit taller than the old ones: nudge the TV down so their tips stay on screen */
-  #tv.glb { top: max(15vh, calc(var(--tv-w) * 0.30)); }
-  @media (max-aspect-ratio: 4/5) { #tv.glb { top: calc(env(safe-area-inset-top) + 20px + var(--tv-w) * 0.30); } }
-  @media (max-width: 600px), (max-aspect-ratio: 4/5) and (max-width: 600px) { #tv.glb { top: calc(env(safe-area-inset-top) + 58px + var(--tv-w) * 0.1); } }
-  @media (max-width: 600px) and (max-height: 759px) { #tv.glb { top: calc(env(safe-area-inset-top) + 54px + var(--tv-w) * 0.1); } }
   #tv .tv-scan { display: none; }
   #tv .tv-glare { display: none; }
   #tv .tv-screen {
@@ -6736,22 +6360,5 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   });
 })();
 </script>
-<!-- Jelly Hearts cursor + sparkle trail, everywhere on the site (computers / mouse only) -->
-<script defer src="SeadiveCursor.js"></script>
-<!-- visitor stats (GoatCounter: free, no cookies; dashboard at seadive.goatcounter.com) -->
-<script data-goatcounter="https://seadive.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<!-- Default Statcounter code for My Blog https://seadive.github.io/ -->
-<script type="text/javascript">
-var sc_project=13382007; 
-var sc_invisible=1; 
-var sc_security="a7074f6f"; 
-</script>
-<script type="text/javascript"
-src="https://www.statcounter.com/counter/counter.js" async></script>
-<noscript><div class="statcounter"><a title="Web Analytics"
-href="https://statcounter.com/" target="_blank"><img class="statcounter"
-src="https://c.statcounter.com/13382007/0/a7074f6f/1/" alt="Web Analytics"
-referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
-<!-- End of Statcounter Code -->
 </body>
 </html>

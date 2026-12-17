@@ -21,13 +21,13 @@
 <meta property="og:url" content="https://seadive.github.io/" />
 <meta property="og:title" content="hai im $EADIVE ♡" />
 <meta property="og:description" content="take a hit ♡ y2k vape simulator with a tv, miku, minigames and more" />
-<meta property="og:image" content="https://seadive.github.io/preview.jpg?v=20261216" />
+<meta property="og:image" content="https://seadive.github.io/preview.jpg?v=20261215" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="hai im $EADIVE ♡" />
 <meta name="twitter:description" content="take a hit ♡ y2k vape simulator with a tv, miku, minigames and more" />
-<meta name="twitter:image" content="https://seadive.github.io/preview.jpg?v=20261216" />
+<meta name="twitter:image" content="https://seadive.github.io/preview.jpg?v=20261215" />
 <style>
   /* ---------------------------------------------------------------
      Page + HUD styles
@@ -179,23 +179,7 @@
   #tv.on iframe { opacity: 1; }
   /* on the little TV, the player is taller than the screen so YouTube's title (top) and control bar (bottom)
      sit just outside it and stay hidden; the video itself is in the middle, so it still fills the screen */
-  /* YouTube flashes its own ⏮ ❚❚ ⏭ buttons for a few seconds whenever a video starts, and an embed can't turn
-     that off. So for those seconds a solid layer of TV static covers the video (class hideui on #tv). */
-  .tv-hide { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .35s ease;
-    background: #1a0f1a radial-gradient(ellipse at center, rgba(255,95,162,.18), transparent 70%); }
-  .tv-hide::before { content: ""; position: absolute; inset: -50%; opacity: .5; animation: staticJitter .2s steps(4) infinite;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  #tv.on.hideui .tv-hide { opacity: 1; transition: none; }
-  #tv.big .tv-screen .tv-hide { position: fixed; inset: auto; visibility: visible; z-index: 27; }
-  /* full screen: the whole screen box goes full screen (so the static layer comes along), video centred */
-  .tv-pfs { position: fixed; inset: 0; z-index: 28; background: #000; }
-  html.tv-pfs-on #tv.big { z-index: 29 !important; }
-  .tv-pfs-x { position: fixed !important; z-index: 30; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); margin: 0; padding: 6px 12px; opacity: .85; }
-  html.tv-pfs-on #tv.big .tv-screen iframe { box-shadow: none; }
-  #tv .tv-screen:fullscreen { visibility: visible; border-radius: 0; box-shadow: none; background: #000; }
-  #tv .tv-screen:fullscreen > :not(iframe):not(.tv-hide) { display: none; }
-  #tv .tv-screen:fullscreen iframe { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; clip-path: none !important; opacity: 1 !important; }
-  #tv .tv-screen:fullscreen .tv-hide { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+  #tv:not(.big) .tv-screen iframe { inset: auto; left: 0; top: -64px; width: 100%; height: calc(100% + 128px); }
   /* iPhone fallback: if the browser blocks sound, the TV becomes tappable */
   .tv-tap {
     position: absolute; left: 50%; bottom: 8%; translate: -50% 0; z-index: 2;
@@ -342,39 +326,6 @@
   }
 </style>
 
-<script>
-/* HLOCK - phones in a browser: when you scroll, Safari/X slide their toolbars away and the window gets
-   taller, which used to move and resize the vape and reshuffle the icons. So the scene keeps the height it
-   had at the top of the page, and only takes a new height when the phone is turned (width changes). */
-(function () {
-  var root = document.documentElement;
-  var touch = matchMedia('(pointer: coarse)').matches;
-  var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  if (!touch || standalone) return;
-  var lockW = 0, lockH = 0, shownH = -1, shownD = -1;
-  function update() {
-    var w = innerWidth, h = innerHeight;
-    if (Math.abs(w - lockW) > 30 || !lockH) { lockW = w; lockH = h; }          // first time or turned the phone
-    else if (scrollY < 4 && Math.abs(h - lockH) > 0 && Math.abs(h - lockH) < 160 ) { lockH = Math.min(lockH, h); } // at the top: settle on the smaller (toolbars showing) height
-    // only touch the styles when a number really changed (toolbars fire lots of resizes while you scroll)
-    var d = Math.max(0, h - lockH);
-    if (lockH !== shownH) root.style.setProperty('--lock-h', (shownH = lockH) + 'px');
-    if (d !== shownD) root.style.setProperty('--lock-d', (shownD = d) + 'px');
-    root.classList.add('hlock');
-  }
-  update();
-  addEventListener('resize', update);
-  if (window.visualViewport) visualViewport.addEventListener('resize', update);
-  addEventListener('orientationchange', function () { setTimeout(update, 300); setTimeout(update, 900); });
-  // hide page 1 while page 2 covers it (with a margin, so it's back before it shows again)
-  var off = false;
-  addEventListener('scroll', function () {
-    var o = root.classList.contains('scrollpage') && scrollY > (lockH || innerHeight) + 60;
-    if (o !== off) root.classList.toggle('p1off', off = o);
-  }, { passive: true });
-  window.lockedH = function () { return root.classList.contains('hlock') ? lockH : innerHeight; };
-})();
-</script>
 <!-- Three.js from a CDN via an import map (no build step) -->
 <script>
 /* iPhone home-screen app fix: some iOS versions make the page shorter than the
@@ -383,7 +334,7 @@
 (function () {
   var root = document.documentElement;
   window.__appGap = 0;
-  window.appH = function () { return (window.lockedH ? window.lockedH() : innerHeight) + window.__appGap; };
+  window.appH = function () { return innerHeight + window.__appGap; };
   var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   var forced = /[?&]appgap=(\d+)/.exec(location.search); // test hook
   if (!standalone && !forced) return;
@@ -414,7 +365,6 @@
   window.addEventListener('pointerdown', function (e) {
     if (e.__tap || e.pointerType !== 'touch' || !document.documentElement.classList.contains('scrollpage')) return;
     if (e.target.closest && e.target.closest(SKIP)) return;
-    if (window.vapeSim && window.vapeSim.isOverVape && window.vapeSim.isOverVape(e.clientX, e.clientY)) return;   // the vape handles its own taps and spins
     e.stopImmediatePropagation();
     start = { x: e.clientX, y: e.clientY, id: e.pointerId, t: e.target };
   }, true);
@@ -709,7 +659,6 @@
     <div class="tv-body">
       <div class="tv-screen">
         <div id="ytPlayer"></div>
-        <div class="tv-hide"></div>
         <div class="tv-tap">▶ tap the TV for sound</div>
         <div class="tv-static"></div>
         <div class="tv-msg">♡ take a hit ♡</div>
@@ -737,7 +686,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =====================================================================
    CONFIG — tweak timings, colors, poses and particle amounts here
@@ -1027,9 +975,7 @@ vape.add(backQuilt);
 
 // Curved chrome edging follows the envelope seams. Two inset light guides
 // meet at the clasp and return around the side of the bag.
-const keepParts = new Set();        // hand-built extras that stay when the Blender model loads (edge lights, side screen)
 const edgeLights = [];
-const nBeforeEdge = vape.children.length;
 {
   const chrome = new THREE.MeshStandardMaterial({ color: 0xede8ff, metalness: .94, roughness: .19 });
   const enamel = new THREE.MeshPhysicalMaterial({
@@ -1074,8 +1020,6 @@ const nBeforeEdge = vape.children.length;
     vape.add(piece);
   }
 }
-
-vape.children.slice(nBeforeEdge).forEach((o) => keepParts.add(o));
 
 // --- Mouthpiece: clear aqua, flared collar, rounded tapered top (offset to one side)
 const MOUTH_X = 0.14;
@@ -1155,7 +1099,6 @@ mouthGroup.add(ledLight);
 // --- Right side: a glowing digital screen (Geek Bar style) set into the side panel.
 // Drawn on a canvas: battery + puff counter on top, a spinning heart "planet" in the middle,
 // juice % + drop on the bottom, inside a neon pink-to-orange frame. Brightens while you take a hit.
-const nBeforeScreen = vape.children.length;
 const sideScreen = (() => {
   const SW = 0.27, SH = 0.7, SY = -0.11;            // size on the panel (depth x height) and centre height
   const cv = document.createElement('canvas');
@@ -1279,7 +1222,6 @@ const sideScreen = (() => {
     },
   };
 })();
-vape.children.slice(nBeforeScreen).forEach((o) => keepParts.add(o));
 
 // --- Bottom: stadium-shaped mint inset with vent slots
 {
@@ -1359,146 +1301,6 @@ const hitBox = new THREE.Mesh(
 );
 hitBox.position.set(-0.2, -0.15, 0);
 vape.add(hitBox);
-
-/* ---- Blender model (vape.glb) ----
-   When it loads, it takes the place of the hand-built body, flap, mouthpiece, side panel, bottom and chain.
-   The glow, LED, edge lights, side screen, color swatches and chain swing keep working.
-   If the file is missing or fails to load, the hand-built vape simply stays. */
-const MODEL_URL = 'vape.glb';
-let rope = null;
-
-/* ---- Dangly chain strap: a little rope simulation (verlet) in the vape's own space.
-   Hooked at the top-left and bottom-left corners; gravity and the vape's movement make it sway,
-   and it can't pass through the body, so it drapes along the left side. */
-function makeRope(silverMat, ribbonMat) {
-  const A = new THREE.Vector3(-W / 2 + 0.01, 0.55, 0.12), B = new THREE.Vector3(-W / 2 + 0.01, -0.6, 0.12);
-  const N = 24, LEN = 2.0, SEG = LEN / N;               // points, total length, rest length per segment
-  const P = [], Q = [];                                   // current + previous positions
-  for (let i = 0; i <= N; i++) {                          // start as a soft loop hanging off the side
-    const u = i / N, a = u * Math.PI;
-    const v = new THREE.Vector3(-W / 2 - Math.sin(a) * 0.3, A.y + (B.y - A.y) * u - Math.sin(a) * 0.3, 0.12);
-    P.push(v); Q.push(v.clone());
-  }
-  const silver = silverMat || new THREE.MeshStandardMaterial({ color: CONFIG.colors.chain, metalness: 1, roughness: 0.22 });
-  const pink = ribbonMat || new THREE.MeshStandardMaterial({ color: CONFIG.colors.strap, roughness: 0.6 });
-  const LINK = 0.06, nLinks = Math.round(LEN / LINK);
-  const linkGeo = new THREE.TorusGeometry(0.032, 0.01, 8, 16); linkGeo.scale(1, 1.45, 1);
-  const beadGeo = new THREE.SphereGeometry(0.03, 10, 8); beadGeo.scale(0.75, 1.45, 0.75);   // pink leather woven through
-  const links = new THREE.InstancedMesh(linkGeo, silver, nLinks + 1);
-  const beads = new THREE.InstancedMesh(beadGeo, pink, nLinks);
-  [links, beads].forEach((m) => { m.frustumCulled = false; vape.add(m); });
-  for (const y of [A.y, B.y]) {                            // lobster clasps
-    const clasp = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.011, 8, 20), silver);
-    clasp.scale.set(0.8, 1.3, 1); clasp.rotation.y = Math.PI / 2; clasp.position.set(A.x - 0.005, y, A.z);
-    vape.add(clasp);
-  }
-  const curve = new THREE.CatmullRomCurve3(P, false, 'centripetal');
-  const g = new THREE.Vector3(), inert = new THREE.Vector3(), qInv = new THREE.Quaternion(), d = new THREE.Vector3();
-  const wp = new THREE.Vector3(), wp1 = new THREE.Vector3().copy(vape.position), wp2 = new THREE.Vector3().copy(vape.position);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), tw = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
-  const tan = new THREE.Vector3(), pt = new THREE.Vector3();
-  const BX = -W / 2 - 0.035, BY = H / 2, BZ = D / 2 + 0.03;
-  let acc = 0;
-  function step(h, accel) {
-    for (let i = 1; i < N; i++) {
-      const p = P[i], o = Q[i];
-      d.subVectors(p, o).multiplyScalar(0.985);            // velocity with a bit of air drag
-      o.copy(p);
-      p.add(d).addScaledVector(accel, h * h);
-    }
-    for (let k = 0; k < 14; k++) {
-      P[0].copy(A); P[N].copy(B);
-      for (let i = 0; i < N; i++) {
-        const a = P[i], b = P[i + 1];
-        d.subVectors(b, a); const len = d.length() || 1e-6, diff = (len - SEG) / len;
-        if (i === 0) b.addScaledVector(d, -diff);
-        else if (i === N - 1) a.addScaledVector(d, diff);
-        else { a.addScaledVector(d, diff * 0.5); b.addScaledVector(d, -diff * 0.5); }
-      }
-      for (let i = 1; i < N; i++) {                        // don't go through the body
-        const p = P[i];
-        if (p.x > BX && Math.abs(p.y) < BY && Math.abs(p.z) < BZ) {
-          const dx = p.x - BX, dzF = BZ - p.z, dzB = p.z + BZ;
-          if (dx <= Math.min(dzF, dzB)) p.x = BX; else if (dzF < dzB) p.z = BZ; else p.z = -BZ;
-        }
-      }
-    }
-  }
-  function draw() {
-    for (let i = 0; i <= nLinks; i++) {
-      const u = i / nLinks;
-      curve.getPointAt(u, pt); curve.getTangentAt(u, tan);
-      q.setFromUnitVectors(up, tan);
-      tw.setFromAxisAngle(tan, (i % 2) * Math.PI / 2 + Math.PI / 4); q.premultiply(tw);
-      m4.compose(pt, q, one); links.setMatrixAt(i, m4);
-      if (i < nLinks) {
-        curve.getPointAt((i + 0.5) / nLinks, pt); curve.getTangentAt((i + 0.5) / nLinks, tan);
-        q.setFromUnitVectors(up, tan); tw.setFromAxisAngle(tan, i * 0.9); q.premultiply(tw);
-        m4.compose(pt, q, one); beads.setMatrixAt(i, m4);
-      }
-    }
-    links.instanceMatrix.needsUpdate = true; beads.instanceMatrix.needsUpdate = true;
-  }
-  draw();
-  return {
-    update(dt) {
-      if (!(dt > 0)) return;
-      const H1 = 1 / 90;
-      vape.getWorldPosition(wp);
-      // the vape's own acceleration, felt the other way round by the chain (it lags behind and swings)
-      inert.copy(wp).sub(wp1).sub(wp1).add(wp2).divideScalar(Math.max(dt * dt, 1e-5)).multiplyScalar(-0.6);
-      if (inert.length() > 40) inert.setLength(40);
-      wp2.copy(wp1); wp1.copy(wp);
-      vape.getWorldQuaternion(qInv).invert();
-      g.set(0, -7, 0).add(inert).applyQuaternion(qInv).divideScalar(vape.scale.x || 1);
-      acc = Math.min(acc + dt, 0.1);
-      while (acc >= H1) { step(H1, g); acc -= H1; }
-      draw();
-    },
-  };
-}
-new GLTFLoader().load(MODEL_URL, (gltf) => {
-  const root = gltf.scene;
-  const part = (n) => root.getObjectByName(n);
-  const bodyNode = part('body'); if (!bodyNode) return;
-  // scale + centre it so its body matches the hand-built body (W x H x D)
-  const bb = new THREE.Box3().setFromObject(bodyNode), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
-  const s = W / size.x;
-  root.scale.setScalar(s);
-  root.position.set(-c.x * s, -c.y * s, -c.z * s);
-  root.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; } });
-  // body + quilted flap share the swatch material, so the color buttons still recolor it
-  [bodyNode, part('flap')].forEach((n) => n && n.traverse((o) => { if (o.isMesh) o.material = bodyMat; }));
-  // mouthpiece: the same clear aqua plastic as before (cheaper than the file's glass), LED ring moved under it
-  const mp = part('mouthpiece');
-  if (mp) {
-    const mpMat = new THREE.MeshPhysicalMaterial({
-      color: CONFIG.colors.mouthpiece, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.86,
-      clearcoat: 1, clearcoatRoughness: 0.05, ior: 1.5, specularIntensity: 1, envMapIntensity: 1.4,
-    });
-    mp.traverse((o) => { if (o.isMesh) { o.material = mpMat; o.renderOrder = 2; } });
-    const mb = new THREE.Box3().setFromObject(mp), mc = mb.getCenter(new THREE.Vector3());
-    mouthGroup.position.set((mc.x - c.x) * s, (mb.min.y - c.y) * s, (mc.z - c.z) * s);
-    const r = (mb.max.x - mb.min.x) * s / 2;            // fit the LED ring to the new mouthpiece base
-    mouthGroup.scale.set(r / 0.205, 1, ((mb.max.z - mb.min.z) * s / 2) / 0.205);
-  }
-  // hide the hand-built parts (keep the LED, edge lights, side screen, hit box)
-  vape.children.forEach((o) => { if (o !== mouthGroup && o !== chainPivot && o !== hitBox && !keepParts.has(o)) o.visible = false; });
-  mouthGroup.children.forEach((o) => { if (o.isMesh && o !== led) o.visible = false; });
-  chainPivot.children.forEach((o) => { o.visible = false; });
-  vape.add(root);
-  // the file's chain is stiff, so it's swapped for a dangly one that hangs with gravity (see makeRope)
-  const ch = part('chain');
-  if (ch) {
-    let silver = null, ribbon = null;
-    ch.traverse((o) => { if (o.isMesh) { const n = (o.material.name || '').toLowerCase(); if (n.includes('ribbon')) ribbon = o.material; else silver = silver || o.material; } });
-    ch.visible = false;
-    rope = makeRope(silver, ribbon);
-  }
-  // the model changes the vape's outline, so lay the icons/away msg out again (and once more after the chain settles)
-  window.vapeSim.modelReady = true;
-  [100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t));
-}, undefined, (e) => console.warn('vape.glb not loaded, keeping the hand-built vape', e));
 
 /* =====================================================================
    Vapor particles
@@ -1740,12 +1542,10 @@ function playlistId(v) {
 }
 
 // Load YouTube's player script
-let hideUiTimer = 0;
-const COVER_START_BUTTONS = false;   // off: the user prefers YouTube's buttons over static covering the start of the video;   // true = cover the first ~3s of each video with static (only needed if YouTube shows its buttons at the start)
 window.onYouTubeIframeAPIReady = () => {
   const vars = {
     listType: 'playlist', list: playlistId(CONFIG.tv.youtubePlaylist),
-    playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0,   // no YouTube buttons; the tv.exe window has its own (its ⛶ full-screens the whole TV screen box)
+    playsinline: 1, controls: 0, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 1,   // no YouTube buttons on the video; the tv.exe window has its own (⛶ = full screen)
     loop: CONFIG.tv.loop ? 1 : 0,
   };
   if (location.protocol.startsWith('http')) vars.origin = location.origin;
@@ -1755,7 +1555,8 @@ window.onYouTubeIframeAPIReady = () => {
   const frame = document.createElement('iframe');
   frame.id = 'ytPlayer';
   frame.src = 'https://www.youtube.com/embed/videoseries?' + params.toString();
-  frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.title = 'TV';
   document.getElementById('ytPlayer').replaceWith(frame);
@@ -1769,11 +1570,6 @@ window.onYouTubeIframeAPIReady = () => {
       // A video that can't be embedded (or was removed) is skipped automatically
       onError: (e) => { console.warn('YouTube video skipped, error', e.data); setTimeout(() => player.nextVideo(), 400); },
       onStateChange: (e) => {
-        // cover YouTube's start-of-video buttons with static until they've faded out on their own
-        clearTimeout(hideUiTimer);
-        if (!COVER_START_BUTTONS) tvEl.classList.remove('hideui');
-        else if (e.data === YT.PlayerState.PLAYING) hideUiTimer = setTimeout(() => tvEl.classList.remove('hideui'), 3300);
-        else tvEl.classList.add('hideui');
         if (e.data === YT.PlayerState.PLAYING) {
           clearTimeout(blockTimer);
           if (tvEl.classList.contains('needs-tap')) tapHintUsed = true;
@@ -1984,73 +1780,7 @@ function hitAt(x, y) {
   raycaster.setFromCamera(ndc, camera);
   if (raycaster.intersectObject(vape, true).length) startHit();
 }
-/* Hold + drag on the vape spins it around in place (mouse or finger); a quick tap still takes a hit.
-   The hit now fires when you let go, so we can tell a tap from a spin. */
-const spin = { q: new THREE.Quaternion(), vx: 0, vy: 0, drag: null, last: -1e9 };
-const SPIN = { speed: 0.011, friction: 3.2, returnAfter: 4, moveTol: 7 };
-const AX_X = new THREE.Vector3(1, 0, 0), AX_Y = new THREE.Vector3(0, 1, 0), qTmp = new THREE.Quaternion(), qId = new THREE.Quaternion();
-// turn the vape freely: left/right spins it around, up/down flips it over (any angle, no limit)
-function spinBy(ax, ay) {
-  qTmp.setFromAxisAngle(AX_Y, ax); spin.q.premultiply(qTmp);
-  qTmp.setFromAxisAngle(AX_X, ay); spin.q.premultiply(qTmp);
-  spin.q.normalize();
-}
-function overVapeAt(x, y) {
-  ndc.set((x / viewW()) * 2 - 1, -(y / viewH()) * 2 + 1);
-  raycaster.setFromCamera(ndc, camera);
-  return raycaster.intersectObject(vape, true).length > 0;
-}
-function dragMove(x, y) {
-  const d = spin.drag;
-  if (!d.moved && Math.hypot(x - d.x, y - d.y) < SPIN.moveTol) return;
-  if (!d.moved) { d.moved = true; d.px = x; d.py = y; canvas.classList.add('spinning'); return; }
-  const now = performance.now(), dx = x - d.px, dy = y - d.py, ms = Math.max(8, now - d.pt);
-  spinBy(dx * SPIN.speed, dy * SPIN.speed);
-  spin.vx = dx * SPIN.speed / ms * 1000; spin.vy = dy * SPIN.speed / ms * 1000;
-  d.px = x; d.py = y; d.pt = now; spin.last = clock.elapsedTime;
-}
-function dragEnd(tapOk) {
-  const d = spin.drag;
-  if (!d) return;
-  spin.drag = null; canvas.classList.remove('spinning');
-  if (performance.now() - d.pt > 90) { spin.vx = 0; spin.vy = 0; }   // held still before letting go: no fling
-  if (!d.moved && tapOk) startHit();
-  spin.last = clock.elapsedTime;
-}
-canvas.addEventListener('pointerdown', (e) => {
-  if (e.__tap) return hitAt(e.clientX, e.clientY);   // a finished tap re-sent by the phone scroll helper
-  if (e.button > 0 || !overVapeAt(e.clientX, e.clientY)) return;
-  spin.drag = { id: e.pointerId, touch: e.pointerType === 'touch', x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, pt: performance.now(), moved: false };
-  if (!spin.drag.touch) try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-});
-// mouse / pen
-canvas.addEventListener('pointermove', (e) => { const d = spin.drag; if (d && !d.touch && d.id === e.pointerId) dragMove(e.clientX, e.clientY); });
-canvas.addEventListener('pointerup', (e) => { const d = spin.drag; if (d && !d.touch && d.id === e.pointerId) dragEnd(true); });
-canvas.addEventListener('pointercancel', (e) => { const d = spin.drag; if (d && !d.touch && d.id === e.pointerId) dragEnd(false); });
-// fingers: touch events keep coming even when the browser would rather scroll (it cancels pointer events on up/down swipes)
-window.addEventListener('touchmove', (e) => {
-  if (!spin.drag || !spin.drag.touch) return;
-  e.preventDefault();   // don't scroll the page while spinning
-  const t = e.touches[0]; if (t) dragMove(t.clientX, t.clientY);
-}, { passive: false });
-window.addEventListener('touchend', (e) => { if (spin.drag && spin.drag.touch && !e.touches.length) dragEnd(true); });
-window.addEventListener('touchcancel', () => { if (spin.drag && spin.drag.touch) dragEnd(false); });
-
-// called every frame: fling, then after a few quiet seconds turn back to the front
-function updateSpin(dt, k) {
-  if (!spin.drag) {
-    if (Math.abs(spin.vx) + Math.abs(spin.vy) > 1e-4) {
-      spinBy(spin.vx * dt, spin.vy * dt);
-      const f = Math.exp(-SPIN.friction * dt); spin.vx *= f; spin.vy *= f;
-    }
-    if (k > 0 || clock.elapsedTime - spin.last > SPIN.returnAfter) {
-      // ease home the short way (quickly while taking a hit)
-      const e = 1 - Math.exp(-(k > 0 ? 9 : 2.2) * dt);
-      spin.q.slerp(qId, e); spin.vx *= 1 - e; spin.vy *= 1 - e;
-    }
-  }
-  vape.quaternion.premultiply(spin.q);
-}
+canvas.addEventListener('pointerdown', (e) => hitAt(e.clientX, e.clientY));
 window.addEventListener('keydown', (e) => {
   if ((e.code === 'Space' || e.code === 'Enter') && scrollY < innerHeight * 0.5) { e.preventDefault(); startHit(); }
 });
@@ -2073,14 +1803,10 @@ function resize() {
   portraitDrop = w / h < 0.8 ? CONFIG.portraitVapeDrop : 0;
   // Phones: push the vape lower so it never covers the slogan row (more on short screens, e.g. Safari with bars)
   if (w <= 600 && w / h < 0.8) portraitDrop = h < 760 ? 1.0 : 1.0;
-  // Short phone screens (Safari with its bars, X's browser): shrink the resting vape so it fits above the color buttons (full size during a hit)
-  const visH = Math.min(h, innerHeight, (window.visualViewport && visualViewport.height) || h);   // what's really visible (iPhone bars can hide part of the canvas)
-  phoneScale = (w <= 600 && w / h < 0.8) ? THREE.MathUtils.clamp((visH - 240) / 640, 0.62, 1) : 1;
   landscapeShift = w / h > 1.2 ? CONFIG.landscapeVapeShift : 0;
 }
-let portraitDrop = 0, landscapeShift = 0, phoneScale = 1;
+let portraitDrop = 0, landscapeShift = 0;
 window.addEventListener('resize', resize);
-if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 resize();
 
 /* =====================================================================
@@ -2140,8 +1866,6 @@ function tick(dt) {
   qIdle.setFromEuler(idleRot);
   qHold.setFromEuler(holdRot);
   vape.quaternion.slerpQuaternions(qIdle, qHold, k);
-  updateSpin(dt, k);   // your own hold-and-drag spin on top of the pose
-  vape.scale.setScalar(phoneScale + (1 - phoneScale) * k);   // full size while it's at your mouth
 
   // Chain swings gently, and more while the vape is moving
   chainPivot.rotation.y = Math.sin(t * 1.1) * 0.12 + Math.sin(k * Math.PI) * 0.5;
@@ -2154,7 +1878,6 @@ function tick(dt) {
   ledGlow.material.opacity = 0.15 * L.idleGlow + 0.85 * holdAmt * flicker;
   ledLight.intensity = L.lightIntensity * holdAmt * flicker;
   sideScreen.update(t, holdAmt, hits);
-  if (rope) rope.update(dt);
   for (const edge of edgeLights) {
     edge.lens.emissiveIntensity = .08 + 2.2 * holdAmt * flicker;
     edge.halo.opacity = .38 * holdAmt * flicker;
@@ -2178,9 +1901,6 @@ function tick(dt) {
 
 function loop() {
   const dt = Math.min(clock.getDelta(), 1 / 20); // clamp so a background tab doesn't jump
-  // scrolled down to page 2: the vape is fully covered, so take a break from 3D and let the phone
-  // spend its power on drawing page 2 smoothly while you scroll
-  if (document.documentElement.classList.contains('scrollpage') && scrollY > viewH() + 10) { requestAnimationFrame(loop); return; }
   tick(dt);
   if (viewW() !== lastW || viewH() !== lastH) resize(); // catch silent size changes, never stretch
   renderer.render(scene, camera);
@@ -2204,7 +1924,7 @@ window.vapeSim = {
     camera.updateMatrixWorld();
     let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
     const add = () => { v.project(camera); const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); };
-    vape.traverseVisible((o) => {   // skips hidden groups too (e.g. the model's stiff chain), so they don't count
+    vape.traverse((o) => {
       if (!o.isMesh || o === hitBox || !o.material || o.material.visible === false || !o.visible) return;
       const pos = o.geometry.attributes.position;
       if (!pos) return;
@@ -2242,7 +1962,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   html, body, canvas#scene, #room, #room > svg { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffd6ea%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff5fa2%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M3%202%20L3%2024%20L8.6%2018.8%20L12.6%2027.6%20L16.8%2025.8%20L12.8%2017.2%20L20.6%2017.2%20Z%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%231fa89f%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5%206%20L5%2015%20L9%2011.5%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M25%203%20L26.2%207.3%20L30.5%208.5%20L26.2%209.7%20L25%2014%20L23.8%209.7%20L19.5%208.5%20L23.8%207.3%20Z%22%20fill%3D%22%2339C5BB%22%20stroke%3D%22%23fff%22%20stroke-width%3D%22.8%22/%3E%3C/svg%3E") 3 2, auto; }
   button, .swatch, #mute, #themeBtn, .win98 .ok, .win98 .bar b, a, #deco .tap, #room .hot, #room .target { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffb3d6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff3f93%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M16%2028%20C6%2021%202.5%2015.5%202.5%2010.5%20C2.5%206%205.8%203%209.6%203%20C12.6%203%2014.8%204.8%2016%207%20C17.2%204.8%2019.4%203%2022.4%203%20C26.2%203%2029.5%206%2029.5%2010.5%20C29.5%2015.5%2026%2021%2016%2028%20Z%22%20fill%3D%22url%28%23h%29%22%20stroke%3D%22%231fa89f%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M7%208.5%20C8%206.5%2010%206%2011.5%206.6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%221.4%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") 16 14, pointer !important; }
   canvas#scene.hot { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffb3d6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff3f93%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M16%2028%20C6%2021%202.5%2015.5%202.5%2010.5%20C2.5%206%205.8%203%209.6%203%20C12.6%203%2014.8%204.8%2016%207%20C17.2%204.8%2019.4%203%2022.4%203%20C26.2%203%2029.5%206%2029.5%2010.5%20C29.5%2015.5%2026%2021%2016%2028%20Z%22%20fill%3D%22url%28%23h%29%22%20stroke%3D%22%231fa89f%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M7%208.5%20C8%206.5%2010%206%2011.5%206.6%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%229%22%20r%3D%221.4%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") 16 14, pointer; }
-  canvas#scene.spinning { cursor: grabbing; }
   #fx { position: fixed; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
   /* cursor trail */
   .trail { position: absolute; line-height: 1; translate: -50% -50%; animation: trailFade 0.9s ease-out forwards; text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
@@ -3165,9 +2884,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   @media (max-width: 600px), (max-aspect-ratio: 4/5) {
     #deco .ring, #y2k .stk.dt, #y2k .bfly.dt, #y2k .drift.dt { display: none; }
     #deco .icons { left: 4px; top: calc(env(safe-area-inset-top) + 58px + min(64vw, 260px) * 0.8 + 186px); flex-direction: column; gap: 6px; }
-    #deco .ico { width: 66px; padding: 2px 0; }
-    #deco .ico svg { width: 44px; height: 44px; }
-    #deco .ico span { font-size: 8px; }
+    #deco .ico { width: 54px; padding: 2px 0; }
+    #deco .ico svg { width: 34px; height: 34px; }
+    #deco .ico span { font-size: 7px; }
     #deco .pet { left: 4px; bottom: auto; top: calc(env(safe-area-inset-top) + 58px + min(64vw, 260px) * 0.8 + 100px); width: 60px; }
     #deco .pet .egg { width: 60px; height: 72px; }
     #deco .pet .egg::before { width: 10px; height: 10px; top: -9px; border-width: 2px; }
@@ -3183,7 +2902,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     #deco .pet { top: calc(env(safe-area-inset-top) + 54px + min(56vw, 230px) * 0.8 + 88px); }
     #deco .phone { top: calc(env(safe-area-inset-top) + 54px + min(56vw, 230px) * 0.8 + 92px); }
     #deco .icons { top: calc(env(safe-area-inset-top) + 54px + min(56vw, 230px) * 0.8 + 168px); gap: 2px; }
-    #deco .ico svg { width: 40px; height: 40px; }
+    #deco .ico svg { width: 28px; height: 28px; }
   }
   /* lighter on phones: no glitter crawl or CRT flicker */
   html.mobile #frame::before, html.mobile #frame::after { animation: none; }
@@ -3201,11 +2920,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   html.app-gap #vignette, html.app-gap canvas#scene, html.app-gap .game-overlay, html.app-gap .remote-pop,
   html.app-gap .tvbig-ov, html.app-gap #loading { bottom: auto !important; height: calc(100% + var(--app-gap)) !important; }
   html.app-gap #miku, html.app-gap #hint, html.app-gap #swatches { margin-bottom: calc(-1 * var(--app-gap)); }
-  /* phones: the browser's toolbars grow/shrink while scrolling; keep the scene the same height so nothing jumps (see HLOCK) */
-  html.hlock #y2k, html.hlock #deco, html.hlock canvas#scene { bottom: auto !important; height: var(--lock-h) !important; }
-  html.hlock #miku, html.hlock #hint, html.hlock #swatches { margin-bottom: var(--lock-d); }
-  /* page 2 fully covers page 1: stop drawing page 1's moving bits so scrolling stays smooth */
-  html.p1off #y2k, html.p1off #deco, html.p1off canvas#scene, html.p1off #miku, html.p1off #swatches, html.p1off #hint { visibility: hidden !important; }
   /* home-screen web app: no browser bars, so keep edges clear of notch + home bar */
   html, body { overscroll-behavior: none; background-color: #ffd6e8; }
   @media (display-mode: standalone), (display-mode: fullscreen) {
@@ -3971,7 +3685,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #status { position: absolute; left: 0; top: 0; width: 214px; font: 11px/1.35 var(--pix-font); color: #3d2a35;
     background: #fdf6fa; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 0 0 0 1px #b88aa2, 4px 4px 0 rgba(214,58,134,.35);
     animation: statusFloat 4.6s ease-in-out infinite alternate; visibility: hidden; }
-  #status.ready.placed { visibility: visible; }   /* shown only once the layout has put it in its spot */
+  #status.ready { visibility: visible; }
   @keyframes statusFloat { from { translate: 0 0; } to { translate: 0 -5px; } }
   #status .bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 6px; color: #fff; font-size: 9px;
     background: linear-gradient(90deg, #ff5fa2, #39C5BB); }
@@ -4595,8 +4309,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   [ICON_ROW, ICON_GRID, ICON_COL].forEach((a) => { const f = a.setup; a.setup = () => { noLabels(false); f(); }; });
 
   function layout() {
-    // wait for the 3D vape (start() below gives up after 5s), so nothing gets placed where the vape will be
-    if (!(window.vapeSim && window.vapeSim.getVapeRect) && !gaveUp) return;
     if (window.y2kTweets) window.y2kTweets.mount(phoneLayout());
     const obs = obstacles();
     const R = (sel) => rectOf($(sel));
@@ -4618,7 +4330,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
           (w, h) => hi && ({ x: hi.left - w - 14, y: hi.top + 6 }),
         ], [1, 0.85, 0.72], obs);
         if (st) obs.push(st);
-        sb.classList.add('placed');
       }
       // journal: next to the away message, else by the TV, else between vape and Miku
       const jEl = journalEl();
@@ -4700,7 +4411,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         }
       }
     } else {
-      let below = hi ? hi.bottom + 8 : H * 0.4;
+      const below = hi ? hi.bottom + 8 : H * 0.4;
       const sb = statusBox();
       if (sb && sb.classList.contains('ready')) {
         // phones: a slim strip in the gap between the TV and the slogan
@@ -4713,8 +4424,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
           (w, h) => v && ({ x: W / 2 - w / 2, y: v.top - h - 6 }),
         ], [1, 0.9, 0.8, 0.72, 0.64], obs);
         if (st) obs.push(st);
-        if (st && st.bottom + 8 > below) below = st.bottom + 8;   // the pet and flip phone start under the away msg
-        sb.classList.add('placed');
       }
       const pt = place(pet, [PLAIN], [
         (w, h) => ({ x: 4, y: below }),
@@ -4722,14 +4431,22 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         (w, h) => ({ x: W - w - 4, y: below }),
       ], [1, 0.85, 0.7], obs);
       if (pt) obs.push(pt);
-      // the flip phone tries the right side first (a bit smaller if it must), so the left column stays free for the icons
       const ph = place(phone, [PLAIN], [
         (w, h) => ({ x: W - w - 8, y: below + 4 }),
         (w, h) => v && ({ x: W - w - 8, y: v.top }),
-      ], [1, 0.85, 0.7, 0.6], obs, true) || place(phone, [PLAIN], [
         (w, h) => pt && ({ x: 6, y: pt.bottom + 8 }),
       ], [1, 0.85, 0.7], obs);
       if (ph) obs.push(ph);
+      const jEl = journalEl();
+      if (jEl) {
+        const jr = place(jEl, [PLAIN], [
+          (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 14 }),
+          (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
+          (w, h) => v && ({ x: W - w - 4, y: v.top }),
+          (w, h) => v && ({ x: 4, y: v.top }),
+        ], [1, 0.85, 0.72], obs);
+        if (jr) obs.push(jr);
+      }
       const ic = place(icons, [ICON_COL, ICON_COL_NL, ICON_GRID_NL, ICON_ROW_NL], [
         (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
         (w, h) => ph && ({ x: W - w - 4, y: ph.bottom + 8 }),
@@ -4741,17 +4458,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         (w, h) => v && ({ x: 4, y: v.top }),
       ], [1, 0.85, 0.72, 0.6], obs);
       if (ic) obs.push(ic);
-      // the little diary goes after the icons, so it never takes their spot
-      const jEl = journalEl();
-      if (jEl) {
-        const jr = place(jEl, [PLAIN], [
-          (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 14 }),
-          (w, h) => pt && ({ x: 4, y: pt.bottom + 8 }),
-          (w, h) => v && ({ x: W - w - 4, y: v.top }),
-          (w, h) => v && ({ x: 4, y: v.top }),
-        ], [1, 0.85, 0.72], obs);
-        if (jr) obs.push(jr);
-      }
       const rm = place(remote, [PLAIN], [
         (w, h) => ph && ({ x: W - w - 6, y: ph.bottom + 20 }),
         (w, h) => v && ({ x: W - w - 6, y: v.top }),
@@ -4762,16 +4468,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     }
 
     if (window.y2kTod) window.y2kTod();
-    // self-check: phones report their new size late after rotating or when toolbars slide, so if the
-    // 3D view hasn't caught up yet or something ended up on the vape, try again shortly
-    const sc = document.getElementById('scene'), vNow = window.vapeSim && window.vapeSim.getVapeRect && window.vapeSim.getVapeRect();
-    const stale = sc && (Math.abs(sc.clientWidth - innerWidth) > 2);
-    const onVape = vNow && [icons, pet, phone, statusBox(), journalEl()].some((el) => {
-      if (!el || getComputedStyle(el).visibility === 'hidden') return false;
-      const r = rectOf(el); return r && hit(r, vNow);
-    });
-    if ((stale || onVape) && retries < 8) { retries++; clearTimeout(retryT); retryT = setTimeout(layout, 350); }
-    else if (!stale && !onVape) retries = 0;
     // hide any sticker that now sits under an icon, the pet or the phone
     const placed = [rectOf(icons), rectOf(pet), rectOf(phone), rectOf(remote), rectOf(document.getElementById('tweets')), rectOf(document.getElementById('tweetsBtn')), statusBox() && rectOf(statusBox()), journalEl() && rectOf(journalEl())].filter(Boolean);
     document.querySelectorAll('#y2k .stk').forEach((s) => {
@@ -4782,28 +4478,15 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
 
   // run once the 3D vape is ready, then again whenever the window changes size
-  let tries = 0, gaveUp = false, retries = 0, retryT = 0;
+  let tries = 0;
   (function start() {
     if (!(window.vapeSim && window.vapeSim.getVapeRect) && tries++ < 50) return setTimeout(start, 100);
-    gaveUp = true;
     setTimeout(layout, 300);
     setTimeout(layout, 2500);   // once more after everything has settled
-    setTimeout(layout, 6000);   // slow phone connections: the vape model can arrive late
   })();
   let rt = 0;
-  // phones: toolbars sliding in/out only change the height, and the scene is height-locked then (HLOCK), so skip those
-  let lastLW = innerWidth, lastLH = appH();
-  const soon = () => {
-    const w = innerWidth, h = appH();
-    if (w === lastLW && h === lastLH) return;
-    lastLW = w; lastLH = h;
-    clearTimeout(rt); rt = setTimeout(layout, 250);
-  };
-  addEventListener('resize', soon);
-  // in-app browsers (X, Instagram) and iPhone toolbars change the visible height without a window resize
-  if (window.visualViewport) visualViewport.addEventListener('resize', soon);
-  // after turning the phone, sizes keep settling for a bit (iPhone especially), so lay out a few times
-  addEventListener('orientationchange', () => { retries = 0; [400, 900, 1600].forEach((t) => setTimeout(layout, t)); });
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 250); });
+  addEventListener('orientationchange', () => setTimeout(layout, 400));
   // Miku and the fonts can finish loading after the first layout and change sizes, so lay out again then
   const mikuImg = document.getElementById('miku');
   if (mikuImg && !mikuImg.complete) mikuImg.addEventListener('load', () => setTimeout(layout, 50), { once: true });
@@ -4918,31 +4601,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   // and the top/bottom strips are clipped off.
   const HIDE_PAD = 110;
   let uiHidden = false;
-  // phone full screen: the video fills the whole screen (turn the phone sideways for the biggest picture)
-  let pfs = null;
-  function phoneFull(on) {
-    if (on && !pfs && ov) {
-      pfs = document.createElement('div'); pfs.className = 'tv-pfs';
-      const x = document.createElement('button'); x.className = 'ok tv-pfs-x'; x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'exit full screen');
-      [pfs, x].forEach((el) => ['pointerdown', 'click', 'touchstart'].forEach((ev) => el.addEventListener(ev, (e) => e.stopPropagation())));
-      x.onclick = () => phoneFull(false);
-      pfs.x = x;
-      document.body.append(pfs, x);
-      document.documentElement.classList.add('tv-pfs-on');
-    } else if (!on && pfs) {
-      pfs.x.remove(); pfs.remove(); pfs = null; document.documentElement.classList.remove('tv-pfs-on');
-    }
-    fitFrame(false);
-  }
   function fitFrame(animate) {
-    const f = frameEl(); let r = targetRect(); if (!f || !r) return;
-    if (pfs) r = { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    const f = frameEl(), r = targetRect(); if (!f || !r) return;
     if (!animate) tvEl.classList.remove('anim');
     const pad = uiHidden ? HIDE_PAD : 0;
     placeFrame({ left: r.left, top: r.top - pad, width: r.width, height: r.height + pad * 2 });
     f.style.clipPath = pad ? `inset(${pad}px 0)` : '';
-    const hc = tvEl.querySelector('.tv-hide');
-    if (hc) Object.assign(hc.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     if (!animate) requestAnimationFrame(() => ov && tvEl.classList.add('anim'));
   }
 
@@ -4989,12 +4653,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       else if (k === 'shuf') { const c = tv.count || 15; let n; do { n = Math.floor(Math.random() * c); } while (c > 1 && n === tv.channel); tv.tuneTo(n); }
       else if (k === 'mute') { if (tv.tvMuted) tv.unmuteTV(); else document.getElementById('mute').click(); }
       else if (k === 'guide') { toggleGuide(); return; }
-      else if (k === 'full') {                 // full screen: the real thing where the browser allows it, else the phone version
-        if (!frameEl()) return;
-        const box = tvEl.querySelector('.tv-screen');
-        const fs = box.requestFullscreen || box.webkitRequestFullscreen;
-        if (!fs) { phoneFull(true); return; }                     // iPhones: websites can't use real full screen
-        try { const r = fs.call(box); if (r && r.catch) r.catch(() => phoneFull(true)); } catch (_) { phoneFull(true); }
+      else if (k === 'full') {                 // full screen the video itself (YouTube's own ⛶ button works too)
+        const f = frameEl(); if (!f) return;
+        try { (f.requestFullscreen || f.webkitRequestFullscreen || f.webkitEnterFullscreen).call(f); } catch (_) {}
         return;
       }
       setTimeout(refresh, 300);
@@ -5016,8 +4677,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     tvEl.classList.add('anim');
     placeFrame(target);
     uiHidden = false;
-    { const hc = tvEl.querySelector('.tv-hide');            // the static cover sits right over the video in the window
-      if (hc) Object.assign(hc.style, { left: target.left + 'px', top: target.top + 'px', width: target.width + 'px', height: target.height + 'px' }); }
+    setTimeout(() => { if (ov) { uiHidden = true; fitFrame(false); } }, 500);   // after the grow
     refresh(); timer = setInterval(refresh, 1500);
     return true;
   }
@@ -5059,15 +4719,13 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
   function closeBig() {
     if (!ov) return;
-    if (pfs) { pfs.x.remove(); pfs.remove(); pfs = null; document.documentElement.classList.remove('tv-pfs-on'); }
     closeGuide();
     const o = ov; ov = null;
     clearInterval(timer);
     removeEventListener('keydown', onKey, true);
     removeEventListener('resize', onResize);
     const back = tvEl.classList.contains('big') ? startRect : null;
-    { const f = frameEl(); if (f) f.style.clipPath = ''; uiHidden = false;
-      const hc = tvEl.querySelector('.tv-hide'); if (hc) ['left', 'top', 'width', 'height'].forEach((k) => hc.style.removeProperty(k)); }
+    { const f = frameEl(); if (f) f.style.clipPath = ''; uiHidden = false; }
     o.classList.add('out');
     const win = o.querySelector('.tvbig');
     if (back) {
@@ -5083,7 +4741,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       o.remove();
     }, back ? 460 : 0);
   }
-  function onKey(e) { if (e.key === 'Escape') { if (pfs) phoneFull(false); else if (guideEl()) closeGuide(); else closeBig(); } if (e.code === 'Space' || e.code === 'Enter') e.stopPropagation(); }
+  function onKey(e) { if (e.key === 'Escape') { if (guideEl()) closeGuide(); else closeBig(); } if (e.code === 'Space' || e.code === 'Enter') e.stopPropagation(); }
   function onResize() {
     if (!ov) return;
     fitFrame(false);
@@ -6528,90 +6186,6 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     e.currentTarget.style.fontSize = `${20 + starTaps * 8}px`;
     if (starTaps >= 3) { bot.querySelector('.bsecret').hidden = false; e.currentTarget.style.color = '#ffd23f'; chime(); found('star'); }
   });
-})();
-</script>
-
-<!-- =====================================================================
-     Room computer screen: plays whatever the TV is playing, live and muted,
-     in a second tiny YouTube player that keeps itself in sync with the TV.
-     It only runs while the room is on screen (and the TV is on), to save data.
-     ===================================================================== -->
-<style>
-  #room .pcscreen { position: absolute; z-index: 2; pointer-events: none; overflow: hidden; background: #000; border-radius: 9% / 11%;
-    clip-path: polygon(8% 0, 99% 0, 93.5% 100%, 0 100%); opacity: 0; transition: opacity .15s; }
-  #room .pcscreen.on { transition: opacity .6s; }
-  #room .pcscreen.on { opacity: 1; }
-  /* the player is made at a normal size (YouTube won't play in very tiny frames) and shrunk to fit the monitor;
-     the extra height keeps YouTube's title strip out of view */
-  #room .pcscreen iframe { position: absolute; left: 50%; top: 50%; border: 0; width: 320px; height: 360px; margin: -180px 0 0 -160px;
-    transform: scale(var(--k, .3)); transform-origin: 50% 50%; }
-  #room .pcscreen .glass { position: absolute; inset: 0;
-    background: repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px),
-      radial-gradient(ellipse at 28% 18%, rgba(255,255,255,.38), transparent 42%),
-      radial-gradient(ellipse at center, transparent 55%, rgba(60,0,40,.5));
-    box-shadow: inset 0 0 10px rgba(255,150,205,.7); }
-</style>
-<script>
-(() => {
-  const room = document.getElementById('room'); if (!room) return;
-  const svg = room.querySelector('svg'); if (!svg) return;
-  const VB = 1672, SCR = { x: 1395, y: 324, w: 122, h: 105 };   // the monitor's glass, in the room picture's own pixels
-  const box = document.createElement('div');
-  box.className = 'pcscreen';
-  box.innerHTML = '<div id="pcPlayer"></div><i class="glass"></i>';
-  room.appendChild(box);
-  function place() {
-    const rr = room.getBoundingClientRect(), sr = svg.getBoundingClientRect(), cs = getComputedStyle(svg);
-    const bl = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
-    const s = (sr.width - bl - (parseFloat(cs.borderRightWidth) || 0)) / VB;
-    const l = sr.left - rr.left + bl, t = sr.top - rr.top + bt;
-    Object.assign(box.style, { left: l + SCR.x * s + 'px', top: t + SCR.y * s + 'px', width: SCR.w * s + 'px', height: SCR.h * s + 'px' });
-    box.style.setProperty('--k', (SCR.h * s * 16 / 9) / 320);   // video fills the screen's height
-  }
-  place();
-  if (window.ResizeObserver) new ResizeObserver(place).observe(svg); else addEventListener('resize', place);
-
-  let visible = false;
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; sync(); }, { rootMargin: '150px' }).observe(svg);
-
-  let mini = null, ready = false, curId = '', showT = 0, shownOk = false;   // shownOk: playing long enough that YouTube's start buttons are gone
-  const st = (p) => { try { return p.getPlayerState(); } catch (_) { return -1; } };
-  function sync() {
-    const tv = window.vapeSim && window.vapeSim.tv, main = window.vapeSim && window.vapeSim.player;
-    const live = visible && tv && tv.on && !tv.off && main && main.getVideoData && window.YT && YT.Player;
-    if (!live) { box.classList.remove('on'); if (mini && ready) try { mini.pauseVideo(); } catch (_) {} return; }
-    let id = '', t = 0, ms = -1;
-    try { id = (main.getVideoData() || {}).video_id || ''; t = main.getCurrentTime() || 0; ms = main.getPlayerState(); } catch (_) {}
-    if (!id) return;
-    if (!mini) {
-      curId = id;
-      const vars = { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0, start: Math.floor(t) };
-      if (location.protocol.startsWith('http')) vars.origin = location.origin;
-      mini = new YT.Player('pcPlayer', { videoId: id, playerVars: vars, events: {
-        onReady: (e) => { ready = true; e.target.mute(); sync(); },
-        onStateChange: (e) => {
-          clearTimeout(showT);
-          if (e.data === YT.PlayerState.PLAYING) { if (!box.classList.contains('on')) showT = setTimeout(() => { shownOk = true; box.classList.add('on'); }, 0); }
-          else if (e.data !== YT.PlayerState.BUFFERING) { shownOk = false; box.classList.remove('on'); }
-        },
-      } });
-      return;
-    }
-    if (!ready) return;
-    try {
-      mini.mute();                                       // always silent: the TV has the sound
-      if (id !== curId) { curId = id; shownOk = false; box.classList.remove('on'); mini.loadVideoById(id, t); return; }
-      if (ms === YT.PlayerState.PLAYING) {
-        if (st(mini) !== YT.PlayerState.PLAYING) mini.playVideo();
-        if (Math.abs(mini.getCurrentTime() - t) > 1.5) mini.seekTo(t + 0.4, true);
-      } else if (ms === YT.PlayerState.PAUSED && st(mini) === YT.PlayerState.PLAYING) mini.pauseVideo();
-      else if (ms === YT.PlayerState.BUFFERING && st(mini) !== YT.PlayerState.PLAYING) mini.playVideo();
-      // only show the little screen while it's really playing: a paused/loading YouTube player shows its big play button
-      const s = st(mini);
-      box.classList.toggle('on', shownOk && (s === YT.PlayerState.PLAYING || (s === YT.PlayerState.BUFFERING && box.classList.contains('on'))));
-    } catch (_) {}
-  }
-  setInterval(sync, 1500);
 })();
 </script>
 
