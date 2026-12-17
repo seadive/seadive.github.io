@@ -1123,8 +1123,8 @@ const nBeforeEdge = vape.children.length;
     let fitted = 0, tipZ = null, tipX = null;
     for (const t of trims) {
       const sign = Math.sign(t.pts[0].y);
-      // from the flap's corner (a little in from its end) to just short of the heart in the middle
-      const y0 = sign > 0 ? yMax - .07 : yMin + .07, y1 = sign * .04, base = [];
+      // from the flap's corner (a little in from its end) to the heart in the middle
+      const y0 = sign > 0 ? yMax - .07 : yMin + .07, y1 = -sign * .006, base = [];   // y1: just past the middle, so the two pipes overlap behind the heart (no gap)
       for (let k = 0; k <= 10; k++) { const e = edgeAt(y0 + (y1 - y0) * k / 10); if (e) base.push(e); }
       if (base.length < 6) continue;
       fitted++;
