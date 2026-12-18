@@ -4585,7 +4585,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   .diary.book .bpage.r { border-radius: 2px 8px 8px 2px; box-shadow: inset 18px 0 22px -14px rgba(150,40,90,.35), 3px 3px 0 #ffe3f0, 5px 5px 0 #fff; }
   .diary.book .bspine { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 26px; translate: -50% 0; z-index: 3; display: flex; flex-direction: column; justify-content: space-around; align-items: center; pointer-events: none; }
   .diary.book .bspine i { width: 26px; height: 9px; border-radius: 6px; border: 2.5px solid #c9cacf; border-left-color: #fff; border-top-color: #eef; background: transparent; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
-  .diary.book .ribbon { position: absolute; z-index: 4; right: 16%; top: calc(100% - 6px); width: 16px; height: 92px; pointer-events: none;
+  /* ribbon bookmark: tucked between the pages, so it sits BEHIND the cover and only its tail hangs out below the book */
+  .diary.book .ribbon { position: absolute; z-index: -2; right: 16%; top: calc(100% - 40px); width: 16px; height: 96px; pointer-events: none;
     background: linear-gradient(90deg, #39C5BB, #8af0e6 50%, #1fa89f); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 94%, 0 100%); filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
   .diary.book .bhead { text-align: center; font: 700 22px/26px var(--y2k-font); color: #ff5fa2; text-shadow: 1px 1px 0 #fff, 2px 2px 0 #b9f3ee; margin-bottom: 0; }
   .diary.book .bstat { text-align: center; font: 10px/26px var(--pix-font); color: #8a6f7d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -4823,7 +4824,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ov.innerHTML = `<div class="diary book shut" role="dialog" aria-label="$EADIVE's diary">
       <div class="bcover"><div class="bf"><span class="ct">my<br>diary</span><span class="cl">♥</span><span class="cs">✦</span><span class="cg"></span></div><div class="bb"></div></div>
       <button class="bx" type="button" title="close">×</button>
-      <div class="bpages"><div class="bpage l"></div><div class="bspine">${'<i></i>'.repeat(13)}</div><div class="bpage r"></div><div class="ribbon"></div></div>
+      <div class="bpages"><div class="bpage l"></div><div class="bspine">${'<i></i>'.repeat(13)}</div><div class="bpage r"></div></div><div class="ribbon"></div>
       <div class="bnav"><button class="newer" type="button" title="newer">◂</button><span class="pg"></span><button class="older" type="button" title="older">▸</button></div>
       <span class="bstk" style="left:-10px;top:30%">✦</span><span class="bstk" style="right:-8px;bottom:18%;animation-delay:-1.2s">✧</span></div>`;
     const L = ov.querySelector('.bpage.l'), R = ov.querySelector('.bpage.r');
