@@ -1554,6 +1554,9 @@ function makeRope(silverMat, ribbonMat) {
     },
   };
 }
+// the old hand-built vape stays hidden while vape.glb downloads (shown anyway after 12s, e.g. on a very slow connection)
+let vapeShown = false;
+setTimeout(() => { if (!vapeShown) { vapeShown = true; window.vapeSim.modelFailed = true; window.y2kLayout && window.y2kLayout(); } }, 12000);
 new GLTFLoader().load(MODEL_URL, (gltf) => {
   const root = gltf.scene;
   const part = (n) => root.getObjectByName(n);
@@ -1597,8 +1600,9 @@ new GLTFLoader().load(MODEL_URL, (gltf) => {
   }
   // the model changes the vape's outline, so lay the icons/away msg out again (and once more after the chain settles)
   window.vapeSim.modelReady = true;
+  vapeShown = true;
   [100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t));
-}, undefined, (e) => console.warn('vape.glb not loaded, keeping the hand-built vape', e));
+}, undefined, (e) => { console.warn('vape.glb not loaded, keeping the hand-built vape', e); vapeShown = true; window.vapeSim.modelFailed = true; window.y2kLayout && window.y2kLayout(); });
 
 /* =====================================================================
    3D TV (tv.glb, the user's model). Drawn ONCE into its own little canvas behind the
@@ -2593,7 +2597,9 @@ function loop() {
   if (document.documentElement.classList.contains('scrollpage') && scrollY > viewH() + 10) { requestAnimationFrame(loop); return; }
   tick(dt);
   if (viewW() !== lastW || viewH() !== lastH) resize(); // catch silent size changes, never stretch
+  vape.visible = vapeShown;            // hidden until vape.glb is in, so the old hand-built vape never flashes
   renderer.render(scene, camera);
+  vape.visible = true;                 // (stays "visible" for tap tests and layout measuring)
   requestAnimationFrame(loop);
 }
 
@@ -5080,8 +5086,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   [ICON_ROW, ICON_GRID, ICON_COL].forEach((a) => { const f = a.setup; a.setup = () => { noLabels(false); f(); }; });
 
   function layout() {
-    // wait for the 3D vape (start() below gives up after 5s), so nothing gets placed where the vape will be
-    if (!(window.vapeSim && window.vapeSim.getVapeRect) && !gaveUp) return;
+    // wait for the 3D vape model (start() below gives up after 12s), so nothing gets placed where the vape will be
+    if (!(window.vapeSim && window.vapeSim.getVapeRect && (window.vapeSim.modelReady || window.vapeSim.modelFailed)) && !gaveUp) return;
     if (window.y2kTweets) window.y2kTweets.mount(phoneLayout());
     const obs = obstacles();
     const R = (sel) => rectOf($(sel));
@@ -5310,7 +5316,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   // run once the 3D vape is ready, then again whenever the window changes size
   let tries = 0, gaveUp = false, retries = 0, retryT = 0;
   (function start() {
-    if (!(window.vapeSim && window.vapeSim.getVapeRect) && tries++ < 50) return setTimeout(start, 100);
+    if (!(window.vapeSim && window.vapeSim.getVapeRect && (window.vapeSim.modelReady || window.vapeSim.modelFailed)) && tries++ < 120) return setTimeout(start, 100);
     gaveUp = true;
     setTimeout(layout, 300);
     setTimeout(layout, 2500);   // once more after everything has settled
@@ -5352,8 +5358,20 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   let pop = null;
   function closePop() {
     if (!pop) return;
+    // glide back to its spot (like the diary and the pet do) instead of jumping there
+    const from = remote.getBoundingClientRect(), old = pop;
+    pop = null;
     deco.appendChild(remote);
-    pop.remove(); pop = null;
+    const to = remote.getBoundingClientRect();
+    if (to.width && from.width && remote.animate) {
+      const dx = (from.left + from.width / 2) - (to.left + to.width / 2), dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+      remote.animate([
+        { translate: `${dx}px ${dy}px`, scale: String(from.height / to.height), zIndex: 16 },
+        { translate: '0px 0px', scale: '1', zIndex: 16 },
+      ], { duration: 380, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    }
+    old.style.transition = 'opacity .3s ease'; old.style.opacity = '0'; old.style.pointerEvents = 'none';   // backdrop fades out
+    setTimeout(() => old.remove(), 320);
   }
   function openPop() {
     if (pop || document.querySelector('.game-overlay')) return;
