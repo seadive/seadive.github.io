@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>projects ♡ $EADIVE</title>
+<meta name="description" content="data projects by $EADIVE: what makes a K-pop comeback hit?" />
+<meta name="theme-color" content="#ffb3d6" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="48x48" href="favicon.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="stylesheet" href="fonts/fonts.css" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://seadive.github.io/projects.html" />
+<meta property="og:title" content="What makes a K-pop comeback hit? ♡ $EADIVE" />
+<meta property="og:description" content="Bright, fun MVs earned about 2x the daily YouTube views of dark or muted ones across 20 recent K-pop title tracks." />
+<style>
+  :root {
+    --pink: #ff5fa2; --deep: #d63a86; --soft: #ffb3d6; --blush: #fff5fa; --blush2: #ffe3f0;
+    --teal: #39c5bb; --teal2: #1fa89f; --mint: #b9f3ee; --butter: #ffe597;
+    --plum: #3d2a35; --mauve: #8a6f7d; --gray: #cbbfc5;
+    --head: "Fredoka", "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+    --pix: "Silkscreen", "Courier New", monospace;
+    --body: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--plum); font: 17px/1.6 var(--body);
+    background:
+      radial-gradient(60% 40% at 15% 0%, #ffd9ea 0%, rgba(255,217,234,0) 70%),
+      radial-gradient(50% 35% at 100% 20%, #d9f7f3 0%, rgba(217,247,243,0) 70%),
+      linear-gradient(180deg, #fff0f6 0%, var(--blush) 40%, #fff 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  a { color: var(--deep); text-underline-offset: 3px; }
+  a:hover { color: var(--pink); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+
+  /* top bar */
+  .bar { position: sticky; top: 0; z-index: 5; background: rgba(255,245,250,.85); backdrop-filter: blur(8px);
+    border-bottom: 2px dashed var(--soft); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .bar a { font: 12px var(--pix); text-decoration: none; color: var(--deep); letter-spacing: .03em; }
+  .bar a:hover { color: var(--teal2); }
+  .logo { font-family: var(--head) !important; font-weight: 700; font-size: 18px !important; }
+
+  /* hero */
+  header.hero { padding: 56px 0 24px; text-align: center; }
+  .kicker { display: inline-block; font: 11px var(--pix); letter-spacing: .08em; color: #fff; background: var(--teal2);
+    padding: 4px 10px; border-radius: 999px; box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(31,168,159,.3); }
+  h1, h2, h3 { font-family: var(--head); font-weight: 700; line-height: 1.15; margin: 0; }
+  header.hero h1 { font-size: clamp(34px, 6vw, 54px); margin: 18px 0 10px; }
+  header.hero h1 em { font-style: normal; color: var(--pink); }
+  header.hero p { margin: 0 auto; max-width: 600px; color: var(--mauve); font-size: 18px; }
+
+  /* project card */
+  .card { background: #fff; border: 2px solid var(--soft); border-radius: 22px; padding: 28px;
+    box-shadow: 0 0 0 5px var(--blush2), 0 14px 34px rgba(214,58,134,.12); margin: 28px 0; }
+  .card.feature { position: relative; overflow: hidden; }
+  .card.feature::before { content: "✦"; position: absolute; right: 22px; top: 14px; color: var(--teal); font-size: 22px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .tags li { font: 10px var(--pix); letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; background: var(--blush2); color: var(--deep); }
+  .feature h2 { font-size: clamp(26px, 4.4vw, 36px); margin-bottom: 10px; }
+  .lead { font-size: 19px; margin: 0 0 20px; }
+  .lead b { color: var(--pink); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 22px; }
+  .stat { background: var(--blush); border: 2px solid var(--blush2); border-radius: 16px; padding: 14px 12px; text-align: center; }
+  .stat b { display: block; font: 700 30px/1 var(--head); color: var(--pink); }
+  .stat.t b { color: var(--teal2); }
+  .stat span { display: block; margin-top: 6px; font-size: 13px; color: var(--mauve); line-height: 1.35; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: 700 15px var(--head); text-decoration: none;
+    padding: 11px 18px; border-radius: 999px; color: #fff; background: linear-gradient(180deg, #ff8fc4, var(--pink));
+    box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(255,95,162,.35); transition: transform .15s; }
+  .btn:hover { color: #fff; transform: translateY(-2px); }
+  .btn.alt { background: linear-gradient(180deg, #7fe3da, var(--teal2)); box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(31,168,159,.3); }
+
+  /* case study body */
+  section.cs { margin: 44px 0; }
+  section.cs h2 { font-size: 26px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  section.cs h2::before { content: "♡"; color: var(--pink); font-size: 20px; }
+  section.cs p { margin: 0 0 14px; }
+
+  /* tone chart (drawn with plain HTML so it needs no libraries) */
+  figure.chart { margin: 8px 0 0; background: #fff; border: 2px solid var(--blush2); border-radius: 18px; padding: 20px 22px 16px; }
+  figure.chart h3 { font-size: 18px; margin-bottom: 4px; }
+  figure.chart .sub { font-size: 13px; color: var(--mauve); margin: 0 0 16px; }
+  .rows { display: grid; gap: 10px; }
+  .row { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; font-size: 14px; }
+  .row .lab { text-align: right; color: var(--mauve); }
+  .track { position: relative; height: 28px; }
+  .fill { height: 100%; border-radius: 0 8px 8px 0; background: var(--gray); display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 8px; font: 700 13px var(--head); color: #fff; min-width: 44px; }
+  .row.hi .fill { background: var(--pink); }
+  .row.hi .lab { color: var(--plum); font-weight: 700; }
+  .ref { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed var(--teal2); }
+  .ref span { position: absolute; left: 6px; top: -18px; white-space: nowrap; font-size: 11px; color: var(--teal2); }
+  figure.chart figcaption { margin-top: 14px; font-size: 12px; color: var(--mauve); }
+
+  ol.finds { padding-left: 0; list-style: none; counter-reset: f; margin: 0; }
+  ol.finds li { counter-increment: f; position: relative; padding: 0 0 0 46px; margin: 0 0 18px; }
+  ol.finds li::before { content: counter(f); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; font: 700 15px var(--head); color: #fff; background: var(--teal2); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--mint); }
+  ol.finds b { color: var(--plum); }
+
+  ul.cav { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 10px; }
+  ul.cav li { background: #fff; border-left: 4px solid var(--butter); border-radius: 10px; padding: 10px 14px; font-size: 15px; }
+
+  .table { width: 100%; border-collapse: collapse; font-size: 15px; background: #fff; border-radius: 14px; overflow: hidden; }
+  .table th { background: var(--pink); color: #fff; text-align: left; font: 700 14px var(--head); padding: 9px 12px; }
+  .table td { padding: 8px 12px; border-bottom: 1px solid var(--blush2); vertical-align: top; }
+  .table tr:nth-child(even) td { background: var(--blush); }
+  .table td:first-child { font-weight: 700; white-space: nowrap; }
+
+  /* dashboard embed */
+  .embed { margin: 14px 0 0; border: 2px solid var(--soft); border-radius: 18px; overflow: hidden; background: #fff; }
+  .embed iframe { display: block; width: 100%; height: 1450px; border: 0; }
+  .wide { max-width: 1240px; }
+
+  footer { text-align: center; padding: 40px 20px 60px; font: 11px var(--pix); color: var(--mauve); letter-spacing: .04em; }
+  footer a { color: var(--deep); }
+
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .card { padding: 20px; border-radius: 18px; }
+    .stats { grid-template-columns: 1fr; }
+    .stat { display: flex; align-items: center; gap: 12px; text-align: left; }
+    .stat span { margin: 0; }
+    .embed iframe { height: 2450px; }
+    .row { grid-template-columns: 54px 1fr; }
+    .table td:first-child { white-space: normal; width: 42%; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<nav class="bar">
+  <div class="wrap">
+    <a class="logo" href="./">♡ $EADIVE</a>
+    <a href="./">← back to my site</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero wrap">
+    <span class="kicker">✦ PROJECTS ✦</span>
+    <h1>things i <em>made</em> with data</h1>
+    <p>Small analytics projects about stuff I actually care about, built and styled from scratch.</p>
+  </header>
+
+  <div class="wrap">
+    <article class="card feature" id="kpop">
+      <ul class="tags">
+        <li>EXCEL</li><li>PIVOTTABLES</li><li>OFFICE SCRIPTS</li><li>TABLEAU</li><li>DEC 2026</li>
+      </ul>
+      <h2>What makes a K-pop comeback hit?</h2>
+      <p class="lead"><b>Bright, fun music videos earned about twice the daily YouTube views</b> of dark or muted ones across 20 recent title tracks from BTS, ILLIT, aespa and TWICE. The pattern held even after removing the biggest outlier.</p>
+      <div class="stats">
+        <div class="stat"><b>~2x</b><span>daily views for bright MVs vs. dark or muted</span></div>
+        <div class="stat t"><b>20</b><span>official MVs from 4 groups, collected the same day</span></div>
+        <div class="stat"><b>1.07M</b><span>views per day for ILLIT's "It's Me," the top MV</span></div>
+      </div>
+      <div class="btns">
+        <a class="btn" href="#dashboard">See the dashboard ↓</a>
+        <a class="btn alt" href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">Open in Tableau ↗</a>
+      </div>
+    </article>
+
+    <section class="cs">
+      <h2>The question</h2>
+      <p>I wanted to know what makes a K-pop comeback perform well. I care about K-pop and about visual design, so I focused on what a music video looks like and feels like, not just who sings it.</p>
+      <p>I compared four groups across three generations: BTS and TWICE (veterans), aespa (4th generation) and ILLIT (the newest). That mix let me ask whether a group's age matters as much as its creative choices.</p>
+    </section>
+
+    <section class="cs">
+      <h2>Data and method</h2>
+      <p>I built a dataset of 20 songs: the 5 most recent Korean title tracks from each group, using only official music videos. I collected every view count on the same day, December 19, 2026, from each video's official YouTube page.</p>
+      <table class="table">
+        <tr><th>Column</th><th>What it holds</th></tr>
+        <tr><td>Group, Song, Release Date</td><td>Basic facts, checked against the official MV</td></tr>
+        <tr><td>Release Type</td><td>Single, Mini Album or Full Album</td></tr>
+        <tr><td>Song Length</td><td>Audio length from Spotify, not the MV length</td></tr>
+        <tr><td>Concept</td><td>One tag: Fun, Cute, Bold, Dreamy, Emotional or Futuristic</td></tr>
+        <tr><td>Main Color</td><td>The color that fills most of the YouTube thumbnail</td></tr>
+        <tr><td>Color Tone</td><td>Bright, Pastel, Muted or Dark</td></tr>
+        <tr><td>YouTube Views</td><td>Exact count from the video description</td></tr>
+        <tr><td>Views per Day</td><td>Views divided by days since release</td></tr>
+      </table>
+      <p style="margin-top:16px"><b>Why views per day:</b> BTS's songs span six years and ILLIT's only two, so raw views would reward older songs just for being older. Views per day puts every song on the same footing.</p>
+      <p><b>How I tagged visuals:</b> I used fixed lists so every song was judged the same way. I tagged color from the thumbnail because it's a single, repeatable image, and it's what viewers see before they click.</p>
+    </section>
+
+    <section class="cs">
+      <h2>Findings</h2>
+      <figure class="chart" aria-label="Average views per day by color tone">
+        <h3>Bright MVs get about 2x the daily views</h3>
+        <p class="sub">Average YouTube views per day by the MV's color tone</p>
+        <div class="rows">
+          <div class="row hi"><span class="lab">Bright</span><div class="track"><div class="fill" style="width:100%">505K</div><div class="ref" style="left:71.9%"><span>363K without "It's Me"</span></div></div></div>
+          <div class="row"><span class="lab">Dark</span><div class="track"><div class="fill" style="width:50.5%">255K</div></div></div>
+          <div class="row"><span class="lab">Muted</span><div class="track"><div class="fill" style="width:50.1%">253K</div></div></div>
+          <div class="row"><span class="lab">Pastel</span><div class="track"><div class="fill" style="width:28.9%">146K</div></div></div>
+        </div>
+        <figcaption>5 Bright, 8 Dark, 6 Muted and 1 Pastel MV · views collected Dec 19, 2026</figcaption>
+      </figure>
+      <ol class="finds" style="margin-top:26px">
+        <li><b>Bright visuals win.</b> Bright-toned MVs averaged about 505K views per day, roughly 2x dark (255K) or muted (253K) MVs. Without ILLIT's "It's Me," the bright average is still 363K, so one hit doesn't explain it.</li>
+        <li><b>Fun is the strongest concept.</b> Fun MVs averaged about 596K views per day, ahead of Futuristic (417K) and Emotional (339K). Cute (94K) and Dreamy (156K) came last.</li>
+        <li><b>The top MV isn't from BTS.</b> ILLIT's "It's Me" leads the dataset at about 1.07M views per day, ahead of BTS's "SWIM." I verified the count on the official upload.</li>
+        <li><b>BTS is the most consistent group.</b> BTS averaged about 402K views per day across all 5 songs. ILLIT was close at 377K, but drops to 203K without "It's Me," so its average rests on one viral hit.</li>
+        <li><b>Release day barely matters.</b> Friday releases averaged about 280K per day and Monday releases about 252K, close enough to call a tie.</li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="wrap wide">
+    <section class="cs" id="dashboard">
+      <h2>Interactive dashboard</h2>
+      <p>Filter by group to see how each one's songs stack up. Built in Tableau Public.</p>
+      <div class="embed">
+        <iframe title="K-Pop Comeback Analysis dashboard on Tableau Public" loading="lazy"
+          src="https://public.tableau.com/views/K-PopComebackAnalysis/Dashboard1?:embed=y&amp;:showVizHome=no&amp;:display_count=no&amp;:showAppBanner=false&amp;:toolbar=bottom"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="cs">
+      <h2>Caveats</h2>
+      <ul class="cav">
+        <li><b>Small sample.</b> 20 songs is enough to spot patterns, not to prove them. Some categories hold only 1 or 2 songs.</li>
+        <li><b>Newer songs have an edge.</b> Views pile up fastest right after release, so recent MVs get a boost in views per day.</li>
+        <li><b>Categories overlap with groups.</b> All 3 Futuristic MVs are aespa's, so "Futuristic does well" may really mean "aespa does well."</li>
+        <li><b>Tags are my judgment.</b> Concept and color are subjective. Fixed lists and one thumbnail rule keep them consistent.</li>
+        <li><b>One platform.</b> I only measured YouTube MV views. Spotify streams could tell a different story.</li>
+      </ul>
+    </section>
+
+    <section class="cs">
+      <h2>Tools and design</h2>
+      <p>I built the dataset in Excel for the web, with formulas for release day, days since release and views per day, PivotTables for each comparison, and Office Scripts to automate the styling. Then I rebuilt the story as an interactive Tableau dashboard.</p>
+      <p>Everything is themed to match this site: hot pink for the main story, teal for highlights and soft blush backgrounds, so the whole project feels like one visual brand.</p>
+    </section>
+
+    <section class="cs">
+      <h2>What's next</h2>
+      <p>Add more songs and groups to test whether "bright wins" holds at a larger scale, and look into why "It's Me" went viral (dance challenges? social media trends?).</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  made with ♡ by $EADIVE · <a href="./">back to the main site</a>
+</footer>
+
+</body>
+</html>
