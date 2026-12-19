@@ -116,6 +116,8 @@
     border-radius: 999px; color: #fff; background: linear-gradient(180deg, #ff9cc6, var(--pink)); border: 2px solid #fff;
     box-shadow: 0 0 0 2px var(--pink), 0 6px 14px rgba(255,95,162,.35); transition: transform .15s; }
   .btn:hover { color: #fff; transform: translateY(-2px) rotate(-1deg); }
+  .btn.ghost { color: var(--deep); background: #fff; box-shadow: 0 0 0 2px var(--soft), 0 6px 14px rgba(255,95,162,.18); }
+  .btn.ghost:hover { color: var(--pink); }
   .btn.alt { background: linear-gradient(180deg, #7fe3da, var(--teal2)); box-shadow: 0 0 0 2px var(--teal2), 0 6px 14px rgba(31,168,159,.3); }
 
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
@@ -222,6 +224,7 @@
         <div class="btns">
           <a class="btn" href="#dashboard">♡ Play with the dashboard</a>
           <a class="btn alt" href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">Open in Tableau ↗</a>
+          <a class="btn ghost" href="files/kpop-comeback-analysis.xlsx" download>⇩ Download the dataset (.xlsx)</a>
         </div>
       </div>
     </article>
