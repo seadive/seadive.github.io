@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>the dataset ♡ $EADIVE</title>
+<meta name="description" content="The 20-MV dataset behind What makes a K-pop comeback hit?" />
+<meta name="theme-color" content="#ffb3d6" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="48x48" href="favicon.png" />
+<link rel="stylesheet" href="fonts/fonts.css" />
+<style>
+  :root { --pink:#ff5fa2; --deep:#d63a86; --soft:#ffb3d6; --blush:#fff5fa; --blush2:#ffe3f0; --teal:#39c5bb; --teal2:#1fa89f;
+    --plum:#3d2a35; --mauve:#8a6f7d; --chrome:#f3e9ef;
+    --head:"Fredoka","Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif; --pix:"Silkscreen","Courier New",monospace;
+    --body:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--plum); font:15px/1.5 var(--body); background:#fde4ee; min-height:100vh; }
+  a { color:var(--deep); }
+  #bg { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+    background: radial-gradient(90% 70% at 50% 30%, #fff6f9 0%, rgba(255,246,249,0) 70%), linear-gradient(180deg,#fde3ec 0%,#fbd6e3 55%,#f6c4d6 100%); }
+  #bg .pattern { position:absolute; inset:-200px 0 0 0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23e98fb2' fill-opacity='0.55'%3E%3Cg transform='translate(40 45)'%3E%3Cpath d='M0 0 C-6 -10 -20 -12 -20 -2 C-20 8 -6 6 0 0Z M0 0 C6 -10 20 -12 20 -2 C20 8 6 6 0 0Z'/%3E%3Ccircle r='3.5'/%3E%3Cpath d='M-1 2 L-9 18 L-5 17 L-3 20Z M1 2 L9 18 L5 17 L3 20Z'/%3E%3C/g%3E%3Cpath transform='translate(130 120) scale(0.9)' d='M0 6 C-12 -4 -10 -14 -4 -14 C-1 -14 0 -11 0 -10 C0 -11 1 -14 4 -14 C10 -14 12 -4 0 6Z'/%3E%3Cpath transform='translate(135 35)' d='M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z' fill-opacity='0.45'/%3E%3Cpath transform='translate(45 140)' d='M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z' fill-opacity='0.4'/%3E%3C/g%3E%3C/svg%3E"); background-size:180px 180px; opacity:.45; animation:floatUp 40s linear infinite; }
+  @keyframes floatUp { to { transform: translateY(-180px); } }
+  .strip { position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; height:40px; padding:0 14px;
+    background:linear-gradient(90deg,#ff5fa2,#ff8fc4 45%,#39c5bb); border-bottom:2px solid #fff; font:11px var(--pix); letter-spacing:.04em; }
+  .strip a { color:#fff; text-decoration:none; text-shadow:1px 1px 0 rgba(61,42,53,.35); }
+  main { position:relative; z-index:2; max-width:1250px; margin:0 auto; padding:28px 14px 50px; }
+  h1 { margin:0 0 6px; text-align:center; font:700 clamp(34px,7vw,56px)/1.05 var(--head); color:var(--pink); -webkit-text-stroke:2px #fff; paint-order:stroke fill;
+    text-shadow:0 3px 0 #c8b6c0, 0 5px 0 #a7909c, 0 8px 14px rgba(214,58,134,.35); }
+  .sub { text-align:center; margin:0 auto 22px; max-width:620px; color:var(--mauve); }
+  .win { background:var(--chrome); border:2px solid; border-color:#fff var(--mauve) var(--mauve) #fff; box-shadow:1px 1px 0 var(--plum), 7px 9px 0 rgba(255,95,162,.28); }
+  .bar0 { display:flex; justify-content:space-between; align-items:center; padding:3px 4px 3px 8px; color:#fff; font:11px var(--pix); background:linear-gradient(90deg,#ff5fa2,#39c5bb); }
+  .bar0 b { font-weight:400; display:flex; gap:2px; }
+  .bar0 b i { font-style:normal; width:15px; height:13px; display:grid; place-items:center; font-size:9px; color:var(--plum); background:var(--chrome); border:1px solid; border-color:#fff var(--mauve) var(--mauve) #fff; }
+  .in { margin:4px; background:#fff; border:2px solid; border-color:var(--mauve) #fff #fff var(--mauve); overflow:auto; -webkit-overflow-scrolling:touch; }
+  table { border-collapse:collapse; width:100%; min-width:980px; font-size:13.5px; }
+  th { position:sticky; top:0; background:var(--pink); color:#fff; font:10px var(--pix); letter-spacing:.04em; text-align:left; padding:8px 8px; white-space:nowrap; }
+  td { padding:7px 8px; border-bottom:1px dashed var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:var(--blush); }
+  td.n { color:var(--mauve); font:10px var(--pix); }
+  td.song { font-weight:700; position:sticky; left:0; background:#fff; z-index:1; }
+  tr:nth-child(even) td.song { background:var(--blush); }
+  td.song i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:1px; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .tone { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:700; }
+  td.vpd { position:relative; min-width:130px; }
+  td.vpd .bar { position:absolute; left:10px; top:50%; height:16px; translate:0 -50%; max-width:calc(100% - 20px); background:linear-gradient(90deg,#ffc2dd,#ff8fc4); border-radius:0 8px 8px 0; opacity:.7; }
+  td.vpd b { position:relative; font-variant-numeric:tabular-nums; }
+  .foot { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin:16px 4px 0; font-size:13px; color:var(--mauve); }
+  .btn { display:inline-flex; gap:8px; font:700 14px var(--head); text-decoration:none; padding:9px 16px; border-radius:999px; color:#fff;
+    background:linear-gradient(180deg,#ff9cc6,var(--pink)); border:2px solid #fff; box-shadow:0 0 0 2px var(--pink); }
+  .hint { display:none; text-align:center; font:10px var(--pix); color:var(--deep); margin:0 0 10px; }
+  @media (max-width:720px) { .hint { display:block; } }
+  @media (prefers-reduced-motion: reduce) { #bg .pattern { animation:none; } }
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"><div class="pattern"></div></div>
+<nav class="strip"><a href="projects.html#kpop">← back to the project</a><a href="./">♡ $EADIVE</a></nav>
+<main>
+  <h1>the dataset</h1>
+  <p class="sub">All 20 official MVs behind <a href="projects.html#kpop">What makes a K-pop comeback hit?</a> Sorted by views per day. View counts were collected on Dec 19, 2026.</p>
+  <p class="hint">← swipe the table sideways →</p>
+  <div class="win">
+    <div class="bar0"><span>♡ kpop_comeback_analysis.xlsx ── Data</span><b><i>_</i><i>□</i><i>×</i></b></div>
+    <div class="in">
+      <table>
+        <thead><tr><th>#</th><th>Song</th><th>Group</th><th>Release date</th><th>Day</th><th>Release type</th><th>Length</th><th>Concept</th><th>Main color</th><th>Color tone</th><th>YouTube views</th><th>Days out</th><th>Views per day</th></tr></thead>
+        <tbody>
+<tr><td class="n">1</td><td class="song"><i style="background:#FF5FA2"></i>It&#x27;s Me</td><td>ILLIT</td><td>Apr 30, 2026</td><td>Thursday</td><td>Mini Album</td><td>2:18</td><td>Fun</td><td>Multicolor</td><td><span class="tone" style="background:#ff5fa2;color:#fff">Bright</span></td><td class="num">249,804,128</td><td class="num">233</td><td class="vpd"><span class="bar" style="width:100.0%"></span><b>1,072,121</b></td></tr>
+<tr><td class="n">2</td><td class="song"><i style="background:#9B6BDF"></i>SWIM</td><td>BTS</td><td>Mar 20, 2026</td><td>Friday</td><td>Full Album</td><td>2:39</td><td>Emotional</td><td>Brown</td><td><span class="tone" style="background:#cbbfc5;color:#3d2a35">Muted</span></td><td class="num">182,555,069</td><td class="num">274</td><td class="vpd"><span class="bar" style="width:62.1%"></span><b>666,259</b></td></tr>
+<tr><td class="n">3</td><td class="song"><i style="background:#9B6BDF"></i>Butter</td><td>BTS</td><td>May 21, 2021</td><td>Friday</td><td>Single</td><td>2:43</td><td>Fun</td><td>Yellow</td><td><span class="tone" style="background:#ff5fa2;color:#fff">Bright</span></td><td class="num">1,127,845,984</td><td class="num">2,038</td><td class="vpd"><span class="bar" style="width:51.6%"></span><b>553,408</b></td></tr>
+<tr><td class="n">4</td><td class="song"><i style="background:#39C5BB"></i>LEMONADE</td><td>aespa</td><td>May 29, 2026</td><td>Friday</td><td>Full Album</td><td>3:07</td><td>Futuristic</td><td>Yellow</td><td><span class="tone" style="background:#3d2a35;color:#fff">Dark</span></td><td class="num">111,863,420</td><td class="num">204</td><td class="vpd"><span class="bar" style="width:51.1%"></span><b>548,350</b></td></tr>
+<tr><td class="n">5</td><td class="song"><i style="background:#39C5BB"></i>Whiplash</td><td>aespa</td><td>Oct 21, 2024</td><td>Monday</td><td>Mini Album</td><td>3:03</td><td>Futuristic</td><td>Red</td><td><span class="tone" style="background:#3d2a35;color:#fff">Dark</span></td><td class="num">335,860,376</td><td class="num">789</td><td class="vpd"><span class="bar" style="width:39.7%"></span><b>425,679</b></td></tr>
+<tr><td class="n">6</td><td class="song"><i style="background:#FF5FA2"></i>You&#x27;re Under Arrest</td><td>ILLIT</td><td>Oct 26, 2026</td><td>Monday</td><td>Mini Album</td><td>3:01</td><td>Fun</td><td>Blue</td><td><span class="tone" style="background:#3d2a35;color:#fff">Dark</span></td><td class="num">20,925,790</td><td class="num">54</td><td class="vpd"><span class="bar" style="width:36.1%"></span><b>387,515</b></td></tr>
+<tr><td class="n">7</td><td class="song"><i style="background:#9B6BDF"></i>Permission to Dance</td><td>BTS</td><td>Jul 9, 2021</td><td>Friday</td><td>Single</td><td>3:07</td><td>Fun</td><td>Multicolor</td><td><span class="tone" style="background:#ff5fa2;color:#fff">Bright</span></td><td class="num">738,717,448</td><td class="num">1,989</td><td class="vpd"><span class="bar" style="width:34.6%"></span><b>371,401</b></td></tr>
+<tr><td class="n">8</td><td class="song"><i style="background:#F7C548"></i>THIS IS FOR</td><td>TWICE</td><td>Jul 11, 2025</td><td>Friday</td><td>Full Album</td><td>2:11</td><td>Bold</td><td>Red</td><td><span class="tone" style="background:#cbbfc5;color:#3d2a35">Muted</span></td><td class="num">158,046,703</td><td class="num">526</td><td class="vpd"><span class="bar" style="width:28.0%"></span><b>300,469</b></td></tr>
+<tr><td class="n">9</td><td class="song"><i style="background:#9B6BDF"></i>Life Goes On</td><td>BTS</td><td>Nov 20, 2020</td><td>Friday</td><td>Full Album</td><td>3:26</td><td>Emotional</td><td>Multicolor</td><td><span class="tone" style="background:#cbbfc5;color:#3d2a35">Muted</span></td><td class="num">615,178,038</td><td class="num">2,220</td><td class="vpd"><span class="bar" style="width:25.8%"></span><b>277,107</b></td></tr>
+<tr><td class="n">10</td><td class="song"><i style="background:#39C5BB"></i>Supernova</td><td>aespa</td><td>May 13, 2024</td><td>Monday</td><td>Single</td><td>2:58</td><td>Futuristic</td><td>Blue</td><td><span class="tone" style="background:#ff5fa2;color:#fff">Bright</span></td><td class="num">262,276,214</td><td class="num">950</td><td class="vpd"><span class="bar" style="width:25.8%"></span><b>276,080</b></td></tr>
+<tr><td class="n">11</td><td class="song"><i style="background:#F7C548"></i>Strategy</td><td>TWICE</td><td>Dec 6, 2024</td><td>Friday</td><td>Mini Album</td><td>3:21</td><td>Bold</td><td>Pink</td><td><span class="tone" style="background:#ff5fa2;color:#fff">Bright</span></td><td class="num">186,090,394</td><td class="num">743</td><td class="vpd"><span class="bar" style="width:23.4%"></span><b>250,458</b></td></tr>
+<tr><td class="n">12</td><td class="song"><i style="background:#39C5BB"></i>Dirty Work</td><td>aespa</td><td>Jun 27, 2025</td><td>Friday</td><td>Single</td><td>3:00</td><td>Bold</td><td>Brown</td><td><span class="tone" style="background:#3d2a35;color:#fff">Dark</span></td><td class="num">102,616,172</td><td class="num">540</td><td class="vpd"><span class="bar" style="width:17.7%"></span><b>190,030</b></td></tr>
+<tr><td class="n">13</td><td class="song"><i style="background:#FF5FA2"></i>Do the Dance</td><td>ILLIT</td><td>Jun 16, 2025</td><td>Monday</td><td>Mini Album</td><td>3:08</td><td>Dreamy</td><td>Blue</td><td><span class="tone" style="background:#3d2a35;color:#fff">Dark</span></td><td class="num">93,775,626</td><td class="num">551</td><td class="vpd"><span class="bar" style="width:15.9%"></span><b>170,192</b></td></tr>
+<tr><td class="n">14</td><td class="song"><i style="background:#39C5BB"></i>Rich Man</td><td>aespa</td><td>Sep 5, 2025</td><td>Friday</td><td>Mini Album</td><td>3:17</td><td>Bold</td><td>Black</td><td><span class="tone" style="background:#3d2a35;color:#fff">Dark</span></td><td class="num">69,389,745</td><td class="num">470</td><td class="vpd"><span class="bar" style="width:13.8%"></span><b>147,638</b></td></tr>
+<tr><td class="n">15</td><td class="song"><i style="background:#FF5FA2"></i>NOT CUTE ANYMORE</td><td>ILLIT</td><td>Nov 24, 2025</td><td>Monday</td><td>Single</td><td>2:11</td><td>Cute</td><td>Multicolor</td><td><span class="tone" style="background:#ffd6ea;color:#b01e66">Pastel</span></td><td class="num">57,052,707</td><td class="num">390</td><td class="vpd"><span class="bar" style="width:13.6%"></span><b>146,289</b></td></tr>
+<tr><td class="n">16</td><td class="song"><i style="background:#9B6BDF"></i>Yet To Come</td><td>BTS</td><td>Jun 10, 2022</td><td>Friday</td><td>Full Album</td><td>3:13</td><td>Dreamy</td><td>White</td><td><span class="tone" style="background:#cbbfc5;color:#3d2a35">Muted</span></td><td class="num">233,455,380</td><td class="num">1,653</td><td class="vpd"><span class="bar" style="width:13.2%"></span><b>141,231</b></td></tr>
+<tr><td class="n">17</td><td class="song"><i style="background:#FF5FA2"></i>Cherish (My Love)</td><td>ILLIT</td><td>Oct 21, 2024</td><td>Monday</td><td>Mini Album</td><td>2:56</td><td>Cute</td><td>Pink</td><td><span class="tone" style="background:#cbbfc5;color:#3d2a35">Muted</span></td><td class="num">84,335,870</td><td class="num">789</td><td class="vpd"><span class="bar" style="width:10.0%"></span><b>106,890</b></td></tr>
+<tr><td class="n">18</td><td class="song"><i style="background:#F7C548"></i>SET ME FREE</td><td>TWICE</td><td>Mar 10, 2023</td><td>Friday</td><td>Mini Album</td><td>3:01</td><td>Bold</td><td>Multicolor</td><td><span class="tone" style="background:#3d2a35;color:#fff">Dark</span></td><td class="num">129,704,926</td><td class="num">1,380</td><td class="vpd"><span class="bar" style="width:8.8%"></span><b>93,989</b></td></tr>
+<tr><td class="n">19</td><td class="song"><i style="background:#F7C548"></i>ONE SPARK</td><td>TWICE</td><td>Feb 23, 2024</td><td>Friday</td><td>Mini Album</td><td>3:03</td><td>Emotional</td><td>Multicolor</td><td><span class="tone" style="background:#3d2a35;color:#fff">Dark</span></td><td class="num">75,396,383</td><td class="num">1,030</td><td class="vpd"><span class="bar" style="width:6.8%"></span><b>73,200</b></td></tr>
+<tr><td class="n">20</td><td class="song"><i style="background:#F7C548"></i>ME+YOU</td><td>TWICE</td><td>Oct 10, 2025</td><td>Friday</td><td>Single</td><td>2:54</td><td>Cute</td><td>Multicolor</td><td><span class="tone" style="background:#cbbfc5;color:#3d2a35">Muted</span></td><td class="num">11,978,818</td><td class="num">435</td><td class="vpd"><span class="bar" style="width:2.6%"></span><b>27,538</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="foot">
+    <span>Views per day = YouTube views ÷ days since release. The pivot tables are in the full workbook.</span>
+    <a class="btn" href="files/kpop-comeback-analysis.xlsx" download>⇩ Download the full workbook (.xlsx)</a>
+  </div>
+</main>
+</body>
+</html>
