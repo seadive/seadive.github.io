@@ -13,250 +13,348 @@
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://seadive.github.io/projects.html" />
 <meta property="og:title" content="What makes a K-pop comeback hit? ♡ $EADIVE" />
-<meta property="og:description" content="Bright, fun MVs earned about 2x the daily YouTube views of dark or muted ones across 20 recent K-pop title tracks." />
+<meta property="og:description" content="Bright, fun MVs get about 2x the daily YouTube views of dark or muted ones. A data project by $EADIVE." />
 <style>
   :root {
     --pink: #ff5fa2; --deep: #d63a86; --soft: #ffb3d6; --blush: #fff5fa; --blush2: #ffe3f0;
     --teal: #39c5bb; --teal2: #1fa89f; --mint: #b9f3ee; --butter: #ffe597;
-    --plum: #3d2a35; --mauve: #8a6f7d; --gray: #cbbfc5;
+    --plum: #3d2a35; --mauve: #8a6f7d; --gray: #cbbfc5; --chrome: #f3e9ef;
     --head: "Fredoka", "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
     --pix: "Silkscreen", "Courier New", monospace;
     --body: "Trebuchet MS", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body {
-    margin: 0; color: var(--plum); font: 17px/1.6 var(--body);
-    background:
-      radial-gradient(60% 40% at 15% 0%, #ffd9ea 0%, rgba(255,217,234,0) 70%),
-      radial-gradient(50% 35% at 100% 20%, #d9f7f3 0%, rgba(217,247,243,0) 70%),
-      linear-gradient(180deg, #fff0f6 0%, var(--blush) 40%, #fff 100%);
-    background-attachment: fixed;
-    min-height: 100vh;
-  }
+  body { margin: 0; color: var(--plum); font: 16.5px/1.65 var(--body); background: #fde4ee; min-height: 100vh; overflow-x: hidden; }
   a { color: var(--deep); text-underline-offset: 3px; }
-  a:hover { color: var(--pink); }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  a:hover { color: var(--teal2); }
 
-  /* top bar */
-  .bar { position: sticky; top: 0; z-index: 5; background: rgba(255,245,250,.85); backdrop-filter: blur(8px);
-    border-bottom: 2px dashed var(--soft); }
-  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; }
-  .bar a { font: 12px var(--pix); text-decoration: none; color: var(--deep); letter-spacing: .03em; }
-  .bar a:hover { color: var(--teal2); }
-  .logo { font-family: var(--head) !important; font-weight: 700; font-size: 18px !important; }
+  /* ---------- the same coquette background as the homepage ---------- */
+  #bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    background:
+      radial-gradient(90% 70% at 50% 30%, #fff6f9 0%, rgba(255,246,249,0) 70%),
+      linear-gradient(180deg, #fde3ec 0%, #fbd6e3 55%, #f6c4d6 100%); }
+  #bg .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .7; }
+  #bg .b1 { width: 36vmax; height: 36vmax; left: -12vmax; top: -6vh; background: #f9b9cf; }
+  #bg .b2 { width: 30vmax; height: 30vmax; right: -10vmax; top: 20vh; background: #c9f1ec; }
+  #bg .b3 { width: 26vmax; height: 26vmax; left: 30vw; bottom: -12vmax; background: #ffd3dc; }
+  #bg .pattern { position: absolute; inset: -200px 0 0 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23e98fb2' fill-opacity='0.55'%3E%3Cg transform='translate(40 45)'%3E%3Cpath d='M0 0 C-6 -10 -20 -12 -20 -2 C-20 8 -6 6 0 0Z M0 0 C6 -10 20 -12 20 -2 C20 8 6 6 0 0Z'/%3E%3Ccircle r='3.5'/%3E%3Cpath d='M-1 2 L-9 18 L-5 17 L-3 20Z M1 2 L9 18 L5 17 L3 20Z'/%3E%3C/g%3E%3Cpath transform='translate(130 120) scale(0.9)' d='M0 6 C-12 -4 -10 -14 -4 -14 C-1 -14 0 -11 0 -10 C0 -11 1 -14 4 -14 C10 -14 12 -4 0 6Z'/%3E%3Cpath transform='translate(135 35)' d='M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z' fill-opacity='0.45'/%3E%3Cpath transform='translate(45 140)' d='M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z' fill-opacity='0.4'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 180px 180px; opacity: .45; animation: floatUp 40s linear infinite; }
+  @keyframes floatUp { from { transform: translateY(0); } to { transform: translateY(-180px); } }
 
-  /* hero */
-  header.hero { padding: 56px 0 24px; text-align: center; }
-  .kicker { display: inline-block; font: 11px var(--pix); letter-spacing: .08em; color: #fff; background: var(--teal2);
-    padding: 4px 10px; border-radius: 999px; box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(31,168,159,.3); }
-  h1, h2, h3 { font-family: var(--head); font-weight: 700; line-height: 1.15; margin: 0; }
-  header.hero h1 { font-size: clamp(34px, 6vw, 54px); margin: 18px 0 10px; }
-  header.hero h1 em { font-style: normal; color: var(--pink); }
-  header.hero p { margin: 0 auto; max-width: 600px; color: var(--mauve); font-size: 18px; }
+  .lace { position: relative; z-index: 2; height: 22px;
+    background:
+      radial-gradient(circle at 13px 0, #fff8fb 11px, rgba(255,248,251,0) 12px) 0 0 / 26px 26px repeat-x,
+      radial-gradient(circle at 13px 4px, rgba(233,143,178,.35) 2px, rgba(0,0,0,0) 3px) 0 0 / 26px 26px repeat-x; }
 
-  /* project card */
-  .card { background: #fff; border: 2px solid var(--soft); border-radius: 22px; padding: 28px;
-    box-shadow: 0 0 0 5px var(--blush2), 0 14px 34px rgba(214,58,134,.12); margin: 28px 0; }
-  .card.feature { position: relative; overflow: hidden; }
-  .card.feature::before { content: "✦"; position: absolute; right: 22px; top: 14px; color: var(--teal); font-size: 22px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
-  .tags li { font: 10px var(--pix); letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; background: var(--blush2); color: var(--deep); }
-  .feature h2 { font-size: clamp(26px, 4.4vw, 36px); margin-bottom: 10px; }
-  .lead { font-size: 19px; margin: 0 0 20px; }
+  /* ---------- top strip ---------- */
+  .strip { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    height: 40px; padding: 0 14px; background: linear-gradient(90deg, #ff5fa2, #ff8fc4 45%, #39c5bb);
+    border-bottom: 2px solid #fff; box-shadow: 0 3px 0 rgba(214,58,134,.25); font: 11px var(--pix); letter-spacing: .04em; }
+  .strip a { color: #fff; text-decoration: none; text-shadow: 1px 1px 0 rgba(61,42,53,.35); white-space: nowrap; }
+  .strip a:hover { color: var(--butter); }
+  .strip .mq { flex: 1; overflow: hidden; color: #fff; opacity: .9; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .strip .mq span { display: inline-block; white-space: nowrap; animation: mq 22s linear infinite; padding-left: 100%; }
+  @keyframes mq { to { transform: translateX(-100%); } }
+
+  main { position: relative; z-index: 2; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 18px; }
+  .wide { max-width: 1250px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; text-align: center; padding: 46px 0 18px; }
+  .glossy { margin: 0; font: 700 clamp(46px, 10vw, 88px)/1 var(--head); letter-spacing: -.01em; color: var(--pink);
+    -webkit-text-stroke: 2px #fff; paint-order: stroke fill;
+    text-shadow: 0 3px 0 #c8b6c0, 0 5px 0 #a7909c, 0 8px 14px rgba(214,58,134,.35); }
+  .glossy .t { color: var(--teal); }
+  .glossy .h { display: inline-block; color: var(--teal); font-size: .7em; vertical-align: .18em; animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } }
+  .kao { margin: 12px 0 0; font: 15px var(--pix); color: var(--deep); letter-spacing: .04em; }
+  .intro { max-width: 560px; margin: 16px auto 0; font-size: 18px; }
+
+  /* stickers from the site's charms sheet (5 x 4 grid) */
+  .stk { position: absolute; width: var(--s, 64px); aspect-ratio: 1; background: url("charms.webp") no-repeat;
+    background-size: 500% 400%; filter: drop-shadow(0 6px 8px rgba(190,60,120,.25)); rotate: var(--r, 0deg);
+    animation: bob 4s ease-in-out infinite; animation-delay: var(--d, 0s); pointer-events: none; }
+  @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+  .stk.heart { background-position: 0 0; } .stk.teal { background-position: 50% 0; } .stk.bow { background-position: 75% 0; }
+  .stk.cd { background-position: 100% 0; } .stk.star { background-position: 0 33.333%; } .stk.spark { background-position: 25% 33.333%; }
+  .stk.mic { background-position: 100% 33.333%; } .stk.bfly { background-position: 75% 33.333%; }
+
+  /* ---------- windows (same chrome as the site's about.exe) ---------- */
+  .win { position: relative; margin: 30px 0; background: var(--chrome); border: 2px solid; border-color: #fff var(--mauve) var(--mauve) #fff;
+    box-shadow: 1px 1px 0 var(--plum), 7px 9px 0 rgba(255,95,162,.28); }
+  .win.alt { box-shadow: 1px 1px 0 var(--plum), 7px 9px 0 rgba(57,197,187,.3); }
+  .win > .bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 3px 4px 3px 8px; color: #fff;
+    font: 11px var(--pix); letter-spacing: .03em; background: linear-gradient(90deg, #ff5fa2, #39c5bb); }
+  .win.alt > .bar { background: linear-gradient(90deg, #39c5bb, #ff5fa2); }
+  .win > .bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .win > .bar b { font-weight: 400; display: flex; gap: 2px; }
+  .win > .bar b i { font-style: normal; width: 15px; height: 13px; display: grid; place-items: center; font-size: 9px; color: var(--plum);
+    background: var(--chrome); border: 1px solid; border-color: #fff var(--mauve) var(--mauve) #fff; }
+  .win .in { margin: 4px; padding: 22px 24px; background: #fff; border: 2px solid; border-color: var(--mauve) #fff #fff var(--mauve); }
+  .win h2 { margin: 0 0 10px; font: 700 26px/1.2 var(--head); color: var(--plum); }
+  .win h2 .p { color: var(--pink); }
+  .win p { margin: 0 0 12px; } .win p:last-child { margin-bottom: 0; }
+  .win .stk { z-index: 3; }
+
+  /* feature window */
+  .feature .in { padding: 26px 26px 24px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .chips li { font: 10px var(--pix); letter-spacing: .04em; padding: 3px 8px; color: var(--deep); background: var(--blush2);
+    border: 1px solid var(--soft); border-radius: 999px; }
+  .feature h2 { font-size: clamp(28px, 5vw, 40px); margin-bottom: 12px; }
+  .lead { font-size: 19px; margin: 0 0 20px !important; }
   .lead b { color: var(--pink); }
-
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 22px; }
-  .stat { background: var(--blush); border: 2px solid var(--blush2); border-radius: 16px; padding: 14px 12px; text-align: center; }
-  .stat b { display: block; font: 700 30px/1 var(--head); color: var(--pink); }
-  .stat.t b { color: var(--teal2); }
-  .stat span { display: block; margin-top: 6px; font-size: 13px; color: var(--mauve); line-height: 1.35; }
-
+  .stat { background: var(--blush); border: 2px dashed var(--soft); border-radius: 14px; padding: 14px 12px; text-align: center; }
+  .stat b { display: block; font: 700 32px/1 var(--head); color: var(--pink); }
+  .stat.t { border-color: var(--mint); background: #f2fcfb; } .stat.t b { color: var(--teal2); }
+  .stat span { display: block; margin-top: 6px; font-size: 13.5px; color: var(--mauve); line-height: 1.35; }
   .btns { display: flex; flex-wrap: wrap; gap: 10px; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; font: 700 15px var(--head); text-decoration: none;
-    padding: 11px 18px; border-radius: 999px; color: #fff; background: linear-gradient(180deg, #ff8fc4, var(--pink));
-    box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(255,95,162,.35); transition: transform .15s; }
-  .btn:hover { color: #fff; transform: translateY(-2px); }
-  .btn.alt { background: linear-gradient(180deg, #7fe3da, var(--teal2)); box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(31,168,159,.3); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font: 700 15px var(--head); text-decoration: none; padding: 10px 18px;
+    border-radius: 999px; color: #fff; background: linear-gradient(180deg, #ff9cc6, var(--pink)); border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--pink), 0 6px 14px rgba(255,95,162,.35); transition: transform .15s; }
+  .btn:hover { color: #fff; transform: translateY(-2px) rotate(-1deg); }
+  .btn.alt { background: linear-gradient(180deg, #7fe3da, var(--teal2)); box-shadow: 0 0 0 2px var(--teal2), 0 6px 14px rgba(31,168,159,.3); }
 
-  /* case study body */
-  section.cs { margin: 44px 0; }
-  section.cs h2 { font-size: 26px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
-  section.cs h2::before { content: "♡"; color: var(--pink); font-size: 20px; }
-  section.cs p { margin: 0 0 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+  .two .win { margin: 15px 0; display: flex; flex-direction: column; }
+  .two .win .in { flex: 1; }
 
-  /* tone chart (drawn with plain HTML so it needs no libraries) */
-  figure.chart { margin: 8px 0 0; background: #fff; border: 2px solid var(--blush2); border-radius: 18px; padding: 20px 22px 16px; }
-  figure.chart h3 { font-size: 18px; margin-bottom: 4px; }
-  figure.chart .sub { font-size: 13px; color: var(--mauve); margin: 0 0 16px; }
+  /* tone chart */
+  .chart { margin: 6px 0 26px; padding: 18px 20px 14px; background: var(--blush); border: 2px dashed var(--soft); border-radius: 14px; }
+  .chart h3 { margin: 0 0 2px; font: 700 19px var(--head); }
+  .chart .sub { margin: 0 0 22px !important; font-size: 13px; color: var(--mauve); }
   .rows { display: grid; gap: 10px; }
-  .row { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; font-size: 14px; }
+  .row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; font-size: 14px; }
   .row .lab { text-align: right; color: var(--mauve); }
   .track { position: relative; height: 28px; }
-  .fill { height: 100%; border-radius: 0 8px 8px 0; background: var(--gray); display: flex; align-items: center; justify-content: flex-end;
-    padding-right: 8px; font: 700 13px var(--head); color: #fff; min-width: 44px; }
-  .row.hi .fill { background: var(--pink); }
+  .fill { height: 100%; min-width: 46px; border-radius: 0 999px 999px 0; background: var(--gray); display: flex; align-items: center;
+    justify-content: flex-end; padding-right: 10px; font: 700 13px var(--head); color: #fff; }
+  .row.hi .fill { background: linear-gradient(180deg, #ff8fc4, var(--pink)); box-shadow: inset 0 2px 0 rgba(255,255,255,.45); }
   .row.hi .lab { color: var(--plum); font-weight: 700; }
-  .ref { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed var(--teal2); }
-  .ref span { position: absolute; left: 6px; top: -18px; white-space: nowrap; font-size: 11px; color: var(--teal2); }
-  figure.chart figcaption { margin-top: 14px; font-size: 12px; color: var(--mauve); }
+  .ref { position: absolute; top: -5px; bottom: -5px; border-left: 2px dashed var(--teal2); }
+  .ref span { position: absolute; right: 6px; top: -19px; white-space: nowrap; font-size: 11px; color: var(--teal2); }
+  .chart figcaption { margin-top: 12px; font: 9px var(--pix); color: var(--mauve); letter-spacing: .03em; }
 
-  ol.finds { padding-left: 0; list-style: none; counter-reset: f; margin: 0; }
-  ol.finds li { counter-increment: f; position: relative; padding: 0 0 0 46px; margin: 0 0 18px; }
-  ol.finds li::before { content: counter(f); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%;
-    display: grid; place-items: center; font: 700 15px var(--head); color: #fff; background: var(--teal2); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--mint); }
-  ol.finds b { color: var(--plum); }
+  ol.finds { margin: 0; padding: 0; list-style: none; counter-reset: f; }
+  ol.finds li { counter-increment: f; position: relative; padding-left: 46px; margin: 0 0 16px; }
+  ol.finds li::before { content: counter(f); position: absolute; left: 0; top: 1px; width: 30px; height: 30px; display: grid; place-items: center;
+    font: 700 15px var(--head); color: #fff; background: var(--teal); border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--teal2); }
+  ol.finds li:last-child { margin-bottom: 0; }
 
-  ul.cav { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 10px; }
-  ul.cav li { background: #fff; border-left: 4px solid var(--butter); border-radius: 10px; padding: 10px 14px; font-size: 15px; }
+  ul.list { margin: 0; padding: 0; list-style: none; }
+  ul.list li { position: relative; padding-left: 22px; margin: 0 0 9px; font-size: 15.5px; }
+  ul.list li::before { content: "♡"; position: absolute; left: 0; color: var(--pink); }
+  ul.list.t li::before { content: "✦"; color: var(--teal2); }
 
-  .table { width: 100%; border-collapse: collapse; font-size: 15px; background: #fff; border-radius: 14px; overflow: hidden; }
-  .table th { background: var(--pink); color: #fff; text-align: left; font: 700 14px var(--head); padding: 9px 12px; }
-  .table td { padding: 8px 12px; border-bottom: 1px solid var(--blush2); vertical-align: top; }
-  .table tr:nth-child(even) td { background: var(--blush); }
-  .table td:first-child { font-weight: 700; white-space: nowrap; }
+  /* dashboard: Tableau gets its desktop or phone layout depending on screen width (set by the script below) */
+  .dash .in { padding: 0; }
+  .dash .note { margin: 0; padding: 12px 16px; font-size: 14.5px; border-bottom: 1px dashed var(--soft); }
+  .embed iframe { display: block; width: 100%; height: 1450px; border: 0; background: #fff; }
+  .embed.phone iframe { height: 2450px; }
 
-  /* dashboard embed */
-  .embed { margin: 14px 0 0; border: 2px solid var(--soft); border-radius: 18px; overflow: hidden; background: #fff; }
-  .embed iframe { display: block; width: 100%; height: 1450px; border: 0; }
-  .wide { max-width: 1240px; }
+  /* 88x31 buttons */
+  .ring { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 34px 0 10px; }
+  .b88 { width: 88px; height: 31px; display: grid; place-items: center; text-align: center; font: 9px/1.1 var(--pix); color: #fff;
+    border: 2px solid; border-color: #fff var(--mauve) var(--mauve) #fff; text-decoration: none; overflow: hidden; }
+  .b88.a { background: linear-gradient(180deg, #ff9cc6, #ff5fa2); }
+  .b88.b { background: linear-gradient(180deg, #7fe3da, #1fa89f); }
+  .b88.c { background: linear-gradient(90deg, #ffb3d6, #d6c8ff, #b9f3ee, #fff6c9); color: #b01e66; }
+  .b88.d { background: #2a1624; color: #ff8fc4; }
+  footer { position: relative; z-index: 2; text-align: center; padding: 0 18px 50px; font: 10px var(--pix); color: var(--deep); letter-spacing: .04em; }
 
-  footer { text-align: center; padding: 40px 20px 60px; font: 11px var(--pix); color: var(--mauve); letter-spacing: .04em; }
-  footer a { color: var(--deep); }
-
-  @media (max-width: 640px) {
+  @media (max-width: 720px) {
     body { font-size: 16px; }
-    .card { padding: 20px; border-radius: 18px; }
+    .wrap { padding: 0 14px; }
+    .two { grid-template-columns: 1fr; }
     .stats { grid-template-columns: 1fr; }
-    .stat { display: flex; align-items: center; gap: 12px; text-align: left; }
-    .stat span { margin: 0; }
-    .embed iframe { height: 2450px; }
-    .row { grid-template-columns: 54px 1fr; }
-    .table td:first-child { white-space: normal; width: 42%; }
+    .stat { display: flex; align-items: center; gap: 14px; text-align: left; }
+    .stat b { min-width: 74px; } .stat span { margin: 0; }
+    .win .in { padding: 18px 16px; }
+    .feature .in { padding: 20px 16px; }
+    .hide-sm { display: none; }
+    .strip .mq { display: none; }
+    .win { box-shadow: 1px 1px 0 var(--plum), 4px 5px 0 rgba(255,95,162,.28); }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    #bg .pattern, .stk, .glossy .h, .strip .mq span { animation: none; }
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
 
-<nav class="bar">
-  <div class="wrap">
-    <a class="logo" href="./">♡ $EADIVE</a>
-    <a href="./">← back to my site</a>
-  </div>
+<div id="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="pattern"></div></div>
+
+<nav class="strip">
+  <a href="./">♡ $EADIVE</a>
+  <div class="mq" aria-hidden="true"><span>✦ projects.exe ✦ kpop ✦ data ✦ pink everything ✦ made by $eadive ✦ best viewed in ♡ pink ♡ ✦</span></div>
+  <a href="./">← back home</a>
 </nav>
+<div class="lace" aria-hidden="true"></div>
 
 <main>
   <header class="hero wrap">
-    <span class="kicker">✦ PROJECTS ✦</span>
-    <h1>things i <em>made</em> with data</h1>
-    <p>Small analytics projects about stuff I actually care about, built and styled from scratch.</p>
+    <span class="stk bow hide-sm" style="--s:78px; left:0; top:40px; --r:-14deg"></span>
+    <span class="stk teal hide-sm" style="--s:58px; right:20px; top:30px; --r:12deg; --d:-1.4s"></span>
+    <span class="stk spark hide-sm" style="--s:44px; right:6%; bottom:6px; --d:-2.2s"></span>
+    <span class="stk star hide-sm" style="--s:50px; left:9%; bottom:0; --r:10deg; --d:-.8s"></span>
+    <h1 class="glossy">my pr<span class="t">o</span>jects <span class="h">♥</span></h1>
+    <p class="kao">٩(◕‿◕｡)۶ ✧ data stuff ✧</p>
+    <p class="intro">Hai, I'm seadive! I'm into K-pop, pink everything and figuring out <i>why</i> things work. This is where I put the data projects I make about stuff I actually care about.</p>
   </header>
 
   <div class="wrap">
-    <article class="card feature" id="kpop">
-      <ul class="tags">
-        <li>EXCEL</li><li>PIVOTTABLES</li><li>OFFICE SCRIPTS</li><li>TABLEAU</li><li>DEC 2026</li>
-      </ul>
-      <h2>What makes a K-pop comeback hit?</h2>
-      <p class="lead"><b>Bright, fun music videos earned about twice the daily YouTube views</b> of dark or muted ones across 20 recent title tracks from BTS, ILLIT, aespa and TWICE. The pattern held even after removing the biggest outlier.</p>
-      <div class="stats">
-        <div class="stat"><b>~2x</b><span>daily views for bright MVs vs. dark or muted</span></div>
-        <div class="stat t"><b>20</b><span>official MVs from 4 groups, collected the same day</span></div>
-        <div class="stat"><b>1.07M</b><span>views per day for ILLIT's "It's Me," the top MV</span></div>
-      </div>
-      <div class="btns">
-        <a class="btn" href="#dashboard">See the dashboard ↓</a>
-        <a class="btn alt" href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">Open in Tableau ↗</a>
+    <article class="win feature" id="kpop">
+      <div class="bar"><span>♡ kpop_comeback_analysis.exe</span><b><i>_</i><i>□</i><i>×</i></b></div>
+      <div class="in">
+        <span class="stk mic hide-sm" style="--s:70px; right:-26px; top:-30px; --r:16deg"></span>
+        <ul class="chips"><li>EXCEL</li><li>PIVOTTABLES</li><li>OFFICE SCRIPTS</li><li>TABLEAU</li><li>DEC 2026</li></ul>
+        <h2>What makes a K-pop comeback <span class="p">hit?</span></h2>
+        <p class="lead">I tracked 20 recent title tracks from BTS, ILLIT, aespa and TWICE, and <b>bright, fun MVs got about 2x the daily YouTube views</b> of dark or muted ones. The pattern still held after I took out the biggest outlier.</p>
+        <div class="stats">
+          <div class="stat"><b>~2x</b><span>daily views for bright MVs vs. dark or muted ones</span></div>
+          <div class="stat t"><b>20</b><span>official MVs from 4 groups, all collected the same day</span></div>
+          <div class="stat"><b>1.07M</b><span>views per day for ILLIT's "It's Me," the #1 MV</span></div>
+        </div>
+        <div class="btns">
+          <a class="btn" href="#dashboard">♡ Play with the dashboard</a>
+          <a class="btn alt" href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">Open in Tableau ↗</a>
+        </div>
       </div>
     </article>
 
-    <section class="cs">
-      <h2>The question</h2>
-      <p>I wanted to know what makes a K-pop comeback perform well. I care about K-pop and about visual design, so I focused on what a music video looks like and feels like, not just who sings it.</p>
-      <p>I compared four groups across three generations: BTS and TWICE (veterans), aespa (4th generation) and ILLIT (the newest). That mix let me ask whether a group's age matters as much as its creative choices.</p>
-    </section>
-
-    <section class="cs">
-      <h2>Data and method</h2>
-      <p>I built a dataset of 20 songs: the 5 most recent Korean title tracks from each group, using only official music videos. I collected every view count on the same day, December 19, 2026, from each video's official YouTube page.</p>
-      <table class="table">
-        <tr><th>Column</th><th>What it holds</th></tr>
-        <tr><td>Group, Song, Release Date</td><td>Basic facts, checked against the official MV</td></tr>
-        <tr><td>Release Type</td><td>Single, Mini Album or Full Album</td></tr>
-        <tr><td>Song Length</td><td>Audio length from Spotify, not the MV length</td></tr>
-        <tr><td>Concept</td><td>One tag: Fun, Cute, Bold, Dreamy, Emotional or Futuristic</td></tr>
-        <tr><td>Main Color</td><td>The color that fills most of the YouTube thumbnail</td></tr>
-        <tr><td>Color Tone</td><td>Bright, Pastel, Muted or Dark</td></tr>
-        <tr><td>YouTube Views</td><td>Exact count from the video description</td></tr>
-        <tr><td>Views per Day</td><td>Views divided by days since release</td></tr>
-      </table>
-      <p style="margin-top:16px"><b>Why views per day:</b> BTS's songs span six years and ILLIT's only two, so raw views would reward older songs just for being older. Views per day puts every song on the same footing.</p>
-      <p><b>How I tagged visuals:</b> I used fixed lists so every song was judged the same way. I tagged color from the thumbnail because it's a single, repeatable image, and it's what viewers see before they click.</p>
-    </section>
-
-    <section class="cs">
-      <h2>Findings</h2>
-      <figure class="chart" aria-label="Average views per day by color tone">
-        <h3>Bright MVs get about 2x the daily views</h3>
-        <p class="sub">Average YouTube views per day by the MV's color tone</p>
-        <div class="rows">
-          <div class="row hi"><span class="lab">Bright</span><div class="track"><div class="fill" style="width:100%">505K</div><div class="ref" style="left:71.9%"><span>363K without "It's Me"</span></div></div></div>
-          <div class="row"><span class="lab">Dark</span><div class="track"><div class="fill" style="width:50.5%">255K</div></div></div>
-          <div class="row"><span class="lab">Muted</span><div class="track"><div class="fill" style="width:50.1%">253K</div></div></div>
-          <div class="row"><span class="lab">Pastel</span><div class="track"><div class="fill" style="width:28.9%">146K</div></div></div>
+    <div class="two">
+      <section class="win alt">
+        <div class="bar"><span>✦ the_question.txt</span><b><i>_</i><i>×</i></b></div>
+        <div class="in">
+          <h2>Why I made this</h2>
+          <p>I've been a K-pop fan forever and I'm obsessed with visual design, so I kept wondering: does the way an MV <i>looks</i> actually change how well it does? Not just who's in it, but the colors, the concept, the whole vibe.</p>
+          <p>I picked four groups across three generations: BTS and TWICE (the veterans), aespa (4th gen) and ILLIT (the babies). That way I could see if creative choices matter as much as how established a group is.</p>
         </div>
-        <figcaption>5 Bright, 8 Dark, 6 Muted and 1 Pastel MV · views collected Dec 19, 2026</figcaption>
-      </figure>
-      <ol class="finds" style="margin-top:26px">
-        <li><b>Bright visuals win.</b> Bright-toned MVs averaged about 505K views per day, roughly 2x dark (255K) or muted (253K) MVs. Without ILLIT's "It's Me," the bright average is still 363K, so one hit doesn't explain it.</li>
-        <li><b>Fun is the strongest concept.</b> Fun MVs averaged about 596K views per day, ahead of Futuristic (417K) and Emotional (339K). Cute (94K) and Dreamy (156K) came last.</li>
-        <li><b>The top MV isn't from BTS.</b> ILLIT's "It's Me" leads the dataset at about 1.07M views per day, ahead of BTS's "SWIM." I verified the count on the official upload.</li>
-        <li><b>BTS is the most consistent group.</b> BTS averaged about 402K views per day across all 5 songs. ILLIT was close at 377K, but drops to 203K without "It's Me," so its average rests on one viral hit.</li>
-        <li><b>Release day barely matters.</b> Friday releases averaged about 280K per day and Monday releases about 252K, close enough to call a tie.</li>
-      </ol>
+      </section>
+      <section class="win">
+        <div class="bar"><span>♡ how_i_did_it.xls</span><b><i>_</i><i>×</i></b></div>
+        <div class="in">
+          <h2>How I did it</h2>
+          <p>I built my own dataset: the 5 most recent Korean title tracks per group, official MVs only, with every view count collected on the same day (Dec 19, 2026).</p>
+          <p><b>Views per day, not total views.</b> BTS's songs go back six years and ILLIT's only two, so total views would just reward older songs. Dividing by days since release makes it fair.</p>
+          <p><b>Fixed tags.</b> Every MV got one concept and one color tone from set lists, and I tagged color from the YouTube thumbnail, since that's what you see before you click.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="win" id="findings">
+      <div class="bar"><span>✧ findings.exe</span><b><i>_</i><i>□</i><i>×</i></b></div>
+      <div class="in">
+        <span class="stk cd hide-sm" style="--s:66px; right:-24px; top:-26px; --d:-1s"></span>
+        <h2>What I found <span class="p">♡</span></h2>
+        <figure class="chart" aria-label="Average views per day by color tone">
+          <h3>Bright MVs get about 2x the daily views</h3>
+          <p class="sub">Average YouTube views per day, by the MV's color tone</p>
+          <div class="rows">
+            <div class="row hi"><span class="lab">Bright</span><div class="track"><div class="fill" style="width:100%">505K</div><div class="ref" style="left:71.9%"><span>363K without "It's Me"</span></div></div></div>
+            <div class="row"><span class="lab">Dark</span><div class="track"><div class="fill" style="width:50.5%">255K</div></div></div>
+            <div class="row"><span class="lab">Muted</span><div class="track"><div class="fill" style="width:50.1%">253K</div></div></div>
+            <div class="row"><span class="lab">Pastel</span><div class="track"><div class="fill" style="width:28.9%">146K</div></div></div>
+          </div>
+          <figcaption>5 bright · 8 dark · 6 muted · 1 pastel MV · views collected Dec 19, 2026</figcaption>
+        </figure>
+        <ol class="finds">
+          <li><b>Bright visuals win.</b> Bright MVs averaged about 505K views a day, roughly double dark (255K) and muted (253K) ones. Even without ILLIT's "It's Me," bright still averages 363K, so it isn't just one viral hit carrying it.</li>
+          <li><b>Fun is the strongest concept.</b> Fun MVs averaged about 596K a day, ahead of Futuristic (417K) and Emotional (339K). Cute (94K) and Dreamy (156K) came last, which honestly surprised me.</li>
+          <li><b>The #1 MV isn't from BTS.</b> ILLIT's "It's Me" leads everything at about 1.07M views a day, ahead of BTS's "SWIM." I double-checked the count on the official upload.</li>
+          <li><b>BTS is the most consistent.</b> BTS averaged about 402K a day across all 5 songs. ILLIT was close at 377K, but drops to 203K without "It's Me," so a lot of that is one massive hit.</li>
+          <li><b>Release day barely matters.</b> Friday releases averaged about 280K a day and Monday releases about 252K. Close enough to call it a tie.</li>
+        </ol>
+      </div>
     </section>
   </div>
 
   <div class="wrap wide">
-    <section class="cs" id="dashboard">
-      <h2>Interactive dashboard</h2>
-      <p>Filter by group to see how each one's songs stack up. Built in Tableau Public.</p>
-      <div class="embed">
-        <iframe title="K-Pop Comeback Analysis dashboard on Tableau Public" loading="lazy"
-          src="https://public.tableau.com/views/K-PopComebackAnalysis/Dashboard1?:embed=y&amp;:showVizHome=no&amp;:display_count=no&amp;:showAppBanner=false&amp;:toolbar=bottom"></iframe>
+    <section class="win alt dash" id="dashboard">
+      <div class="bar"><span>♡ dashboard.exe ── tableau public</span><b><i>_</i><i>□</i><i>×</i></b></div>
+      <div class="in">
+        <p class="note">Tap a group to filter everything, or hover a bar for the exact numbers. ✧ <a href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">Open it full screen ↗</a></p>
+        <div class="embed" id="embed">
+          <iframe title="K-Pop Comeback Analysis dashboard on Tableau Public" loading="lazy"></iframe>
+        </div>
       </div>
     </section>
   </div>
 
   <div class="wrap">
-    <section class="cs">
-      <h2>Caveats</h2>
-      <ul class="cav">
-        <li><b>Small sample.</b> 20 songs is enough to spot patterns, not to prove them. Some categories hold only 1 or 2 songs.</li>
-        <li><b>Newer songs have an edge.</b> Views pile up fastest right after release, so recent MVs get a boost in views per day.</li>
-        <li><b>Categories overlap with groups.</b> All 3 Futuristic MVs are aespa's, so "Futuristic does well" may really mean "aespa does well."</li>
-        <li><b>Tags are my judgment.</b> Concept and color are subjective. Fixed lists and one thumbnail rule keep them consistent.</li>
-        <li><b>One platform.</b> I only measured YouTube MV views. Spotify streams could tell a different story.</li>
-      </ul>
+    <div class="two">
+      <section class="win">
+        <div class="bar"><span>✦ keeping_it_real.txt</span><b><i>_</i><i>×</i></b></div>
+        <div class="in">
+          <h2>Things to keep in mind</h2>
+          <ul class="list">
+            <li><b>It's a small sample.</b> 20 songs can show patterns, not prove them. Some groups, like Pastel, have just 1 song.</li>
+            <li><b>Newer songs get a boost.</b> Views pile up fastest right after release.</li>
+            <li><b>Some categories overlap with groups.</b> All 3 Futuristic MVs are aespa's, so that might really be an aespa effect.</li>
+            <li><b>The tags are my judgment.</b> Fixed lists keep them consistent, but someone else might tag a few differently.</li>
+            <li><b>It's YouTube only.</b> Spotify streams could tell a different story.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="win alt">
+        <div class="bar"><span>♡ tools_and_vibes.exe</span><b><i>_</i><i>×</i></b></div>
+        <div class="in">
+          <h2>Tools &amp; design</h2>
+          <ul class="list t">
+            <li><b>Excel for the web:</b> formulas for release day, days since release and views per day</li>
+            <li><b>PivotTables:</b> one for each comparison (concept, tone, color, group, day)</li>
+            <li><b>Office Scripts:</b> to automate the styling and charts</li>
+            <li><b>Tableau Public:</b> to turn it into an interactive dashboard</li>
+          </ul>
+          <p style="margin-top:12px">I styled everything to match this site, with hot pink for the main story, teal for highlights and blush everywhere, so the whole project feels like <i>me</i>.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="win" id="next">
+      <div class="bar"><span>✧ whats_next.txt</span><b><i>_</i><i>×</i></b></div>
+      <div class="in">
+        <span class="stk bfly hide-sm" style="--s:58px; right:-20px; top:-24px; --r:14deg; --d:-2s"></span>
+        <h2>What's next</h2>
+        <p>Next, I want to add more songs and groups to see if "bright wins" holds up at a bigger scale. I also want to dig into <i>why</i> "It's Me" blew up (dance challenges? TikTok? both?). More projects coming soon ♡</p>
+      </div>
     </section>
 
-    <section class="cs">
-      <h2>Tools and design</h2>
-      <p>I built the dataset in Excel for the web, with formulas for release day, days since release and views per day, PivotTables for each comparison, and Office Scripts to automate the styling. Then I rebuilt the story as an interactive Tableau dashboard.</p>
-      <p>Everything is themed to match this site: hot pink for the main story, teal for highlights and soft blush backgrounds, so the whole project feels like one visual brand.</p>
-    </section>
-
-    <section class="cs">
-      <h2>What's next</h2>
-      <p>Add more songs and groups to test whether "bright wins" holds at a larger scale, and look into why "It's Me" went viral (dance challenges? social media trends?).</p>
-    </section>
+    <div class="ring">
+      <a class="b88 a" href="./">♡ $EADIVE ♡<br>home</a>
+      <a class="b88 b" href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">TABLEAU<br>✦ viz ✦</a>
+      <span class="b88 c">MADE W/<br>EXCEL</span>
+      <span class="b88 d">kpop + data</span>
+    </div>
   </div>
 </main>
 
-<footer>
-  made with ♡ by $EADIVE · <a href="./">back to the main site</a>
-</footer>
+<footer>made with ♡ by $EADIVE · <a href="./">back to the main site</a></footer>
+
+<script>
+/* Load the Tableau dashboard with the layout that fits the screen:
+   its Phone layout (one tall column) on narrow screens, the desktop one otherwise. */
+(function () {
+  var box = document.getElementById('embed');
+  var frame = box.querySelector('iframe');
+  var base = 'https://public.tableau.com/views/K-PopComebackAnalysis/Dashboard1?:embed=y&:showVizHome=no&:display_count=no&:showAppBanner=false&:toolbar=no&:tabs=no';
+  var current = '';
+  function load() {
+    var device = box.clientWidth < 760 ? 'phone' : 'desktop';
+    if (device === current) return;
+    current = device;
+    box.classList.toggle('phone', device === 'phone');
+    frame.src = base + '&:device=' + device;
+  }
+  load();
+  var t;
+  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(load, 300); });
+})();
+</script>
 
 </body>
 </html>
