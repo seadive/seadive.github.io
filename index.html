@@ -7824,24 +7824,24 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ring.querySelector('.rmood').innerHTML = `seadive's mood: <b></b>`;
     ring.querySelector('.rmood b').textContent = mood ? `${mood} (${name})` : name;
   }
-  let sent = store.get('seadiveRingHearts', 0);
+  let sent = store.get('seadiveRingHearts2', 0);
   // Every heart also goes to a shared counter (the same free abacus service as the visitor count),
   // so seadive really receives them: the ring shows everyone's total.
   const HEARTS = 'https://abacus.jasoncameron.dev';
-  let heartTotal = store.get('seadiveHeartTotal', 0);
+  let heartTotal = store.get('seadiveHeartTotal2', 0);
   const paintSent = () => {
     const el = ring.querySelector('.rsent');
     el.innerHTML = '';
     if (heartTotal) { const b = document.createElement('b'); b.textContent = `${heartTotal.toLocaleString()} ♡ received`; el.append(b); }
     if (sent) el.append(document.createTextNode(`${heartTotal ? ' · ' : ''}you've sent ${sent}`));
   };
-  const heartCall = (op) => fetch(`${HEARTS}/${op}/seadive.github.io/ring-hearts`, { cache: 'no-store' })
+  const heartCall = (op) => fetch(`${HEARTS}/${op}/seadive.github.io/ring-hearts-2`, { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : null))
-    .then((j) => { if (j && typeof j.value === 'number') { heartTotal = op === 'hit' ? Math.max(j.value, heartTotal) : j.value; store.set('seadiveHeartTotal', heartTotal); paintSent(); } })
+    .then((j) => { if (j && typeof j.value === 'number') { heartTotal = op === 'hit' ? Math.max(j.value, heartTotal) : j.value; store.set('seadiveHeartTotal2', heartTotal); paintSent(); } })
     .catch(() => {});
   heartCall('get');
   ring.querySelector('.ring').addEventListener('click', (e) => {
-    sent++; store.set('seadiveRingHearts', sent);
+    sent++; store.set('seadiveRingHearts2', sent);
     heartTotal++; paintSent(); heartCall('hit');
     blip(1319, .12, 'sine', .06); blip(1760, .16, 'sine', .05, .08);
     bubble(e.currentTarget, pick(['♡ sent!', 'mwah ♡', 'seadive felt that ♡', '♡♡♡']));
