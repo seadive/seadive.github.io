@@ -3713,7 +3713,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     <a class="ico tap" data-act="web" style="--d:-.8s" target="_blank" rel="noopener" title="open my playlist on YouTube"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="-48.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>WEB.m3u</span></a>
     <div class="ico tap" data-act="secret" style="--d:-1.6s" title="secret.txt"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="-96.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>secret.txt</span></div>
     <div class="ico tap" data-act="bin" style="--d:-2.4s" title="recycle bin"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="-144.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>recycle bin</span></div>
-    <a class="ico tap" href="projects.html" style="--d:-3.2s" title="my data projects"><svg viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="32" rx="5" fill="#fff" stroke="#ff5fa2" stroke-width="2.4"/><rect x="5" y="9" width="38" height="7" rx="3" fill="#ffb3d6"/><rect x="11" y="28" width="6" height="8" rx="1.5" fill="#cbbfc5"/><rect x="21" y="23" width="6" height="13" rx="1.5" fill="#39C5BB"/><rect x="31" y="19" width="6" height="17" rx="1.5" fill="#ff5fa2"/><path d="M39 4 l1.3 3.7 3.7 1.3 -3.7 1.3 -1.3 3.7 -1.3 -3.7 -3.7 -1.3 3.7 -1.3z" fill="#ffe597" stroke="#fff" stroke-width=".8"/></svg><span>projects</span></a>
+    <a class="ico tap" href="projects.html" style="--d:-3.2s" title="my data projects"><svg viewBox="0 0 48 48" aria-hidden="true" style="overflow:hidden">
+      <defs>
+        <filter id="projectRose" color-interpolation-filters="sRGB"><feColorMatrix values="-.34 1.12 0 0 .17  .86 .14 0 0 0  0 0 .78 0 .04  0 0 0 1 0"/></filter>
+        <clipPath id="projectPocket"><path d="M3 24Q4 22 10 23L19 25Q24 26 30 25L40 23Q45 22 46 24V47H3Z"/></clipPath>
+      </defs>
+      <image href="desktop.webp" x="-48" y="-144" width="192" height="192" filter="url(#projectRose)"/>
+      <svg x="6" y="-1" width="36" height="31" viewBox="0 0 48 48" preserveAspectRatio="none" overflow="hidden"><image href="desktop.webp" x="-96" y="-144" width="192" height="192"/></svg>
+      <image href="desktop.webp" x="-48" y="-144" width="192" height="192" clip-path="url(#projectPocket)" filter="url(#projectRose)"/>
+      <svg x="15" y="24" width="18" height="18" viewBox="0 0 1 1" overflow="hidden"><image href="charms.webp" x="-2" y="0" width="5" height="4" preserveAspectRatio="none"/></svg>
+    </svg><span>projects</span></a>
   </div>
 
   <!-- virtual pet -->
