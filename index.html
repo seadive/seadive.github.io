@@ -1467,10 +1467,12 @@ vape.add(hitBox);
 const LIPGLOSS = true;
 const LG = {
   // timeline of one tap, in seconds
-  timing: { unscrew: 0.7, pull: 0.5, hold: 1.1, push: 0.42, screw: 0.6 },
+  timing: { unscrew: 0.7, pull: 0.95, hold: 1.1, push: 0.8, screw: 0.6 },
   turns: 2.25,          // how many times the cap turns while unscrewing
   threadLift: 0.07,     // how far the cap climbs while it unscrews
-  pullLift: 0.86,       // how far the wand comes out after that
+  pullLift: 1.3,        // how far the wand comes up out of the tube
+  side: 0.62,           // then it moves over to the side...
+  drop: 1.1,            // ...and comes down next to the tube       // how far the wand comes out after that
   colors: {
     gloss: '#ff3d8b',   // the gloss inside (seen through the clear bottom)
     bottle: '#fff2f8',  // faint tint of the clear plastic
@@ -1485,6 +1487,8 @@ const lip = (() => {
   g.name = 'lipgloss';
   g.scale.setScalar(0.86);   // overall size on screen
   const R = 0.225;                                  // tube radius
+  const SH = 0.36;                                  // height of the clear tube's shoulder (tube is taller than the cap)
+  const WL = SH + 0.07;                             // extra wand length so it still reaches the gloss
   const lathe = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
   // round off a corner: points along a quarter circle
   const arc = (cx, cy, r, a0, a1, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
@@ -1494,11 +1498,11 @@ const lip = (() => {
     color: LG.colors.bottle, roughness: 0.06, metalness: 0, transparent: true, opacity: LG.bottleOpacity,
     clearcoat: 1, clearcoatRoughness: 0.04, ior: 1.5, specularIntensity: 1, envMapIntensity: 1.6, depthWrite: false,
   });
-  const bottle = new THREE.Mesh(lathe([[0, -0.9], ...arc(R - 0.05, -0.85, 0.05, -Math.PI / 2, 0), [R, -0.1], ...arc(R - 0.03, -0.1, 0.03, 0, Math.PI / 2, 4), [0.145, -0.07]]), bottleMat);
+  const bottle = new THREE.Mesh(lathe([[0, -0.9], ...arc(R - 0.05, -0.85, 0.05, -Math.PI / 2, 0), [R, SH - 0.03], ...arc(R - 0.03, SH - 0.03, 0.03, 0, Math.PI / 2, 4), [0.145, SH]]), bottleMat);
   bottle.renderOrder = 3;
   g.add(bottle);
   // inner wall, so the plastic reads as thick (and the gloss sits inside it)
-  const inner = new THREE.Mesh(lathe([[0, -0.79], ...arc(0.15, -0.76, 0.03, -Math.PI / 2, 0), [0.18, -0.1], [0.145, -0.08]]),
+  const inner = new THREE.Mesh(lathe([[0, -0.79], ...arc(0.15, -0.76, 0.03, -Math.PI / 2, 0), [0.18, SH - 0.03], [0.145, SH - 0.01]]),
     new THREE.MeshPhysicalMaterial({ color: LG.colors.bottle, roughness: 0.1, transparent: true, opacity: 0.12, side: THREE.BackSide, depthWrite: false }));
   inner.renderOrder = 2;
   g.add(inner);
@@ -1515,18 +1519,18 @@ const lip = (() => {
     sheen: 0.6, sheenColor: 0xffffff, sheenRoughness: 0.3,
     emissive: 0xffffff, emissiveMap: glitter, emissiveIntensity: 0.3,
   });
-  const gloss = new THREE.Mesh(lathe([[0, -0.775], ...arc(0.145, -0.745, 0.03, -Math.PI / 2, 0), [0.175, -0.27], [0.12, -0.255], [0, -0.265]]), glossMat);
+  const gloss = new THREE.Mesh(lathe([[0, -0.775], ...arc(0.145, -0.745, 0.03, -Math.PI / 2, 0), [0.175, SH - 0.2], [0.12, SH - 0.185], [0, SH - 0.195]]), glossMat);
   g.add(gloss);
 
   // --- frosted neck with screw threads (hidden under the cap until it opens)
   const neckMat = new THREE.MeshPhysicalMaterial({ color: LG.colors.neck, roughness: 0.35, transparent: true, opacity: 0.85, clearcoat: 0.5 });
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.14, 0.14, 40, 1, true), neckMat);
-  neck.position.y = -0.005; g.add(neck);
+  neck.position.y = SH + 0.065; g.add(neck);
   const lipRing = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.016, 10, 40), neckMat);   // the wiper at the opening
-  lipRing.rotation.x = Math.PI / 2; lipRing.position.y = 0.064; g.add(lipRing);
+  lipRing.rotation.x = Math.PI / 2; lipRing.position.y = SH + 0.134; g.add(lipRing);
   for (let i = 0; i < 3; i++) {
     const th = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.007, 6, 40), neckMat);
-    th.rotation.x = Math.PI / 2 + 0.06; th.position.y = -0.045 + i * 0.035; g.add(th);
+    th.rotation.x = Math.PI / 2 + 0.06; th.position.y = SH + 0.025 + i * 0.035; g.add(th);
   }
 
   // --- the cap + wand: everything that turns and pulls out together
@@ -1536,7 +1540,7 @@ const lip = (() => {
     clearcoat: 1, clearcoatRoughness: 0.06, sheen: 0.5, sheenColor: 0xffffff, sheenRoughness: 0.4,
     iridescence: 0.35, iridescenceIOR: 1.3,             // a little pearly shimmer
   });
-  const CAP_TOP = 0.85, CAP_BOT = -0.065;
+  const CAP_TOP = 0.85, CAP_BOT = SH + 0.005;
   const cap = new THREE.Mesh(lathe([[0, CAP_BOT + 0.03], [R - 0.004, CAP_BOT + 0.03], [R, CAP_TOP - 0.06], ...arc(R - 0.06, CAP_TOP - 0.06, 0.06, 0, Math.PI / 2, 8), [0, CAP_TOP]]), capMat);
   capG.add(cap);
   const bandMat = new THREE.MeshStandardMaterial({ color: LG.colors.band, metalness: 0.95, roughness: 0.16 });
@@ -1553,25 +1557,25 @@ const lip = (() => {
   heartGeo.center();
   const heart = new THREE.Mesh(heartGeo, new THREE.MeshStandardMaterial({ color: 0xf6f2ff, metalness: 1, roughness: 0.14 }));
   heart.scale.setScalar(0.12);
-  heart.position.set(0, 0.42, R + 0.012);
+  heart.position.set(0, (CAP_BOT + CAP_TOP) / 2 + 0.02, R + 0.012);
   heart.userData.pressAxis = new THREE.Vector3(0, 0, -1);
   capG.add(heart);
   // the wand: a thin stem with a doe-foot applicator, coated in gloss at the bottom
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.56, 14),
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.56 + WL, 14),
     new THREE.MeshPhysicalMaterial({ color: 0xfff7fb, roughness: 0.2, clearcoat: 1 }));
-  stem.position.y = CAP_BOT - 0.28; capG.add(stem);
+  stem.position.y = CAP_BOT - 0.28 - WL / 2; capG.add(stem);
   const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.2, 14), glossMat);
-  coat.position.y = CAP_BOT - 0.52; capG.add(coat);
+  coat.position.y = CAP_BOT - 0.52 - WL; capG.add(coat);
   const footGeo = new THREE.SphereGeometry(1, 24, 16);
   footGeo.scale(0.05, 0.12, 0.026);
   const foot = new THREE.Mesh(footGeo, new THREE.MeshPhysicalMaterial({ color: LG.colors.applicator, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.8, sheenColor: 0xffd0e4 }));
   foot.rotation.x = 0.35;   // slanted doe-foot tip
-  foot.position.y = CAP_BOT - 0.61; capG.add(foot);
+  foot.position.y = CAP_BOT - 0.61 - WL; capG.add(foot);
   // a glossy drip that hangs off the applicator while it's out
   const drip = new THREE.Mesh(new THREE.SphereGeometry(0.02, 14, 10), glossMat);
-  drip.position.set(0.01, CAP_BOT - 0.74, 0.004); drip.scale.setScalar(0.001); capG.add(drip);
-  const TIP = CAP_BOT - 0.73;   // lowest point of the wand, in cap space
-  const RIM = 0.064;            // top of the neck
+  drip.position.set(0.01, CAP_BOT - 0.74 - WL, 0.004); drip.scale.setScalar(0.001); capG.add(drip);
+  const TIP = CAP_BOT - 0.73 - WL;   // lowest point of the wand, in cap space
+  const RIM = SH + 0.134;           // top of the neck
 
   // --- one tap's timeline
   const T = LG.timing, total = T.unscrew + T.pull + T.hold + T.push + T.screw;
@@ -1580,32 +1584,39 @@ const lip = (() => {
   const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
   let fired = {}, wasOut = false;
   return {
-    group: g, capMat, heart, duration: total,
+    group: g, capMat, heart, duration: total, high: 0,
     begin() { fired = {}; wasOut = false; },
     // t: seconds since the tap. Returns how much the tube is "presented" (0..1); done when t >= duration
     update(t) {
-      let rot = 0, lift = 0;
+      let rot = 0, lift = 0, side = 0, tilt = 0;
       const t1 = T.unscrew, t2 = t1 + T.pull, t3 = t2 + T.hold, t4 = t3 + T.push;
+      // the wand's path once it's unscrewed: straight up out of the tube, over to the side, then down beside it
+      const path = (u) => {
+        lift = LG.threadLift + LG.pullLift * ease(clamp01(u / 0.5));
+        const b = ease(clamp01((u - 0.4) / 0.35)), c = ease(clamp01((u - 0.6) / 0.4));
+        side = LG.side * b; lift -= LG.drop * c; tilt = -0.1 * Math.sin(b * Math.PI);
+      };
       if (t < t1) {                                     // unscrew
         const u = ease(clamp01(t / t1));
         rot = u * LG.turns * Math.PI * 2; lift = u * LG.threadLift;
         if (!fired.twist) { fired.twist = 1; lgTwist(T.unscrew, false); }
       } else if (t < t2) {                              // pull the wand out
-        rot = LG.turns * Math.PI * 2; lift = LG.threadLift + LG.pullLift * easeOutBack(clamp01((t - t1) / T.pull));
-      } else if (t < t3) {                              // hold it up, a tiny wiggle
-        rot = LG.turns * Math.PI * 2 + Math.sin((t - t2) * 5) * 0.05;
-        lift = LG.threadLift + LG.pullLift + Math.sin((t - t2) * 3.2) * 0.012;
-      } else if (t < t4) {                              // push it back in
-        rot = LG.turns * Math.PI * 2; lift = LG.threadLift + LG.pullLift * (1 - ease(clamp01((t - t3) / T.push)));
+        rot = LG.turns * Math.PI * 2; path(clamp01((t - t1) / T.pull));
+      } else if (t < t3) {                              // hold it next to the tube, a tiny wiggle
+        rot = LG.turns * Math.PI * 2; path(1);
+        tilt = Math.sin((t - t2) * 4) * 0.04; lift += Math.sin((t - t2) * 3.2) * 0.012;
+      } else if (t < t4) {                              // back over and into the tube
+        rot = LG.turns * Math.PI * 2; path(1 - clamp01((t - t3) / T.push));
       } else {                                          // screw it shut
         const u = ease(clamp01((t - t4) / T.screw));
         rot = (1 - u) * LG.turns * Math.PI * 2; lift = (1 - u) * LG.threadLift;
         if (!fired.close) { fired.close = 1; lgTwist(T.screw, true); }
       }
-      capG.rotation.y = rot;
-      capG.position.y = lift;
+      capG.rotation.set(0, rot, tilt);
+      capG.position.set(side, lift, 0);
+      this.high = Math.max(0, lift - LG.threadLift) / LG.pullLift;   // 0..1, how high the wand is right now
       // the "pop" plays the moment the applicator clears the neck, the squish when it goes back in
-      const out = TIP + lift > RIM + 0.02;
+      const out = TIP + lift > RIM + 0.02 || side > 0.3;
       if (out && !wasOut && !fired.pop) { fired.pop = 1; lgPop(); }
       if (!out && wasOut && !fired.squish) { fired.squish = 1; lgSquish(); }
       wasOut = out;
@@ -2795,9 +2806,8 @@ function tick(dt) {
   vape.position.y += Math.sin(k * Math.PI) * 0.15;
   if (LIPGLOSS && present > 0) {
     const pe = easeInOut(present);
-    vape.position.y -= 0.42 * pe;        // dip down so the wand has room above
-    vape.position.z += 0.1 * pe;        // and come a little closer
-    idleRot.x -= 0.12 * pe; idleRot.y += 0.3 * pe; idleRot.z -= 0.22 * pe;   // lean so the wand comes out on a slant
+    vape.position.y -= 0.12 * pe + 0.5 * lip.high;   // dip while the wand is up high, so it stays on screen
+    idleRot.y += 0.32 * pe;              // turn to face you
   }
   qIdle.setFromEuler(idleRot);
   qHold.setFromEuler(holdRot);
