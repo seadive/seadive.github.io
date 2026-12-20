@@ -7825,9 +7825,24 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ring.querySelector('.rmood b').textContent = mood ? `${mood} (${name})` : name;
   }
   let sent = store.get('seadiveRingHearts', 0);
-  const paintSent = () => { ring.querySelector('.rsent').textContent = sent ? `you've sent ${sent} ♡` : ''; };
+  // Every heart also goes to a shared counter (the same free abacus service as the visitor count),
+  // so seadive really receives them: the ring shows everyone's total.
+  const HEARTS = 'https://abacus.jasoncameron.dev';
+  let heartTotal = store.get('seadiveHeartTotal', 0);
+  const paintSent = () => {
+    const el = ring.querySelector('.rsent');
+    el.innerHTML = '';
+    if (heartTotal) { const b = document.createElement('b'); b.textContent = `${heartTotal.toLocaleString()} ♡ received`; el.append(b); }
+    if (sent) el.append(document.createTextNode(`${heartTotal ? ' · ' : ''}you've sent ${sent}`));
+  };
+  const heartCall = (op) => fetch(`${HEARTS}/${op}/seadive.github.io/ring-hearts`, { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => { if (j && typeof j.value === 'number') { heartTotal = op === 'hit' ? Math.max(j.value, heartTotal) : j.value; store.set('seadiveHeartTotal', heartTotal); paintSent(); } })
+    .catch(() => {});
+  heartCall('get');
   ring.querySelector('.ring').addEventListener('click', (e) => {
-    sent++; store.set('seadiveRingHearts', sent); paintSent();
+    sent++; store.set('seadiveRingHearts', sent);
+    heartTotal++; paintSent(); heartCall('hit');
     blip(1319, .12, 'sine', .06); blip(1760, .16, 'sine', .05, .08);
     bubble(e.currentTarget, pick(['♡ sent!', 'mwah ♡', 'seadive felt that ♡', '♡♡♡']));
     found('ring');
