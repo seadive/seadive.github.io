@@ -7042,12 +7042,19 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
       </defs>
       <ellipse cx="110" cy="294" rx="42" ry="4" fill="#b4386f" opacity=".15"/>
+      <g transform="translate(2.42 6.6) scale(.978)">
       <g transform="translate(110 65) scale(.46) translate(${-neck} ${-row})"><g clip-path="url(#dmSuit)">${sheet}</g></g>
+      <path d="M105.2 63V71Q110 73 114.8 71V63Z" fill="#fbd6c7"/>
+      <path d="M105.2 64V71M114.8 64V71" stroke="#573d48" stroke-width=".65"/>
+      <g transform="translate(0 -7)">
       <g transform="translate(110 76) scale(.247) translate(-263 -315)">
         <g clip-path="url(#dmHead)">${d.hair === 'black' ? sheet : `<g filter="url(#dmTint)">${sheet}</g><g clip-path="url(#dmSkinCut)">${sheet}</g>`}</g>
         ${FACE[d.face]}
       </g>
-      ${hat}${prop}
+        ${hat}
+      </g>
+      ${prop}
+      </g>
     </svg>`;
   }
   const dctl = $('#p3dress .dctl');
