@@ -6997,6 +6997,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <radialGradient id="seaNight" cx="80%" cy="40%" r="80%"><stop stop-color="#863464" stop-opacity=".09"/><stop offset="1" stop-color="#130943" stop-opacity=".22"/></radialGradient>
 </defs>
 <image href="idol-room.webp" width="1672" height="941"/>
+<image class="rm-miku" data-src="miku-dance.webp" x="335" y="425" width="392" height="440" pointer-events="none" aria-hidden="true"/>  <!-- dancing Miku next to the bed (loads when the room gets close) -->
 <g pointer-events="none">
  <rect class="sky-night" width="1672" height="941" fill="url(#seaNight)"/>
  <circle class="lampglow" cx="1245" cy="475" r="182" opacity=".34" fill="url(#seaGlow)"/>
@@ -7033,6 +7034,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 <g class="hot" role="button" data-k="bed" aria-label="Nap"><title>Nap</title><path class="target" d="M0 573H239L275 615H484V925H0Z"/></g>
 <g class="hot" role="button" data-k="puffy" aria-label="Play with Puffy"><title>Play with Puffy</title><path class="target" d="M1580 502H1669V603H1580Z"/></g>
 </svg>
+<script>
+  // the dancing Miku GIF only downloads once you scroll near the room
+  (function () {
+    var img = document.querySelector('#room .rm-miku'); if (!img) return;
+    var load = function () { img.setAttribute('href', img.getAttribute('data-src')); };
+    if (!('IntersectionObserver' in window)) return load();
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { load(); io.disconnect(); } }, { rootMargin: '800px 0px' });
+    io.observe(document.getElementById('room'));
+  })();
+</script>
     </div>
 
     <h2>♡ play corner ♡</h2>
