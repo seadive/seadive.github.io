@@ -6997,7 +6997,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
  <radialGradient id="seaNight" cx="80%" cy="40%" r="80%"><stop stop-color="#863464" stop-opacity=".09"/><stop offset="1" stop-color="#130943" stop-opacity=".22"/></radialGradient>
 </defs>
 <image href="idol-room.webp" width="1672" height="941"/>
-<image class="rm-miku" data-src="miku-dance.webp" x="335" y="425" width="392" height="440" pointer-events="none" aria-hidden="true"/>  <!-- dancing Miku next to the bed (loads when the room gets close) -->
+<image class="rm-miku" data-src="miku-dance.webp?v=2" x="335" y="425" width="392" height="440" pointer-events="none" aria-hidden="true"/>  <!-- dancing Miku next to the bed (loads when the room gets close) -->
 <g pointer-events="none">
  <rect class="sky-night" width="1672" height="941" fill="url(#seaNight)"/>
  <circle class="lampglow" cx="1245" cy="475" r="182" opacity=".34" fill="url(#seaGlow)"/>
@@ -7561,6 +7561,26 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
   }
   const chime = () => [1047, 1319, 1568, 2093].forEach((f, i) => blip(f, 0.18, 'triangle', 0.05, i * 0.07));
+  // a little synthesized kitty "mrrr-eow": the pitch rises then falls, and the mouth (filter) opens then closes
+  function meow() {
+    if (!soundOn()) return;
+    const c = ac(), t = c.currentTime + 0.01, d = 0.5 + Math.random() * 0.25, p = 0.9 + Math.random() * 0.25;
+    const o = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(520 * p, t);
+    o.frequency.linearRampToValueAtTime(820 * p, t + d * 0.35);
+    o.frequency.linearRampToValueAtTime(760 * p, t + d * 0.6);
+    o.frequency.exponentialRampToValueAtTime(430 * p, t + d);
+    vib.frequency.value = 7; vg.gain.value = 9; vib.connect(vg).connect(o.frequency);   // slight warble
+    const f1 = c.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 4;            // the "m" opening into "eow"
+    f1.frequency.setValueAtTime(500, t); f1.frequency.linearRampToValueAtTime(1700, t + d * 0.4); f1.frequency.linearRampToValueAtTime(900, t + d);
+    const f2 = c.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = 3200;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.06);
+    g.gain.setValueAtTime(0.16, t + d * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(f1).connect(f2).connect(g).connect(c.destination);
+    o.start(t); vib.start(t); o.stop(t + d + 0.05); vib.stop(t + d + 0.05);
+  }
   const bubble = (el, text) => { const r = el.getBoundingClientRect(); if (window.y2kFxBubble) window.y2kFxBubble(r.left + r.width / 2, r.top + 10, text); };
   const go = (sel) => { const el = $(sel); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 
@@ -7636,7 +7656,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   window.addEventListener('pageshow', syncRoomSky);
   let sleepT = 0;
   const ROOM = {
-    cat(g) { ROOM.bed(g); },
+    cat(g) { meow(); bubble(g, pick(['meow~ ♡', 'mrrp? =^.^=', 'meeeow ♡', 'purr purr ₍^. .^₎'])); },
     window(g) { const s = g.querySelector('.shoot'); s.classList.remove('go'); void s.getBBox(); s.classList.add('go'); blip(1568, .3, 'sine', .05); blip(2093, .4, 'sine', .04, .12); bubble(g, room.classList.contains('night') ? 'a shooting star!! make a wish ✧' : 'pretty sky today ✧ make a wish'); found('wish'); },
     bts() { go('#p2shrine'); $('#p2shrine [data-t="bts"]').click(); },
     illit() { go('#p2shrine'); $('#p2shrine [data-t="illit"]').click(); },
