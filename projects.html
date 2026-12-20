@@ -279,14 +279,14 @@
     <i aria-hidden="true" class="deskIcon headset" style="--x:33.333333333333336%;--y:33.333333333333336%"></i><span class="stk cd"></span><h1 class="glossy" aria-label="my projects">my pr<span class="h" aria-hidden="true">♥</span>jects</h1>
     <p class="kao">✧ data analysis · visualization · design ✧</p>
     <p class="intro">From the brain of a student who loves starting projects around personal interests. I love asking <i>why</i> something works and answering it with real data :)</p>
-  <nav class="launch" aria-label="Project shortcuts"><a href="#kpop"><i aria-hidden="true" class="deskIcon " style="--x:66.66666666666667%;--y:100%"></i>Overview</a><a href="#findings"><i aria-hidden="true" class="deskIcon " style="--x:0%;--y:33.333333333333336%"></i>Findings</a><a href="#dashboard"><i aria-hidden="true" class="deskIcon " style="--x:100%;--y:33.333333333333336%"></i>Dashboard</a><a href="dataset.html"><i aria-hidden="true" class="deskIcon " style="--x:33.333333333333336%;--y:100%"></i>Dataset</a></nav></header>
+  <nav class="launch" aria-label="Project shortcuts"><a href="#kpop"><i aria-hidden="true" class="deskIcon " style="--x:66.66666666666667%;--y:100%"></i>Overview</a><a href="#findings"><i aria-hidden="true" class="deskIcon " style="--x:0%;--y:33.333333333333336%"></i>Findings</a><a href="#dashboard"><i aria-hidden="true" class="deskIcon " style="--x:100%;--y:33.333333333333336%"></i>Dashboard</a><a href="dataset.html"><i aria-hidden="true" class="deskIcon " style="--x:33.333333333333336%;--y:100%"></i>Dataset</a><a href="#python"><i aria-hidden="true" class="deskIcon " style="--x:66.66666666666667%;--y:100%"></i>Python</a></nav></header>
 
   <div class="wrap">
     <article class="win feature" id="kpop">
       <div class="bar"><span>♡ kpop_comeback_analysis.exe</span><b><i>_</i><i>□</i><i>×</i></b></div>
       <div class="in">
         <span class="stk mic hide-sm" style="--s:70px; right:-44px; top:40px; --r:16deg"></span>
-        <ul class="chips"><li>EXCEL</li><li>PIVOTTABLES</li><li>OFFICE SCRIPTS</li><li>TABLEAU</li><li>DEC 2026</li></ul>
+        <ul class="chips"><li>EXCEL</li><li>PIVOTTABLES</li><li>OFFICE SCRIPTS</li><li>TABLEAU</li><li>PYTHON</li><li>YOUTUBE API</li><li>DEC 2026</li></ul>
         <h2>What makes a K-pop comeback <span class="p">hit?</span></h2>
         <p class="lead">I tracked 20 recent title tracks from BTS, ILLIT, aespa and TWICE, and <b>bright, fun MVs got about 2x the daily YouTube views</b> of dark or muted ones. The pattern still held after I took out the biggest outlier.</p>
         <div class="stats">
@@ -391,6 +391,26 @@
   </div>
 
   <div class="wrap">
+    <section class="win" id="python">
+      <div class="bar"><span>✧ python_version.ipynb ── live data</span><b><i>_</i><i>□</i><i>×</i></b></div>
+      <div class="in">
+        <h2><i aria-hidden="true" class="deskIcon " style="--x:66.66666666666667%;--y:100%"></i>Round 2: redone in Python <span class="p">♡</span></h2>
+        <p>After the Excel version, I learned Python and rebuilt the whole analysis in a notebook. The big upgrade: instead of typing view counts in by hand, it pulls them <b>live from the YouTube API</b>, so every time I run it the numbers are up to date.</p>
+        <ul class="list">
+          <li><b>The results moved.</b> With fresh data, ILLIT's new release "You're Under Arrest" (only 55 days old) became the #1 MV in views per day, and ILLIT passed BTS as the top group.</li>
+          <li><b>Bright still wins, but by less.</b> That one viral song is tagged Dark, so it pulled the Dark average up and Bright's lead shrank from about 2x to 1.4x.</li>
+          <li><b>The median says it's real.</b> Using the middle song instead of the average, Bright is still #1 (371K a day) and Dark drops to last. One hit can't explain the color finding away.</li>
+          <li><b>Code can run fine and still be wrong.</b> One video ID pointed to the wrong video (429 views!), so checking the data by eye was just as important as the code.</li>
+        </ul>
+        <div class="btns">
+          <a class="btn" href="https://github.com/seadive/kpop_comeback_analysis/blob/main/kpop_comeback_analysis.ipynb" target="_blank" rel="noopener">♡ View the notebook ↗</a>
+          <a class="btn alt" href="https://colab.research.google.com/github/seadive/kpop_comeback_analysis/blob/main/kpop_comeback_analysis.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
     <div class="two">
       <section class="win">
         <div class="bar"><span>✦ keeping_it_real.txt</span><b><i>_</i><i>×</i></b></div>
@@ -415,6 +435,7 @@
             <li><b>PivotTables:</b> one for each comparison (concept, tone, color, group, day)</li>
             <li><b>Office Scripts:</b> to automate the styling and charts</li>
             <li><b>Tableau Public:</b> to turn it into an interactive dashboard</li>
+            <li><b>Python (pandas, matplotlib):</b> the notebook version, with live views from the YouTube Data API</li>
             <li><b>Claude (AI):</b> help with scripts, page code and the write-up</li>
           </ul>
           <p style="margin-top:12px">I styled everything to match this site, with hot pink for the main story, teal for highlights and blush everywhere, so the whole project feels like <i>me</i>.</p>
@@ -435,6 +456,7 @@
       <a class="b88 a" href="./">♡ $EADIVE ♡<br>home</a>
       <a class="b88 b" href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">TABLEAU<br>✦ viz ✦</a>
       <a class="b88 c" href="dataset.html">MADE W/<br>EXCEL</a>
+      <a class="b88 c" href="https://github.com/seadive/kpop_comeback_analysis/blob/main/kpop_comeback_analysis.ipynb" target="_blank" rel="noopener">MADE W/<br>PYTHON</a>
       <span class="b88 d">kpop + data</span>
     </div>
   </div>
