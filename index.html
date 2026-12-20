@@ -723,7 +723,7 @@
         <div class="tv-hide"></div>
         <div class="tv-tap">▶ tap the TV for sound</div>
         <div class="tv-static"></div>
-        <div class="tv-msg">♡ take a hit ♡</div>
+        <div class="tv-msg"><span><b>♥</b> gloss it up! <b>♥</b></span></div>
         <div class="tv-ch">CH 01</div>
         <div class="tv-scan"></div>
         <div class="tv-glare"></div>
@@ -739,7 +739,7 @@
   <div id="vignette"></div>
 
   <button id="mute" class="hud pill" aria-label="Unmute sound" title="Sound off"></button>
-  <div id="hits" class="hud pill">hits <b id="hitCount">0</b></div>
+  <div id="hits" class="hud pill">swipes <b id="hitCount">0</b></div>
   <div id="hint" class="hud">♡ tap the lip gloss ♡</div>
   <div id="swatches" class="hud pill" role="radiogroup" aria-label="Gloss cap color"></div>
   <div id="loading">loading…</div>
@@ -1592,6 +1592,38 @@ const lip = (() => {
   const metalMap=new THREE.CanvasTexture(foil); metalMap.colorSpace=THREE.SRGBColorSpace;
   const silver=new THREE.MeshMatcapMaterial({matcap:metalMap,side:THREE.DoubleSide});
 
+  // A second, smooth surface over the flock traps the glitter under wet gel.
+  const gel=new THREE.MeshPhysicalMaterial({
+    color:0xf40855,transparent:true,opacity:.43,depthWrite:false,
+    roughness:.105,clearcoat:1,clearcoatRoughness:.055,ior:1.46,envMapIntensity:1.5
+  });
+  gel.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      // Softbox reflections follow the curved surface and the viewer.
+      vec3 ray=reflect(-normalize(vViewPosition),normal);
+      float key=length((ray.xy-vec2(-.45,.14))*vec2(6.5,1.48));
+      float fill=length((ray.xy-vec2(.71,.06))*vec2(10.,2.45));
+      float shine=(1.-smoothstep(.64,1.,key)+.81*(1.-smoothstep(.58,1.,fill)))*smoothstep(.0,.28,ray.z);
+      float rim=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),2.);
+      outgoingLight+=vec3(1.,.85,.94)*(shine*3.6+rim*.15);
+      diffuseColor.a=min(1.,diffuseColor.a+shine*.64+rim*.52);
+      #include <opaque_fragment>
+    `);
+  };
+  const coatGeo=lathe([[0,-.807],[.014,-.806],[.025,-.8],[.039,-.787],[.052,-.767],[.062,-.737],[.068,-.695],[.069,-.646],[.068,-.609],[.064,-.569],[.058,-.537],[.048,-.516],[.038,-.502],[.035,-.479],[.033,-.453]],48);
+  const vertices=coatGeo.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+    const x=vertices.getX(i), y=vertices.getY(i), z=vertices.getZ(i);
+    const a=Math.atan2(x,z), edge=Math.exp(-Math.pow((y+.51)/.048,2));
+    vertices.setXYZ(i,x+.006*Math.exp(-Math.pow((y+.78)/.041,2)),y+edge*(.01*Math.sin(3*a)+.007*Math.cos(5*a)),z*.84);
+  }
+  coatGeo.computeVertexNormals();
+  const wetTip=new THREE.Mesh(coatGeo,gel);
+  wetTip.renderOrder=5;
+  const bead=new THREE.Mesh(lathe([[0,-.051],[.008,-.049],[.014,-.042],[.016,-.033],[.014,-.023],[.013,-.017],[.019,-.005],[.023,.006],[.012,.016],[0,.017]],32),gel.clone());
+  bead.material.opacity=.86; bead.material.onBeforeCompile=gel.onBeforeCompile;
+  bead.position.set(.009,-.798,.001); bead.renderOrder=6;
+  wetTip.add(bead);
   new GLTFLoader().load('seadive-gloss.glb',({scene:model})=>{
     const body=model.getObjectByName('Bottle'), handle=model.getObjectByName('Wand'), charm=model.getObjectByName('Pendant');
     if(!body || !handle || !charm) return;
@@ -1629,7 +1661,7 @@ const lip = (() => {
     });
     loadingParts.forEach(o=>o.visible=false);
     capG.children.forEach(o=>o.visible=false);
-    g.add(body,charm); capG.add(handle);
+    g.add(body,charm); capG.add(handle,wetTip);
     pendant=charm; applicatorY=-.66;
     const button=charm.getObjectByName('Pendant_Silver');
     button.userData.pressAxis=new THREE.Vector3(0,0,-1);
@@ -1705,7 +1737,11 @@ const lip = (() => {
       capG.position.set(side, lift, 0);
       this.high = Math.max(0, lift - LG.threadLift) / LG.pullLift;   // 0..1, how high the wand is right now
       // the "pop" plays the moment the applicator clears the neck, the squish when it goes back in
-      const out = TIP + lift > RIM + 0.02 || side > 0.3;
+      const out = side > .1 || (wetTip.parent ? lift-.807 > .515 : TIP + lift > RIM + .02);
+      const stretch=clamp01((lift-1.21)/.11);
+      const settle=clamp01((t-t1-.36)/.21);
+      bead.scale.y=out ? 1.55-1.08*settle+.09*Math.sin(t*7) : .12+1.43*stretch;
+      bead.scale.x=bead.scale.z=out ? .85 : .65;
       if (out && !wasOut && !fired.pop) { fired.pop = 1; lgPop(); }
       if (!out && wasOut && !fired.squish) { fired.squish = 1; lgSquish(); }
       wasOut = out;
@@ -2175,24 +2211,38 @@ function lgTwist(dur, closing) {
     o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.1);
   }
 }
-// the wet suction "pop" when the wand leaves the tube: a quick upward pitch sweep plus a little squelch
+// Short pressure release, resonant cavity and a tiny wet snap at the seal.
 function lgPop() {
   if (muted || !audioCtx) return;
-  const ctx = audioCtx, now = ctx.currentTime, v = CONFIG.sound.volume;
-  [[170, 820, 0.55], [340, 1500, 0.16]].forEach(([f0, f1, amp]) => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f1, now + 0.075);
-    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(amp * v, now + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
-    o.connect(g).connect(ctx.destination); o.start(now); o.stop(now + 0.16);
-  });
-  const sq = ctx.createBufferSource(); sq.buffer = noiseBuffer(ctx, 0.2);
-  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
-  bp.frequency.setValueAtTime(700, now); bp.frequency.exponentialRampToValueAtTime(2400, now + 0.09);
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.18 * v, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-  sq.connect(bp).connect(g).connect(ctx.destination); sq.start(now); sq.stop(now + 0.2);
+  const ctx=audioCtx, now=ctx.currentTime, v=CONFIG.sound.volume;
+  const mix=ctx.createGain();
+  mix.gain.value=v*1.55; mix.connect(ctx.destination);
+  const pitch=.965+Math.random()*.07;
+  function pulse(delay,start,peak,end,level,duration) {
+    const t=now+delay, osc=ctx.createOscillator(), env=ctx.createGain();
+    osc.frequency.setValueAtTime(start*pitch,t);
+    osc.frequency.exponentialRampToValueAtTime(peak*pitch,t+.012);
+    osc.frequency.exponentialRampToValueAtTime(end*pitch,t+duration);
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(level,t+.002);
+    env.gain.exponentialRampToValueAtTime(level*.38,t+.019);
+    env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    osc.connect(env).connect(mix); osc.start(t); osc.stop(t+duration);
+  }
+  pulse(.009,215,590,315,.78,.114);
+  pulse(.01,440,1170,760,.24,.074);
+  pulse(.007,148,235,115,.37,.105);
+  pulse(.036,820,1480,910,.098,.043);
+  const air=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), env=ctx.createGain();
+  air.buffer=noiseBuffer(ctx,.105); filter.type='bandpass'; filter.Q.value=1.35;
+  filter.frequency.setValueAtTime(630,now);
+  filter.frequency.exponentialRampToValueAtTime(3450,now+.012);
+  filter.frequency.exponentialRampToValueAtTime(960,now+.07);
+  env.gain.setValueAtTime(.001,now);
+  env.gain.linearRampToValueAtTime(.46,now+.009);
+  env.gain.exponentialRampToValueAtTime(.09,now+.026);
+  env.gain.exponentialRampToValueAtTime(.0001,now+.095);
+  air.connect(filter).connect(env).connect(mix); air.start(now);
 }
 // softer, lower squish when it goes back in
 function lgSquish() {
@@ -2723,6 +2773,7 @@ function startHit() {
   try { localStorage.setItem('vapeSimHits', String(hits)); } catch (_) {}
   hintEl.classList.add('hidden');
   document.body.classList.add('hitting');
+  if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
   startTV();     // first hit turns the TV on, later hits change the video (we're inside the tap here)
   if (LIPGLOSS) lip.begin(); else playInhale();
 }
@@ -3148,7 +3199,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
   /* ---- 2. Tap Miku ---- */
   const miku = document.getElementById('miku');
-  const LINES = ['♪ miku miku~', 'hai hai! ♡', '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧', 'one more hit? ♪', 'nice vibes ✧', '$EADIVE ♡ miku'];
+  const LINES = ['♪ miku miku~', 'hai hai! ♡', '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧', 'one more swipe? ♪', 'nice vibes ✧', '$EADIVE ♡ miku'];
   function mikuReact(big) {
     if (!miku) return;
     const r = miku.getBoundingClientRect();
@@ -3229,13 +3280,13 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }, { passive: true });
 
   /* ---- 3. Hit milestones (Win98-style pop-up) ---- */
-  const MILESTONES = { 1: 'first puff ♡', 10: 'cloud chaser', 25: 'vapor queen', 50: 'miku approved', 100: 'y2k legend', 200: 'certified $EADIVE fan', 500: 'touch grass maybe?' };
+  const MILESTONES = { 1: 'first swipe ♡', 10: 'gloss boss', 25: 'gloss queen', 50: 'miku approved', 100: 'y2k legend', 200: 'certified $EADIVE fan', 500: 'touch grass maybe?' };
   const shown = store.get('vapeSimAchievements', []);
   function showAchievement(n) {
     const w = document.createElement('div');
     w.className = 'win98';
     w.innerHTML = `<div class="bar"><span>achievement.exe</span><b>×</b></div>
-      <div class="body"><div class="ico">🏆</div><div class="msg"><strong>✧ achievement unlocked ✧</strong>${n} hits: ${MILESTONES[n]}</div></div>
+      <div class="body"><div class="ico">🏆</div><div class="msg"><strong>✧ achievement unlocked ✧</strong>${n} ${n === 1 ? 'swipe' : 'swipes'} · ${MILESTONES[n]}</div></div>
       <button class="ok">OK</button>`;
     document.body.appendChild(w);
     const close = () => w.remove();
@@ -4245,7 +4296,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     bin(el) {
       select(el); beep([330, 247, 196], 0.1, 'triangle', 0.1);
       el.animate([{ rotate: '0deg' }, { rotate: '-12deg' }, { rotate: '10deg' }, { rotate: '-6deg' }, { rotate: '0deg' }], { duration: 500 });
-      popup('Recycle Bin', `<div class="ico">🗑️</div><div class="msg"><strong>recycle bin is empty</strong>just like my vape after one more hit 💨<br>(${pick(['0 items: my ex', '0 items: bad vibes', '0 items: sadness', '0 items: haters'])})</div>`);
+      popup('Recycle Bin', `<div class="ico">🗑️</div><div class="msg"><strong>recycle bin is empty</strong>just like my favorite gloss after one more swipe 💗<br>(${pick(['0 items: my ex', '0 items: bad vibes', '0 items: sadness', '0 items: haters'])})</div>`);
     },
     hearts(el) {
       beep([988, 1319], 0.06);
@@ -4595,10 +4646,10 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     ['miku ♪', () => 'hai hai!! r u vibing rn? ♪'],
     ['bestie', () => 'u up? 🌙'],
     ['bestie', () => nowPlaying() ? `omg ${nowPlaying().slice(0, 40)} is SUCH a bop 😭` : 'what r u watching on that tv rn??'],
-    ['unknown', () => `puff count: ${hitsNow()} 🙈`],
+    ['unknown', () => `swipe count: ${hitsNow()} 🙈`],
     ['miku ♪', () => 'ur so y2k it hurts ✧'],
     ['mom', () => 'are u being responsible?? 😐'],
-    ['puffy.exe', () => mood < 2 ? 'feed me puffs pls ☁ ☁' : 'i love u!! ♡♡'],
+    ['puffy.exe', () => mood < 2 ? 'snack time pls ♡' : 'i love u!! ♡♡'],
     ['bestie', () => 'brb reapplying my gloss 💗'],
     ['$EADIVE', () => 'thx 4 visiting my site ♡ tell ur friends'],
     ['$EADIVE', () => window.y2kStatus ? `status update: ${window.y2kStatus}` : 'read my diary ♡ (the pink notebook icon)'],
@@ -4776,7 +4827,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   }
   function idle() {
     const t = tv();
-    if (!t || !t.on) return show('hit me ♡', 0);
+    if (!t || !t.on) return show('gloss it up! ♡', 0);
     if (t.off) return show('OFF', 0);
     const title = t.title;
     show(`CH ${String(t.channel + 1).padStart(2, '0')}${title ? '  ' + title : ''}`, 0);
@@ -4785,7 +4836,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   idle();
 
   function zap() { remote.classList.add('zap'); setTimeout(() => remote.classList.remove('zap'), 160); }
-  function needsHit() { show('take a hit first ♡', 2200); tv() && tv().tuneTo(0); }
+  function needsHit() { show('tap the gloss first ♡', 2200); tv() && tv().tuneTo(0); }
   function commitDigits() {
     clearTimeout(digitTimer);
     const n = parseInt(digits, 10); digits = '';
@@ -6370,7 +6421,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       <div class="dy-list"><p class="dy-e">loading my diary… ♡</p></div>
       <div class="dy-foot"><span class="dy-n"></span><button class="btn98 dy-open" type="button">open my diary ♡</button></div></div></section>
     <section class="pw" id="p2music"><div class="bar"><span>music.exe ♪</span><b><i>_</i><i>□</i><i>×</i></b></div>
-      <div class="wa"><div class="lcd"><div class="time">00:00</div><div class="ttl"><span>♪ $EADIVE TV ♪ take a hit to start the music ♡</span></div></div>
+      <div class="wa"><div class="lcd"><div class="time">00:00</div><div class="ttl"><span>♪ $EADIVE TV ♪ tap the gloss to start the music ♡</span></div></div>
         <div class="viz"></div>
         <div class="ctl"><button data-k="prev" title="previous">⏮</button><button data-k="play" title="play / pause">⏯</button><button data-k="next" title="next">⏭</button><button data-k="shuf" title="shuffle">✦</button><button data-k="big" title="watch big">⛶</button></div>
         <div class="note">plays through $EADIVE TV ♡</div></div>
@@ -6593,13 +6644,13 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #tv:not(.on) .tv-led { background: radial-gradient(circle,#fff,#ff88ed 30%,#ff109b 72%); box-shadow: 0 0 7px #ff7bea; }
   #tv .tv-static { opacity: 0; }
   #tv:not(.on) .tv-static { animation: none; }
-  #tv .tv-msg { font-size: 0; text-shadow: none; }
-  #tv .tv-msg::before {
-    content: ""; position: absolute; width: 82%; aspect-ratio: 1480 / 240;
-    left: 9%; top: 50%; translate: 0 -50%;
-    background: url("titles.webp") 50% 71.68% / 103.78% 426.67% no-repeat;
-    filter: url(#tvDetail);
+  #tv .tv-msg {
+    font: italic 700 calc(var(--tv-w) * .068) / 1 var(--y2k-font);
+    letter-spacing: -.02em; white-space: nowrap; color: #fff7fc;
+    -webkit-text-stroke: .105em #db3c82; paint-order: stroke fill;
+    text-shadow: 0 .12em 0 #fa67a6, 0 .19em 0 #8f326c, 0 .2em .46em #fb78b9;
   }
+  #tv .tv-msg b { font-size: .8em; color: #83fff2; }
   .tv-feet span { background: linear-gradient(90deg,#80546d,#ffd7ee 12%,#fff 22%,#ff8bc8 40%,#bb387b 87%,#fbadd7); }
   #y2k .stk.word b {
     width: 4.22em; height: 1.03em; background: url("titles.webp") 50% 1.1% / 151% 406.35% no-repeat;
@@ -7019,7 +7070,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     let cur = 0;
     try { const pl = window.vapeSim.player; if (on && pl && pl.getCurrentTime) cur = pl.getCurrentTime() || 0; } catch (_) {}
     clock.textContent = `${String(Math.floor(cur / 60)).padStart(2, '0')}:${String(Math.floor(cur % 60)).padStart(2, '0')}`;
-    const t = on ? `♪ CH ${String(tv.channel + 1).padStart(2, '0')} · ${tv.title || 'now playing'} ♪` : '♪ $EADIVE TV ♪ press ⏯ or take a hit to start the music ♡';
+    const t = on ? `♪ CH ${String(tv.channel + 1).padStart(2, '0')} · ${tv.title || 'now playing'} ♪` : '♪ $EADIVE TV ♪ press ⏯ or tap the gloss to start the music ♡';
     if (t !== lastTitle) { lastTitle = t; ttl.textContent = t; }
     vizOn = on;
   }
