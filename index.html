@@ -1500,7 +1500,10 @@ vape.add(hitBox);
    holds it up for a second, then pushes it back in and screws it shut.
    Set LIPGLOSS to false to get the vape back (all its code is still here).
    ===================================================================== */
-const LIPGLOSS = true;
+// The lip gloss is what everyone sees. The heart charm asks for a password; the right answer turns it
+// into the vape (remembered until the tab is closed). See VAPE_LOCK below for the riddle.
+let LIPGLOSS = true;
+try { if (sessionStorage.getItem('seadiveVape') === '1') LIPGLOSS = false; } catch (_) {}
 const LG = {
   // timeline of one tap, in seconds
   timing: { unscrew: .39, pull: .88, hold: .65, push: .82, screw: .36 },
@@ -1696,7 +1699,7 @@ const lip = (() => {
     pendant=charm; applicatorY=-.66;
     const button=charm.getObjectByName('Pendant_Silver');
     button.userData.pressAxis=new THREE.Vector3(0,0,-1);
-    fireBtn.node=button;
+    if (LIPGLOSS) fireBtn.node=button;   // (not if it was already unlocked into the vape)
     lip.tint=tint;
     window.y2kLayout?.();
   },undefined,()=>console.warn('Using the lightweight gloss model'));
@@ -1782,11 +1785,12 @@ const lip = (() => {
     },
   };
 })();
+// what the vape had, so unlocking can put it all back
+const vapeSaved = { vis: new Map(vape.children.map((o) => [o, o.visible])), hitGeo: hitBox.geometry, hitPos: hitBox.position.clone(), fire: { ...fireBtn }, edges: edgeLights.slice() };
 if (LIPGLOSS) {
   vape.children.forEach((o) => { if (o !== hitBox) o.visible = false; });   // hide every vape part
   vape.add(lip.group);
   // a generous invisible tap area around the tube
-  hitBox.geometry.dispose();
   hitBox.geometry = new THREE.CylinderGeometry(0.5, 0.5, 2.05, 16);
   hitBox.position.set(0, -0.02, 0);
   fireBtn.node = lip.heart; fireBtn.panel = null;
@@ -1892,8 +1896,9 @@ function makeRope(silverMat, ribbonMat) {
 }
 // the old hand-built vape stays hidden while vape.glb downloads (shown anyway after 12s, e.g. on a very slow connection)
 let vapeShown = LIPGLOSS;   // the lip gloss is hand-built, so it shows right away
-if (!LIPGLOSS) setTimeout(() => { if (!vapeShown) { vapeShown = true; window.vapeSim.modelFailed = true; window.y2kLayout && window.y2kLayout(); } }, 12000);
-if (!LIPGLOSS) new GLTFLoader().load(MODEL_URL, (gltf) => {
+function loadVapeModel() {
+setTimeout(() => { if (!vapeShown) { vapeShown = true; window.vapeSim.modelFailed = true; window.y2kLayout && window.y2kLayout(); } }, 12000);
+new GLTFLoader().load(MODEL_URL, (gltf) => {
   const root = gltf.scene;
   const part = (n) => root.getObjectByName(n);
   const bodyNode = part('body'); if (!bodyNode) return;
@@ -1939,6 +1944,80 @@ if (!LIPGLOSS) new GLTFLoader().load(MODEL_URL, (gltf) => {
   vapeShown = true;
   [100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t));
 }, undefined, (e) => { console.warn('vape.glb not loaded, keeping the hand-built vape', e); vapeShown = true; window.vapeSim.modelFailed = true; window.y2kLayout && window.y2kLayout(); });
+}
+if (!LIPGLOSS) loadVapeModel();
+
+/* ---- Secret: the lip gloss turns into the vape ----
+   Tapping the heart charm asks a riddle. Only the SHA-256 of the answer is stored here, so reading the
+   page source doesn't give it away. To change it: pick a new riddle + answer, then put the answer's hash
+   (lowercase, trimmed) in `hashes`. Get a hash by running this in the browser console:
+     crypto.subtle.digest('SHA-256', new TextEncoder().encode('youranswer')).then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')))
+*/
+const VAPE_LOCK = {
+  riddle: "what's my real name?",
+  hashes: [
+    '4135aa9dc1b842a653dea846903ddb95bfb8c5a10c504a7fa16e10bc31d1fdf0',
+  ],
+};
+async function checkVapePassword(text) {
+  const a = String(text || '').toLowerCase().trim().replace(/^(a|an|the)\s+/, '').replace(/[^a-z0-9 ]/g, '').trim();
+  if (!a) return false;
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(a));
+    const h = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+    return VAPE_LOCK.hashes.includes(h);
+  } catch (_) { return false; }
+}
+function becomeVape() {
+  if (!LIPGLOSS) return;
+  LIPGLOSS = false;
+  try { sessionStorage.setItem('seadiveVape', '1'); } catch (_) {}
+  phase = 'idle'; phaseTime = 0; document.body.classList.remove('hitting');
+  lip.group.visible = false;
+  vape.remove(lip.group);
+  vapeSaved.vis.forEach((v, o) => { o.visible = v; });
+  hitBox.geometry = vapeSaved.hitGeo; hitBox.position.copy(vapeSaved.hitPos);
+  fireBtn.node = vapeSaved.fire.node; fireBtn.panel = vapeSaved.fire.panel;
+  edgeLights.length = 0; edgeLights.push(...vapeSaved.edges);
+  hintEl.textContent = '♡ tap the vape ♡';
+  vapeShown = false;          // the hand-built vape waits off-screen while vape.glb loads (a second or two)
+  window.vapeSim.modelReady = false;
+  loadVapeModel();
+  startExhale();              // poof
+  playExhale();
+  window.y2kFound && window.y2kFound('color');
+}
+function askVapePassword() {
+  if (document.querySelector('.win98.vlock')) return;
+  const w = document.createElement('div');
+  w.className = 'win98 vlock';
+  w.style.zIndex = 12;
+  w.innerHTML = `<div class="bar"><span>locked.exe</span><b>×</b></div>
+    <div class="body"><div class="ico">🔒</div><div class="msg"><strong>password required</strong><span class="rid"></span></div></div>
+    <form class="vl-form"><input class="vl-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="answer..." aria-label="password">
+    <div class="vl-err" aria-live="polite"></div>
+    <div class="vl-row"><button class="ok" type="submit">unlock</button><button class="ok vl-x" type="button">cancel</button></div></form>`;
+  w.querySelector('.rid').textContent = VAPE_LOCK.riddle;
+  const input = w.querySelector('.vl-in'), err = w.querySelector('.vl-err');
+  const close = () => w.remove();
+  w.querySelector('.bar b').onclick = close;
+  w.querySelector('.vl-x').onclick = close;
+  ['pointerdown', 'touchstart'].forEach((t) => w.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
+  input.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });   // typing never puffs or triggers secrets
+  w.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (await checkVapePassword(input.value)) {
+      err.textContent = 'access granted ✧';
+      setTimeout(() => { close(); becomeVape(); }, 450);
+    } else {
+      err.textContent = 'wrong password ✗ try again';
+      w.classList.remove('vl-shake'); void w.offsetWidth; w.classList.add('vl-shake');
+      input.select();
+    }
+  });
+  document.body.appendChild(w);
+  setTimeout(() => input.focus({ preventScroll: true }), 60);
+}
 
 /* =====================================================================
    3D TV (tv.glb, the user's model). Drawn ONCE into its own little canvas behind the
@@ -2740,7 +2819,8 @@ function onFireBtnAt(x, y) {
   return Math.hypot(x - sx, y - sy) <= Math.max(26, r + 12);        // a little extra room for fingers
 }
 function pressFireBtn() {
-  setVapeColor(colorIdx + 1);
+  if (LIPGLOSS) askVapePassword();   // the lip gloss heart is a lock, not a color button
+  else setVapeColor(colorIdx + 1);
   const node = fireBtn.node;
   if (node.userData.pressing) return;
   node.userData.pressing = true;
@@ -3119,7 +3199,8 @@ window.vapeSim = {
     get title() { try { return (player.getVideoData() || {}).title || ''; } catch (_) { return ''; } },
   },
   CONFIG, tick, render: () => renderer.render(scene, camera), startHit, get player() { return player; } };
-if (LIPGLOSS) { window.vapeSim.modelReady = true; [100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t)); }
+if (LIPGLOSS) window.vapeSim.modelReady = true; else hintEl.textContent = '♡ tap the vape ♡';
+[100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t));
 if (!new URLSearchParams(location.search).has('noloop')) loop();
 </script>
 <!-- =====================================================================
@@ -3172,6 +3253,16 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   .win98 .ok { display: block; margin: 8px auto 12px; padding: 4px 22px; font: inherit; color: inherit; cursor: pointer;
     background: #f3e9ef; border: 2px solid; border-color: #fff #8a6f7d #8a6f7d #fff; box-shadow: 0 0 0 1px #3d2a35; }
   .win98 .ok:active { border-color: #8a6f7d #fff #fff #8a6f7d; }
+  /* locked.exe: the lip gloss heart's password box */
+  .win98.vlock .rid { display: block; font-size: 12px; line-height: 1.35; }
+  .win98.vlock .vl-form { padding: 2px 14px 0; }
+  .win98.vlock .vl-in { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 5px 7px; font: 16px "Silkscreen", "Courier New", monospace; color: #3d2a35;
+    background: #fff; border: 2px solid; border-color: #8a6f7d #fff #fff #8a6f7d; outline: none; }
+  .win98.vlock .vl-err { min-height: 16px; margin-top: 5px; font-size: 11px; color: #d63a86; text-align: center; }
+  .win98.vlock .vl-row { display: flex; justify-content: center; gap: 8px; }
+  .win98.vlock .vl-row .ok { margin: 6px 0 12px; }
+  .win98.vlock.vl-shake { animation: vlShake .35s; }
+  @keyframes vlShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
   /* theme button (next to the sound button) */
   #themeBtn { position: fixed; z-index: 4; top: max(14px, env(safe-area-inset-top)); left: 62px; width: 40px; height: 40px; padding: 0;
     display: grid; place-items: center; cursor: pointer; font-size: 18px; color: #d63a86; }
@@ -7320,7 +7411,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   // [id, sticker name, sticker art, how to find it]
   const STK = [
     ['puff', 'first swipe', 'heart', 'open the lip gloss'],
-    ['color', 'new look', 'flower', 'tap the heart on the lip gloss'],
+    ['color', 'new look', 'flower', "crack the lip gloss heart's password"],
     ['cd', 'dj $eadive', 'cd', 'tap the spinning CD'],
     ['secret', 'top secret', 'star', 'read secret.txt'],
     ['leek', 'leek rain', 'leek', 'find the miku easter egg'],
