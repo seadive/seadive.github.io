@@ -1617,7 +1617,7 @@ const lip = (() => {
   coatGeo.computeVertexNormals();
   const wetTip=new THREE.Mesh(coatGeo,gel);
   wetTip.renderOrder=5;
-  new GLTFLoader().load('seadive-orbit.glb',({scene:model})=>{
+  new GLTFLoader().load('seadive-orbit.glb?v=2',({scene:model})=>{
     const body=model.getObjectByName('Bottle'), handle=model.getObjectByName('Wand'), charm=model.getObjectByName('Pendant');
     if(!body || !handle || !charm) return;
     const tint=silver.clone();
