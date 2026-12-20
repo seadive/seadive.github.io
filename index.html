@@ -1503,7 +1503,7 @@ vape.add(hitBox);
 const LIPGLOSS = true;
 const LG = {
   // timeline of one tap, in seconds
-  timing: { unscrew: 0.7, pull: 1.55, hold: .85, push: 1.4, screw: 0.6 },
+  timing: { unscrew: .39, pull: .88, hold: .65, push: .82, screw: .36 },
   turns: 2,          // how many times the cap turns while unscrewing
   threadLift: 0.07,     // how far the cap climbs while it unscrews
   pullLift: 1.36,        // how far the wand comes up out of the tube
@@ -1764,6 +1764,11 @@ const lip = (() => {
       const travel=Math.min((t-t1)/T.pull,(t4-t)/T.push);
       approach=ease(clamp01((travel-.49)/.51));
       swipe=ease(clamp01((t-t2)/T.hold));
+      // Cue once at contact, even if a slow frame skips the exact first swipe frame.
+      if (t >= t2 && !fired.music) {
+        fired.music = true;
+        startTV();
+      }
       capG.rotation.set(0, rot, tilt);
       capG.position.set(side, lift, 0);
       this.high = Math.max(0, lift - LG.threadLift) / LG.pullLift;   // 0..1, how high the wand is right now
@@ -1773,7 +1778,7 @@ const lip = (() => {
       if (!out && wasOut && !fired.squish) { fired.squish = 1; lgSquish(); }
       wasOut = out;
       // how much the whole tube leans in to show off the wand (smooth in and out)
-      return clamp01(Math.min(t / 0.55, (total - t) / 0.6));
+      return clamp01(Math.min(t / T.unscrew, (total - t) / T.screw));
     },
   };
 })();
@@ -2220,7 +2225,7 @@ function lgTwist(dur, closing) {
   rg.gain.setValueAtTime(0.0001, now); rg.gain.exponentialRampToValueAtTime(0.05 * v, now + 0.08);
   rg.gain.setValueAtTime(0.05 * v, now + dur - 0.15); rg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   rub.connect(bp).connect(rg).connect(ctx.destination); rub.start(now); rub.stop(now + dur + 0.1);
-  const n = closing ? 7 : 9;
+  const n = closing ? 4 : 5;
   for (let i = 0; i < n; i++) {
     const t = now + 0.04 + (i / n) * (dur - 0.1) + Math.random() * 0.025;
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -2460,7 +2465,8 @@ function installNativeTV() {
   function select(i) {
     channel = i;
     tvEl.classList.remove('needs-tap');
-    video.src = tracks[i].src;
+    if (video.src !== tracks[i].src || video.error) video.src = tracks[i].src;
+    else if (video.currentTime) video.currentTime = 0;
     play();
   }
   video.addEventListener('playing', () => {
@@ -2485,6 +2491,13 @@ function installNativeTV() {
   // Same interface used by the remote, music.exe and the room monitor.
   player = {
     video, tracks,
+    primeFirstTrack() {
+      // Let mobile browsers register the gesture and buffer without playing ahead of the wand.
+      video.preload = 'auto';
+      video.src = tracks[0].src;
+      play();
+      video.pause();
+    },
     getPlaylist: () => tracks.map(t => t.src),
     getPlaylistIndex: () => channel,
     getCurrentTime: () => video.currentTime,
@@ -2641,7 +2654,7 @@ function playFromStart() {
   watchForBlock();
 }
 
-// Next video on every puff
+// Advance one channel on each gloss swipe or when a track ends
 function nextChannel() {
   tvEl.classList.remove("off");
   if (!player || !ytReady) return;
@@ -2682,7 +2695,7 @@ function tvPower() {
 }
 
 function startTV() {
-  if (tvStarted) { nextChannel(); return; } // already on: every puff changes the channel
+  if (tvStarted) { nextChannel(); return; }
   tvStarted = true;
   muted = false;          // the TV turning on turns sound on; the button mutes it all again
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2797,9 +2810,15 @@ function startHit() {
   try { localStorage.setItem('vapeSimHits', String(hits)); } catch (_) {}
   hintEl.classList.add('hidden');
   document.body.classList.add('hitting');
-  if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
-  startTV();     // first hit turns the TV on, later hits change the video (we're inside the tap here)
-  if (LIPGLOSS) lip.begin(); else playInhale();
+  if (LIPGLOSS) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state !== 'running') audioCtx.resume();
+    if (!tvStarted) player?.primeFirstTrack?.();
+    lip.begin();
+  } else {
+    startTV();
+    playInhale();
+  }
 }
 
 // Tap / click detection (pointer events cover mouse, touch and pen)
