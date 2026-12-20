@@ -6286,16 +6286,14 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 <defs>
  <g id="roomWisp"><circle r="20" fill="url(#seaGlow)" opacity=".7"/><path fill="#fffef4" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10"/></g>
  <radialGradient id="seaGlow"><stop stop-color="#fff8af"/><stop offset="1" stop-color="#ffdd88" stop-opacity="0"/></radialGradient>
- <radialGradient id="seaNight" cx="80%" cy="40%" r="80%"><stop stop-color="#863464" stop-opacity=".09"/><stop offset="1" stop-color="#130943" stop-opacity=".69"/></radialGradient>
+ <radialGradient id="seaNight" cx="80%" cy="40%" r="80%"><stop stop-color="#863464" stop-opacity=".09"/><stop offset="1" stop-color="#130943" stop-opacity=".22"/></radialGradient>
 </defs>
-<image href="seaside.webp" width="1672" height="941"/>
-<image href="reflection.webp" x="1050" y="170" width="180" height="430" pointer-events="none"/>
-<image class="sky-night" href="ocean.webp" width="450" height="360" pointer-events="none"/>
+<image href="idol-room.webp" width="1672" height="941"/>
 <g pointer-events="none">
  <rect class="sky-night" width="1672" height="941" fill="url(#seaNight)"/>
- <circle class="lampglow" cx="1322" cy="358" r="182" opacity=".34" fill="url(#seaGlow)"/>
+ <circle class="lampglow" cx="1245" cy="475" r="182" opacity=".34" fill="url(#seaGlow)"/>
  <rect class="dim" width="1672" height="941" fill="#150b39" opacity="0"/>
- <g class="lights" fill="url(#seaGlow)"><circle cx="581" cy="43" r="23" style="animation-delay:-0s;color:#ffe597"/><circle cx="617" cy="39" r="23" style="animation-delay:-0.37s;color:#ffe597"/><circle cx="663" cy="43" r="23" style="animation-delay:-0.74s;color:#ffe597"/><circle cx="719" cy="34" r="23" style="animation-delay:-1.1099999999999999s;color:#ffe597"/><circle cx="765" cy="17" r="23" style="animation-delay:-1.48s;color:#ffe597"/><circle cx="805" cy="16" r="23" style="animation-delay:-0s;color:#ffe597"/><circle cx="848" cy="32" r="23" style="animation-delay:-0.37s;color:#ffe597"/><circle cx="899" cy="41" r="23" style="animation-delay:-0.74s;color:#ffe597"/><circle cx="954" cy="34" r="23" style="animation-delay:-1.1099999999999999s;color:#ffe597"/><circle cx="994" cy="16" r="23" style="animation-delay:-1.48s;color:#ffe597"/><circle cx="1044" cy="29" r="23" style="animation-delay:-0s;color:#ffe597"/><circle cx="1082" cy="43" r="23" style="animation-delay:-0.37s;color:#ffe597"/><circle cx="1122" cy="47" r="23" style="animation-delay:-0.74s;color:#ffe597"/><circle cx="1166" cy="45" r="23" style="animation-delay:-1.1099999999999999s;color:#ffe597"/><circle cx="1206" cy="32" r="23" style="animation-delay:-1.48s;color:#ffe597"/></g>
+ <g class="lights" fill="url(#seaGlow)"><circle cx="379" cy="42" r="38" style="animation-delay:-0s"/><circle cx="425" cy="76" r="38" style="animation-delay:-0.4s"/><circle cx="486" cy="103" r="38" style="animation-delay:-0.8s"/><circle cx="550" cy="123" r="38" style="animation-delay:-1.2000000000000002s"/><circle cx="620" cy="124" r="38" style="animation-delay:-1.6s"/><circle cx="688" cy="107" r="38" style="animation-delay:-2s"/><circle cx="742" cy="80" r="38" style="animation-delay:-2.4000000000000004s"/><circle cx="797" cy="42" r="38" style="animation-delay:-2.8000000000000003s"/><circle cx="850" cy="60" r="38" style="animation-delay:-3.2s"/><circle cx="909" cy="89" r="38" style="animation-delay:-3.6s"/><circle cx="963" cy="114" r="38" style="animation-delay:-4s"/><circle cx="1020" cy="122" r="38" style="animation-delay:-4.4s"/><circle cx="1082" cy="120" r="38" style="animation-delay:-4.800000000000001s"/><circle cx="1141" cy="104" r="38" style="animation-delay:-5.2s"/><circle cx="1199" cy="79" r="38" style="animation-delay:-5.6000000000000005s"/><circle cx="1258" cy="45" r="38" style="animation-delay:-6s"/><circle cx="1316" cy="52" r="38" style="animation-delay:-6.4s"/><circle cx="1375" cy="73" r="38" style="animation-delay:-6.800000000000001s"/><circle cx="1435" cy="77" r="38" style="animation-delay:-7.2s"/><circle cx="1505" cy="71" r="38" style="animation-delay:-7.6000000000000005s"/><circle cx="1579" cy="48" r="38" style="animation-delay:-8s"/><circle cx="1640" cy="28" r="38" style="animation-delay:-8.4s"/></g>
  <g class="fairyDust" pointer-events="none">
   <use href="#roomWisp" x="160" y="260" style="--period:12s;--phase:-6s"/>
   <use href="#roomWisp" x="523" y="456" style="--period:14s;--phase:-1s"/>
@@ -6307,25 +6305,25 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   <use href="#roomWisp" x="1107" y="860" style="--period:16s;--phase:-13s"/>
   <use href="#roomWisp" x="873" y="759" style="--period:11s;--phase:-3s"/>
  </g>
- <g class="stereo" fill="#fff8ca" stroke="#e44983" stroke-width="3" paint-order="stroke" font-size="48">
+ <g transform="translate(-95 107)" class="stereo" fill="#fff8ca" stroke="#e44983" stroke-width="3" paint-order="stroke" font-size="48">
  <ellipse class="groove" cx="809" cy="413" rx="48" ry="11" stroke="#fff" stroke-width="2" fill="none"/>
  <text x="762" y="378">♫</text><text x="846" y="361">♪</text>
  </g>
- <g class="zzz" opacity="0" fill="white" stroke="#9c5485" stroke-width="5" paint-order="stroke" font-weight="bold" font-size="40"><text x="362" y="293">z</text><text x="389" y="261">Z</text><text x="418" y="219">Z</text></g>
+ <g transform="translate(-141 159)" class="zzz" opacity="0" fill="white" stroke="#9c5485" stroke-width="5" paint-order="stroke" font-weight="bold" font-size="40"><text x="362" y="293">z</text><text x="389" y="261">Z</text><text x="418" y="219">Z</text></g>
 </g>
-<g class="hot" role="button" data-k="window" aria-label="Make a wish"><title>Make a wish</title><path class="target" d="M0 0H500L505 355H405V283H239V323H0Z"/><path class="shoot" d="M110 80l87 38" stroke="white" stroke-width="6" opacity="0" pointer-events="none"/></g>
-<g class="hot" role="button" data-k="cat" aria-label="Sleeping cat"><title>Sleeping cat</title><path class="target" d="M239 283H405V355H285L239 323Z"/></g>
-<g class="hot" role="button" data-k="bts" aria-label="BTS"><title>BTS</title><path class="target" d="M539 50H720V300H539Z"/></g>
-<g class="hot" role="button" data-k="illit" aria-label="ILLIT"><title>ILLIT</title><path class="target" d="M727 50H908V300H727Z"/></g>
-<g class="hot" role="button" data-k="miku" aria-label="Miku"><title>Miku</title><path class="target" d="M914 50H1095V300H914Z"/></g>
-<g class="hot" role="button" data-k="album" aria-label="Sticker album"><title>Sticker album</title><path class="target" d="M1250 52H1421V210H1250Z"/></g>
-<g class="hot" role="button" data-k="plushie" aria-label="Bunny"><title>Bunny</title><path class="target" d="M1514 44H1668V209H1514Z"/></g>
-<g class="hot" role="button" data-k="mirror" aria-label="Dress up"><title>Dress up</title><path class="target" d="M1020 690L1050 308L1097 225Q1150 105 1218 235L1236 400L1208 553V690Z"/></g>
-<g class="hot" role="button" data-k="computer" aria-label="Music videos"><title>Music videos</title><path class="target" d="M1396 290H1545L1610 370L1550 402V522H1330V475H1360L1386 329Z"/></g>
-<g class="hot" role="button" data-k="lamp" aria-label="Toggle lights"><title>Toggle lights</title><path class="target" d="M1240 399L1260 265H1395L1384 327L1358 473H1290V402Z"/></g>
-<g class="hot" role="button" data-k="record" aria-label="Music"><title>Music</title><path class="target" d="M658 460L682 440H724V306H923V432L967 450V674H658Z"/></g>
-<g class="hot" role="button" data-k="bed" aria-label="Nap"><title>Nap</title><path class="target" d="M0 324H237L285 357L455 441L479 561L605 604L663 729L602 941H0Z"/></g>
-<g class="hot" role="button" data-k="puffy" aria-label="Play with Puffy"><title>Play with Puffy</title><path class="target" d="M1551 403L1611 371H1672V530H1551Z"/></g>
+<g class="hot" role="button" data-k="window" aria-label="Make a wish"><title>Make a wish</title><path class="target" d="M40 20H390V454H98V524H40Z M248 454H390V510H248Z"/><path class="shoot" d="M130 240l87 38" stroke="white" stroke-width="6" opacity="0" pointer-events="none"/></g>
+<g class="hot" role="button" data-k="cat" aria-label="Sleeping cat"><title>Sleeping cat</title><path class="target" d="M99 454H247V530H99Z"/></g>
+<g class="hot" role="button" data-k="bts" aria-label="BTS"><title>BTS</title><path class="target" d="M467 167H650V413H467Z"/></g>
+<g class="hot" role="button" data-k="illit" aria-label="ILLIT"><title>ILLIT</title><path class="target" d="M665 167H843V413H665Z"/></g>
+<g class="hot" role="button" data-k="miku" aria-label="Miku"><title>Miku</title><path class="target" d="M857 167H1030V413H857Z"/></g>
+<g class="hot" role="button" data-k="album" aria-label="Sticker album"><title>Sticker album</title><path class="target" d="M1425 100H1526V213H1425Z"/></g>
+<g class="hot" role="button" data-k="plushie" aria-label="Bunny"><title>Bunny</title><path class="target" d="M1530 80H1610V205H1530Z"/></g>
+<g class="hot" role="button" data-k="mirror" aria-label="Dress up"><title>Dress up</title><path class="target" d="M1000 744L1058 245H1178L1156 744Z"/></g>
+<g class="hot" role="button" data-k="computer" aria-label="Music videos"><title>Music videos</title><path class="target" d="M1300 331H1558V521H1300Z"/></g>
+<g class="hot" role="button" data-k="lamp" aria-label="Toggle lights"><title>Toggle lights</title><path class="target" d="M1193 422H1299V543H1193Z"/></g>
+<g class="hot" role="button" data-k="record" aria-label="Music"><title>Music</title><path class="target" d="M635 425H822V570H635Z"/></g>
+<g class="hot" role="button" data-k="bed" aria-label="Nap"><title>Nap</title><path class="target" d="M0 573H239L275 615H484V925H0Z"/></g>
+<g class="hot" role="button" data-k="puffy" aria-label="Play with Puffy"><title>Play with Puffy</title><path class="target" d="M1580 502H1669V603H1580Z"/></g>
 </svg>
     </div>
 
@@ -6973,22 +6971,20 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     showFortune(f); found('fortune');
   });
 
-  /* ---------------- dress-up miku (hand-drawn chibi doll, saved per visitor) ---------------- */
+  /* ---------------- dress-up miku (idol doll, saved per visitor) ---------------- */
   const HAIR = { 'miku teal': ['#8af0e6', '#39C5BB', '#16857e'], pink: ['#ffc8df', '#ff8fc4', '#d14f8b'], lavender: ['#e2d8ff', '#b9a4ff', '#7a5cd3'], blonde: ['#fff6c8', '#ffd97a', '#cf9b2e'], black: ['#8a7397', '#4a3550', '#22152a'], snow: ['#ffffff', '#ebe6fa', '#a99fcc'] };
-  // Neck anchor, row, and palm for each costume in closet.webp.
+  // Neck center, row and palm in the 1536 x 1024 idol sheet.
   const OUTFIT = {
-    classic:[770,0,930,130], 'pink dress':[1259,0,1428,130],
-    school:[271,512,446,127], hoodie:[765,512,937,127], 'star idol':[1260,512,1435,126]
+    classic:[761,0,894,48], 'pink dress':[1253,0,1393,48],
+    school:[257,512,394,48], hoodie:[765,512,889,48], 'star idol':[1254,512,1393,48]
   };
-  const shutEye = `<path fill="url(#lidSkin)" d="M164 297L180 282 175 259 191 261 208 241 239 241Q267 249 266 292L262 322Q210 333 197 314L180 299Z"/>
-    <path d="M190 288Q228 257 256 290Q225 274 190 288M193 284l-10-9 16 5" fill="#431e3e"/>`;
-  const smile = '<path fill="#ffdccf" d="M275 329h35v15h-35z"/>';
+  const shutEye = '<path fill="url(#lidSkin)" d="M197 226Q220 202 247 225L252 248Q221 263 205 248Z"/><path d="M201 232Q224 250 245 229Q228 259 201 232" fill="#45162f"/>';
+  const both = shutEye + '<g transform="translate(525 0) scale(-1 1)">'+shutEye+'</g>';
+  const lips = '<ellipse cx="264" cy="287" rx="19" ry="13" fill="#ffe8dc"/>';
   const FACE = {
-    sparkly:'',
-    happy:shutEye + '<g transform="translate(580 0) scale(-1 1)">' + shutEye + '</g>' + smile + '<path d="M277 333q15 6 30 0q-12 27-30 0" fill="#f38090" stroke="#ad4265" stroke-width="2"/>',
-    wink:shutEye,
-    pout:smile + '<path d="M282 339q10-9 21 0" fill="none" stroke="#ad4265" stroke-width="3" stroke-linecap="round"/><ellipse cx="222" cy="335" rx="19" ry="8" fill="#ff728a" opacity=".32"/><ellipse cx="359" cy="332" rx="19" ry="8" fill="#ff728a" opacity=".32"/>',
-    sleepy:shutEye + '<g transform="translate(580 0) scale(-1 1)">' + shutEye + '</g>' + smile + '<ellipse cx="293" cy="338" rx="6" ry="5" fill="#b65874"/>'
+    sparkly:'', happy:both, wink:shutEye,
+    pout:lips+'<path d="M255 285q9-8 18 0" fill="none" stroke="#ad4265" stroke-width="3"/>',
+    sleepy:both+lips+'<ellipse cx="264" cy="286" rx="5" ry="6" fill="#b65874"/>'
   };
   // Center and width in doll coordinates, followed by the sprite key.
   const dressSprites = {
@@ -6996,48 +6992,47 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     flowers:[1091,77,352,185], puffy:[35,348,290,356]
   };
   const ACC = {
-    headset:[112,67,144,'headset'], none:null, 'big bow':[110,33,58,'bow'],
-    'cat ears':[110,35,104,'ears'], crown:[110,28,64,'tiara'], 'flower crown':[110,47,98,'flowers']
+    headset:[110,42,66,'headset'], none:null, 'big bow':[110,20,36,'bow'],
+    'cat ears':[110,22,62,'ears'], crown:[110,17,36,'tiara'], 'flower crown':[110,30,58,'flowers']
   };
   const ITEM = {leek:[10,-19,38,'leek'], mic:[8,-16,29,'mic'], heart:[0,-14,35,'heart'], 'puffy plush':[0,-18,32,'puffy'], none:null};
   const DOLL = [['hair', HAIR], ['outfit', OUTFIT], ['face', FACE], ['extra', ACC], ['hold', ITEM]];
-  const DEF = { hair: 'miku teal', outfit: 'classic', face: 'sparkly', extra: 'headset', hold: 'leek' };
+  const DEF = { hair: 'black', outfit: 'pink dress', face: 'sparkly', extra: 'headset', hold: 'none' };
   let doll = Object.assign({}, DEF, store.get('seadiveDoll', {}));
   Object.keys(DEF).forEach((k) => { const map = DOLL.find((x) => x[0] === k)[1]; if (!(doll[k] in map)) doll[k] = DEF[k]; });
   function dollSVG(d) {
     const [neck,row,palm,py] = OUTFIT[d.outfit];
-    const x = 110 + (palm-neck)*.34, y = 122 + py*.34;
+    const x = 110 + (palm-neck)*.46, y = 65 + py*.46;
     const accessory = ACC[d.extra];
     const defs = [];
-    function charm(cx,cy,w,k,part) {
-      // Stretch the headband between the cups, keeping the open center clear of the eyes.
-      if (k === 'headset' && !part) {
-        return [[745,111,37],[856,95,70],[951,115,37]].map(([sx,sw,width],i)=>
-          charm(cx + [-53.5,0,53.5][i],cy,width,k,[sx,5,sw,278])).join('') +
-          '<path d="M163 105 Q158 121 131 121" fill="none" stroke="#402438" stroke-width="2.1"/><rect x="123" y="118" width="11" height="5.5" rx="2.75" fill="#f1559f" stroke="#391933"/><path d="M126 120h5" stroke="white" stroke-linecap="round"/>';
-      }
-      const desktop = part || dressSprites[k];
+    function charm(cx,cy,w,k) {
+      if (k === 'headset') return `<g stroke="#6c3157" stroke-width=".8">
+        <path d="M83 48C81 4 139 4 137 48H134C135 9 85 9 86 48Z" fill="#ff8ec5"/>
+        <path d="M86 34Q92 13 114 17" fill="none" stroke="white"/>
+        ${[83,137].map(x=>`<g transform="translate(${x} 52)"><ellipse rx="7" ry="10" fill="#fe76ab"/><ellipse rx="5.6" ry="8.6" fill="#ffb9da" stroke="#fff"/><path d="M-4 -2Q-3 -6 0 -6" fill="none" stroke="white" stroke-width="1.6"/></g>`).join('')}
+      </g>`;
+      const desktop = dressSprites[k];
       const [sx,sy,sw,sh] = desktop || window.y2kCharmBoxes[k];
       const source = desktop ? 'desktop.webp' : 'charms.webp';
       const id = 'dmCut' + defs.length;
       defs.push(`<clipPath id="${id}"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}"/></clipPath>`);
-      return `<g transform="translate(${cx} ${cy}) scale(${w/sw} ${k==='headset' ? 89/sh : w/sw}) translate(${-sx-sw/2} ${-sy-sh/2})"><g clip-path="url(#${id})"><image href="${source}" width="${desktop ? 1448 : 1402}" height="${desktop ? 1448 : 1122}" preserveAspectRatio="none"/></g></g>`;
+      return `<g transform="translate(${cx} ${cy}) scale(${w/sw} ${w/sw}) translate(${-sx-sw/2} ${-sy-sh/2})"><g clip-path="url(#${id})"><image href="${source}" width="${desktop ? 1448 : 1402}" height="${desktop ? 1448 : 1122}" preserveAspectRatio="none"/></g></g>`;
     }
     const hat = accessory ? charm(...accessory) : '';
     const held = ITEM[d.hold];
     const prop = held ? charm(x+held[0],y+held[1],held[2],held[3]) : '';
-    const sheet = '<image href="closet.webp" width="1536" height="1024"/>';
+    const sheet = '<image href="idol-closet.webp" width="1536" height="1024"/>';
     const hair = HAIR[d.hair];
     const palette = [1,3,5].map((i,j) => {
       const colors = [hair[2],hair[1],hair[0]].map(c=>parseInt(c.slice(i,i+2),16)/255);
-      return `<feFunc${'RGB'[j]} type="table" tableValues="0.05 ${colors.join(' ')} 1"/>`;
+      return `<feFunc${'RGB'[j]} type="table" tableValues="0.04 ${colors[0]} ${colors[1]} ${colors[2]} ${colors[1]} ${colors[2]} 0.99 1"/>`;
     }).join('');
     return `<svg viewBox="0 0 220 300" aria-label="dress-up miku">
       <defs>
         ${defs.join('')}
         <clipPath id="dmSuit"><rect x="${neck-220}" y="${row}" width="450" height="512"/></clipPath>
-        <clipPath id="dmHead"><rect width="565" height="500"/></clipPath>
-        <clipPath id="dmSkinCut"><path d="M166 297L196 254 215 224 239 185Q249 274 314 299L309 281 324 252 330 193 370 246 410 285 368 339 388 336Q299 409 195 339L212 337Z"/></clipPath>
+        <clipPath id="dmHead"><rect width="510" height="500"/></clipPath>
+        <clipPath id="dmSkinCut"><path d="M199 225L209 196 230 171Q237 218 278 244L273 213 285 182 322 222Q333 271 298 282L315 277Q264 351 209 279L222 282Z"/><circle cx="326" cy="152" r="23"/><circle cx="334" cy="178" r="15"/></clipPath>
         <filter id="dmTint" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>${palette}</feComponentTransfer></filter>
         <linearGradient id="lidSkin" x2="0" y2="1"><stop stop-color="#ffd0c4"/><stop offset=".6" stop-color="#ffeadf"/><stop offset="1" stop-color="#ffe0d5"/></linearGradient>
 
@@ -7045,9 +7040,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
       </defs>
       <ellipse cx="110" cy="294" rx="42" ry="4" fill="#b4386f" opacity=".15"/>
-      <g transform="translate(110 122) scale(.34) translate(${-neck} ${-row})"><g clip-path="url(#dmSuit)">${sheet}</g></g>
-      <g transform="translate(22 19) scale(.303)">
-        <g clip-path="url(#dmHead)">${d.hair === 'miku teal' ? sheet : `<g filter="url(#dmTint)">${sheet}</g><g clip-path="url(#dmSkinCut)">${sheet}</g>`}</g>
+      <g transform="translate(110 65) scale(.46) translate(${-neck} ${-row})"><g clip-path="url(#dmSuit)">${sheet}</g></g>
+      <g transform="translate(110 76) scale(.247) translate(-263 -315)">
+        <g clip-path="url(#dmHead)">${d.hair === 'black' ? sheet : `<g filter="url(#dmTint)">${sheet}</g><g clip-path="url(#dmSkinCut)">${sheet}</g>`}</g>
         ${FACE[d.face]}
       </g>
       ${hat}${prop}
