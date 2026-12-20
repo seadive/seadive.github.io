@@ -5928,6 +5928,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: lkShine 4s linear infinite; }
   #page2 .sh .orb { width: 92px; height: 92px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; position: relative;
     background: radial-gradient(circle at 35% 30%, #fff, #ffd1e8 40%, #ff9cc6); box-shadow: 0 0 18px #ff9cc6, 0 0 0 4px #fff; animation: orbGlow 2.4s ease-in-out infinite; }
+  #page2 .sh-photo { display:block; width:auto; max-width:94%; height:auto; max-height:136px; margin:6px auto 12px; border:3px solid white; border-radius:12px; box-shadow:0 0 0 1px #ffa1cd,0 3px 10px #e779aa55; }
+  #page2 .top8 .t8:has(img){grid-template: minmax(0,1fr) / minmax(0,1fr)}
+  #page2 .top8 .t8 img[src$="bts-group.webp"]{object-fit:contain;background:#ffcbe4}
   #page2 .sh.bts .orb { background: radial-gradient(circle at 35% 30%, #fff, #e6d4ff 40%, #a06bff); box-shadow: 0 0 18px #a06bff, 0 0 0 4px #fff; }
   #page2 .sh.bts li::marker { content: "♡ "; color: #8a5ae0; }
   #page2 .sh.miku .orb { background: radial-gradient(circle at 35% 30%, #fff, #b9f3ee 40%, #39C5BB); box-shadow: 0 0 18px #39C5BB, 0 0 0 4px #fff; }
@@ -6024,11 +6027,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     <section class="pw" id="p2shrine"><div class="bar"><span>shrine.exe ✧</span><b><i>_</i><i>□</i><i>×</i></b></div>
       <div class="sh-tabs"><button class="on" data-t="bts" type="button">BTS</button><button data-t="illit" type="button">ILLIT</button><button data-t="miku" type="button">MIKU</button></div>
       <div class="in" style="margin-top:0">
-        <div class="sh bts on"><div class="orb" data-art="heart purple"></div><h3>BTS shrine</h3>
+        <div class="sh bts on"><img class="sh-photo" src="photos/bts-group.webp" loading="lazy" alt="BTS"><h3>BTS shrine</h3>
           <div class="mem"><span>RM</span><span>Jin</span><span>SUGA</span><span>j-hope</span><span>Jimin</span><span>V</span><span>Jungkook</span></div>
           <ul><li>debuted June 13, 2013 with "No More Dream"</li><li>BIGHIT MUSIC, under HYBE</li><li>the fandom is ARMY · 보라해 = i purple you</li><li>Spring Day, Dynamite, Butter, Boy With Luv ♡</li><li>Jungkook = the golden maknae · "Seven" + "GOLDEN"</li></ul>
           <div class="bias">my bias: <b class="bias-b">Jungkook</b></div></div>
-        <div class="sh illit"><div class="orb" data-art="bow"></div><h3>ILLIT shrine</h3>
+        <div class="sh illit"><img class="sh-photo" src="photos/illit-group.webp" loading="lazy" alt="ILLIT"><h3>ILLIT shrine</h3>
           <div class="mem"><span>Yunah</span><span>Minju</span><span>Moka</span><span>Wonhee</span><span>Iroha</span></div>
           <ul><li>debuted March 25, 2024 with "SUPER REAL ME"</li><li>"Magnetic" was their debut title track</li><li>BELIFT LAB, under HYBE</li><li>the fandom is called GLLIT</li><li>Tick-Tack, Cherish, Lucky Girl Syndrome, Jellyous ♡</li></ul>
           <div class="bias">my bias: <b class="bias-i">???</b></div></div>
