@@ -218,7 +218,46 @@
     html { scroll-behavior: auto; }
   }
 </style>
-</head>
+<style>
+.deskIcon,.gemIcon{display:inline-block;flex:none;width:var(--size,42px);aspect-ratio:1;background:url(desktop.webp) var(--x) var(--y)/400% 400% no-repeat;filter:drop-shadow(0 3px 2px #91366529);vertical-align:middle}
+.gemIcon{background-image:url(charms.webp);background-size:500% 400%}
+.hero.wrap{padding:24px 12px 0}
+.hero .intro{font-size:16px;margin:10px auto 0}
+.hero .glossy{font-size:clamp(37px,8vw,78px)}
+.headset{position:absolute;--size:112px;left:3%;top:25px;transform:rotate(-14deg)}
+.hero .stk.cd{right:5%;top:32px;--s:96px;--r:14deg}
+.launch{margin:16px auto 0;display:flex;justify-content:center;gap:clamp(2px,2vw,22px)}
+.launch a{display:grid;justify-items:center;gap:5px;padding:4px 7px;border-radius:10px;text-decoration:none;color:var(--plum);font:12px var(--pix);--size:48px}
+.launch a:hover,.launch a:focus-visible{background:#ffffffbd;outline:1px dashed var(--deep);transform:translateY(-3px)}
+.win{scroll-margin-top:56px}
+.win.feature{margin:16px 0}
+.win>.bar{padding:5px 6px 5px 10px;box-shadow:inset 0 2px #ffffff60,inset 0 -2px #65123920;background-image:linear-gradient(#fff4,transparent 50%,#75003312 51%,transparent),linear-gradient(90deg,#ec438e,#b67cb8,#2ebbb4);text-shadow:1px 1px #783e6477}
+.fold{font:bold 15px/16px monospace;background:linear-gradient(white,#fbd8e9);border:1px outset white;color:#683451;width:23px;height:19px;padding:0;cursor:pointer;box-shadow:1px 1px #643752}
+.fold:hover{background:var(--mint)}
+.two{align-items:start}.two .win:not(.folded){align-self:stretch}
+.win h2 .deskIcon,.win h2 .gemIcon{margin-right:9px;--size:38px}
+.feature .lead{font-size:17px}
+.sleeve{display:flex;align-items:center;justify-content:center;gap:12px;padding:15px 5px 18px;background:repeating-linear-gradient(90deg,#fde5ef 0 5px,transparent 5px 11px) top/100% 2px no-repeat;margin-top:16px}
+.sleeveLabel{font:600 18px var(--head);margin-right:12px}
+.sleeveLabel small{display:block;font:11px var(--pix);color:#a43570;margin-top:4px}
+.pc{position:relative;width:98px;height:116px;transform:rotate(var(--r));border:2px solid white;border-radius:10px;box-shadow:0 0 0 1px #d99abb,2px 5px 7px #96326933;background:linear-gradient(125deg,#fff9,transparent 29%,#fff9 42%,transparent 53%),linear-gradient(145deg,var(--t),#fff5fa 72%,#beece8);cursor:pointer;color:var(--plum);font:600 16px var(--head);padding:0;transition:transform .2s;--size:62px}
+.pc:hover,.pc:focus-visible{transform:rotate(0) translateY(-6px);z-index:2}
+.pc span{position:absolute;inset:4px;border:1px solid #fff;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;backface-visibility:hidden;transition:transform .32s}
+.pc .reverse,.pc[aria-pressed=true] .front{transform:perspective(400px) rotateY(180deg)}
+.pc[aria-pressed=true] .reverse{transform:perspective(400px) rotateY(0)}
+.pc .reverse{font-size:14px;line-height:1.12}.reverse strong{font-size:20px;color:#aa246a}.reverse small{font:10px var(--body)}
+.panes{display:flex;gap:4px;margin:15px 0 0}
+.panes button{font:600 16px var(--head);padding:10px 16px;border:1px solid #e6a2c1;border-bottom:0;border-radius:12px 12px 0 0;background:#ffe6f1;color:#703354;cursor:pointer}
+.panes button[aria-pressed=true]{background:#bf3278;color:white}
+#findings .chart{margin-top:0;border-top-left-radius:0}
+.helper{display:flex;gap:12px;align-items:center;margin:0 0 18px}
+.helper img{width:74px;height:96px;object-fit:contain}
+.helper button{border:1px solid #70cfc6;background:#edfffc;border-radius:15px;padding:12px 16px;text-align:left;color:#344647;font:15px/1.4 var(--body);cursor:pointer}
+.helper b{display:block;font:12px var(--pix);color:#13726f;margin-bottom:5px}
+[hidden]{display:none!important}
+@media(max-width:720px){.headset,.hero .stk.cd{display:none}.launch a{--size:38px;font-size:10px;padding:3px}.sleeve{flex-wrap:wrap;gap:6px}.sleeveLabel{width:100%;text-align:center;margin:0 0 8px}.sleeveLabel small{display:inline}.pc{width:22%;height:clamp(88px,26vw,115px);--size:clamp(36px,12vw,60px);font-size:13px}.pc .reverse{font-size:10px;overflow-wrap:anywhere}.reverse strong{font-size:15px}.panes button{flex:1;padding:8px 3px;font-size:14px}.win h2 .deskIcon,.win h2 .gemIcon{--size:29px}.hero .intro{font-size:15px}.hero .kao{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.pc,.pc span{transition:none}.helper img{display:none}}
+</style></head>
 <body>
 
 <div id="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="pattern"></div></div>
@@ -232,14 +271,10 @@
 
 <main>
   <header class="hero wrap">
-    <span class="stk bow hide-sm" style="--s:78px; left:0; top:40px; --r:-14deg"></span>
-    <span class="stk teal hide-sm" style="--s:58px; right:20px; top:30px; --r:12deg; --d:-1.4s"></span>
-    <span class="stk spark hide-sm" style="--s:44px; right:6%; bottom:6px; --d:-2.2s"></span>
-    <span class="stk star hide-sm" style="--s:50px; left:9%; bottom:0; --r:10deg; --d:-.8s"></span>
-    <h1 class="glossy">my pr<span class="t">o</span>jects <span class="h">♥</span></h1>
+    <i aria-hidden="true" class="deskIcon headset" style="--x:33.333333333333336%;--y:33.333333333333336%"></i><span class="stk cd"></span><h1 class="glossy">my pr<span class="t">o</span>jects <span class="h">♥</span></h1>
     <p class="kao">✧ data analysis · visualization · design ✧</p>
     <p class="intro">From the brain of a student who loves starting projects around personal interests. I love asking <i>why</i> something works and answering it with real data :)</p>
-  </header>
+  <nav class="launch" aria-label="Project shortcuts"><a href="#kpop"><i aria-hidden="true" class="deskIcon " style="--x:66.66666666666667%;--y:100%"></i>Overview</a><a href="#findings"><i aria-hidden="true" class="deskIcon " style="--x:0%;--y:33.333333333333336%"></i>Findings</a><a href="#dashboard"><i aria-hidden="true" class="deskIcon " style="--x:100%;--y:33.333333333333336%"></i>Dashboard</a><a href="dataset.html"><i aria-hidden="true" class="deskIcon " style="--x:33.333333333333336%;--y:100%"></i>Dataset</a></nav></header>
 
   <div class="wrap">
     <article class="win feature" id="kpop">
@@ -254,7 +289,7 @@
           <div class="stat t"><b>20</b><span>official MVs from 4 groups, all collected the same day</span></div>
           <div class="stat"><b>1.07M</b><span>views per day for ILLIT's "It's Me," the #1 MV</span></div>
         </div>
-        <div class="btns">
+        <div class="sleeve"><div class="sleeveLabel">♡ Group cards <small>flip for top MV ↻</small></div><button class="pc" style="--r:-6deg;--t:#d5bbff" aria-pressed="false" aria-label="BTS, flip for top video"><span class="front"><i aria-hidden="true" class="gemIcon " style="--x:25%;--y:0%"></i>BTS</span><span class="reverse">SWIM<strong>666K</strong><small>views/day</small></span></button><button class="pc" style="--r:4deg;--t:#ffaecd" aria-pressed="false" aria-label="ILLIT, flip for top video"><span class="front"><i aria-hidden="true" class="gemIcon " style="--x:75%;--y:0%"></i>ILLIT</span><span class="reverse">It’s Me<strong>1.07M</strong><small>views/day</small></span></button><button class="pc" style="--r:-4deg;--t:#96eae5" aria-pressed="false" aria-label="aespa, flip for top video"><span class="front"><i aria-hidden="true" class="gemIcon " style="--x:50%;--y:0%"></i>aespa</span><span class="reverse">LEMONADE<strong>548K</strong><small>views/day</small></span></button><button class="pc" style="--r:6deg;--t:#ffe397" aria-pressed="false" aria-label="TWICE, flip for top video"><span class="front"><i aria-hidden="true" class="gemIcon " style="--x:0%;--y:33.333333333333336%"></i>TWICE</span><span class="reverse">THIS IS FOR<strong>300K</strong><small>views/day</small></span></button></div><div class="btns">
           <a class="btn" href="#dashboard">♡ Play with the dashboard</a>
           <a class="btn alt" href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">Open in Tableau ↗</a>
           <a class="btn ghost" href="dataset.html">▦ View the dataset</a>
@@ -266,7 +301,7 @@
       <section class="win alt">
         <div class="bar"><span>✦ the_question.txt</span><b><i>_</i><i>×</i></b></div>
         <div class="in">
-          <h2>Why I made this</h2>
+          <h2><i aria-hidden="true" class="deskIcon " style="--x:33.333333333333336%;--y:66.66666666666667%"></i>Why I made this</h2>
           <p>I've been a K-pop fan forever and I'm obsessed with visual design, so I kept wondering: does the way an MV <i>looks</i> actually change how well it does? Not just who's in it, but the colors, the concept, the whole vibe.</p>
           <p>I picked four groups across three generations: BTS and TWICE (the veterans), aespa (4th gen) and ILLIT (the babies). That way I could see if creative choices matter as much as how established a group is.</p>
         </div>
@@ -274,7 +309,7 @@
       <section class="win">
         <div class="bar"><span>♡ how_i_did_it.xls</span><b><i>_</i><i>×</i></b></div>
         <div class="in">
-          <h2>How I did it</h2>
+          <h2><i aria-hidden="true" class="deskIcon " style="--x:66.66666666666667%;--y:100%"></i>How I did it</h2>
           <p>I built my own dataset: the 5 most recent Korean title tracks per group, official MVs only, with every view count collected on the same day (Dec 19, 2026).</p>
           <p><b>Views per day, not total views.</b> BTS's songs go back six years and ILLIT's only two, so total views would just reward older songs. Dividing by days since release makes it fair.</p>
           <p><b>Fixed tags.</b> Every MV got one concept and one color tone (my read of the video's overall look) from set lists. Main color comes from the YouTube thumbnail, since that's what you see before you click, so it describes the thumbnail, not the whole video.</p>
@@ -286,7 +321,7 @@
       <div class="bar"><span>✧ findings.exe</span><b><i>_</i><i>□</i><i>×</i></b></div>
       <div class="in">
         <span class="stk cd hide-sm" style="--s:66px; right:-24px; top:-26px; --d:-1s"></span>
-        <h2>What I found <span class="p">♡</span></h2>
+        <h2><i aria-hidden="true" class="deskIcon " style="--x:0%;--y:33.333333333333336%"></i>What I found <span class="p">♡</span></h2>
         <figure class="chart" aria-label="Average views per day by color tone">
           <h3>Bright MVs get about 2x the daily views</h3>
           <p class="sub">YouTube views per day, by the MV's color tone</p>
@@ -326,7 +361,7 @@
           </table>
           <figcaption>bright MVs are older, so newness is unlikely to explain their whole lead · days counted to Dec 19, 2026</figcaption>
         </figure>
-        <ol class="finds">
+        <div class="helper"><img src="miku.webp" alt=""><button><b>♡ Miku’s notes · next fact ↻</b><span aria-live="polite">ILLIT’s “It’s Me” averaged 1.07 million views a day.</span></button></div><ol class="finds">
           <li><b>Bright visuals win.</b> Bright MVs averaged about 505K views a day, roughly double dark (255K) and muted (253K) ones. The medians tell the same story (371K vs. 180K and 209K), and even without ILLIT's "It's Me," bright still averages 363K, so it isn't just one viral hit carrying it. Newness probably isn't what's behind it either: the bright MVs are actually older (a median of about 950 days out vs. about 545 for dark and muted), and views per day usually favors newer songs.</li>
           <li><b>It holds up inside 3 of 4 groups.</b> Compared only with their own dark and muted MVs, bright ones did better for ILLIT, TWICE and BTS. aespa is the exception: their dark, futuristic MVs ("LEMONADE," "Whiplash") are their biggest. ILLIT, TWICE and aespa have only 1 bright MV each here, so this is a pattern I noticed, not proof that bright concepts cause more views.</li>
           <li><b>Fun is the strongest concept.</b> Fun MVs averaged about 596K a day, ahead of Futuristic (417K) and Emotional (339K). Cute (94K) and Dreamy (156K) came last, which honestly surprised me.</li>
@@ -355,7 +390,7 @@
       <section class="win">
         <div class="bar"><span>✦ keeping_it_real.txt</span><b><i>_</i><i>×</i></b></div>
         <div class="in">
-          <h2>Things to keep in mind</h2>
+          <h2><i aria-hidden="true" class="deskIcon " style="--x:100%;--y:66.66666666666667%"></i>Things to keep in mind</h2>
           <ul class="list">
             <li><b>It's a small sample.</b> 20 songs can show patterns, not prove them. Some categories, like Pastel, have just 1 song.</li>
             <li><b>Newer songs get a boost.</b> Views pile up fastest right after release. (The bright MVs are older, so this works against them here.)</li>
@@ -369,7 +404,7 @@
       <section class="win alt">
         <div class="bar"><span>♡ tools_and_vibes.exe</span><b><i>_</i><i>×</i></b></div>
         <div class="in">
-          <h2>Tools &amp; design</h2>
+          <h2><i aria-hidden="true" class="deskIcon " style="--x:33.333333333333336%;--y:100%"></i>Tools &amp; design</h2>
           <ul class="list t">
             <li><b>Excel for the web:</b> formulas for release day, days since release and views per day</li>
             <li><b>PivotTables:</b> one for each comparison (concept, tone, color, group, day)</li>
@@ -386,7 +421,7 @@
       <div class="bar"><span>✧ whats_next.txt</span><b><i>_</i><i>×</i></b></div>
       <div class="in">
         <span class="stk bfly hide-sm" style="--s:58px; right:-20px; top:-24px; --r:14deg; --d:-2s"></span>
-        <h2>What's next</h2>
+        <h2><i aria-hidden="true" class="deskIcon " style="--x:100%;--y:33.333333333333336%"></i>What's next</h2>
         <p>Next, I want to add more songs and groups to see if "bright wins" holds up at a bigger scale. I also want to dig into <i>why</i> "It's Me" blew up (dance challenges? TikTok? both?). More projects coming soon ♡</p>
       </div>
     </section>
@@ -423,5 +458,26 @@
 })();
 </script>
 
-</body>
+<script>
+const figures=[...document.querySelectorAll('#findings figure')];
+const panes=document.createElement('div');panes.className='panes';figures[0].before(panes);
+['Color tone','By group','Release age'].forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;panes.append(b);
+ figures[i].id='plot'+i;b.setAttribute('aria-controls',figures[i].id);
+ b.onclick=()=>figures.forEach((f,j)=>{f.hidden=i!==j;panes.children[j].setAttribute('aria-pressed',String(i===j))})
+});panes.firstChild.click();
+document.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{
+ const flipped=b.getAttribute('aria-pressed')==='false';
+ b.setAttribute('aria-pressed',String(flipped));b.setAttribute('aria-label',b.firstChild.textContent+(flipped?', '+b.lastChild.innerText+', flip back':', flip for top video'))
+});
+const fact=document.querySelector('.helper span'),notes=[fact.textContent,'Bright led in three groups. For aespa, dark and muted videos averaged more views.','The median bright MV was 950 days old when I collected the data.'];let note=0;
+document.querySelector('.helper button').onclick=()=>fact.textContent=notes[++note%notes.length];
+document.querySelectorAll('.win').forEach(w=>{
+ const box=w.querySelector('.in'),bar=w.querySelector('.bar'),b=document.createElement('button');
+ b.className='fold';bar.querySelector('b').replaceChildren(b);
+ function show(open){box.hidden=!open;w.classList.toggle('folded',!open);b.textContent=open?'−':'+';b.setAttribute('aria-expanded',String(open));b.title=(open?'Minimize ':'Restore ')+bar.firstChild.textContent}
+ b.onclick=()=>show(box.hidden);show(true);
+ document.querySelectorAll('a[href="#'+w.id+'"]').forEach(a=>a.addEventListener('click',()=>show(true)));
+});
+</script></body>
 </html>
