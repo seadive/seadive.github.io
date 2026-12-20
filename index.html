@@ -1699,6 +1699,7 @@ const lip = (() => {
     pendant=charm; applicatorY=-.66;
     const button=charm.getObjectByName('Pendant_Silver');
     button.userData.pressAxis=new THREE.Vector3(0,0,-1);
+    lip.button=button;
     if (LIPGLOSS) fireBtn.node=button;   // (not if it was already unlocked into the vape)
     lip.tint=tint;
     window.y2kLayout?.();
@@ -1787,15 +1788,17 @@ const lip = (() => {
 })();
 // what the vape had, so unlocking can put it all back
 const vapeSaved = { vis: new Map(vape.children.map((o) => [o, o.visible])), hitGeo: hitBox.geometry, hitPos: hitBox.position.clone(), fire: { ...fireBtn }, edges: edgeLights.slice() };
-if (LIPGLOSS) {
-  vape.children.forEach((o) => { if (o !== hitBox) o.visible = false; });   // hide every vape part
-  vape.add(lip.group);
-  // a generous invisible tap area around the tube
-  hitBox.geometry = new THREE.CylinderGeometry(0.5, 0.5, 2.05, 16);
+const lipHitGeo = new THREE.CylinderGeometry(0.5, 0.5, 2.05, 16);   // a generous invisible tap area around the tube
+// put the lip gloss in the vape's place (on load, or when the vape's side button turns it back)
+function wearGloss() {
+  vape.children.forEach((o) => { if (o !== hitBox && o !== lip.group) o.visible = false; });   // hide every vape part
+  vape.add(lip.group); lip.group.visible = true;
+  hitBox.geometry = lipHitGeo;
   hitBox.position.set(0, -0.02, 0);
-  fireBtn.node = lip.heart; fireBtn.panel = null;
+  fireBtn.node = lip.button || lip.heart; fireBtn.panel = null;
   edgeLights.length = 0;
 }
+if (LIPGLOSS) wearGloss();
 
 /* ---- Blender model (vape.glb) ----
    When it loads, it takes the place of the hand-built body, flap, mouthpiece, side panel, bottom and chain.
@@ -1896,7 +1899,10 @@ function makeRope(silverMat, ribbonMat) {
 }
 // the old hand-built vape stays hidden while vape.glb downloads (shown anyway after 12s, e.g. on a very slow connection)
 let vapeShown = LIPGLOSS;   // the lip gloss is hand-built, so it shows right away
+let vapeLoadStarted = false;
 function loadVapeModel() {
+if (vapeLoadStarted) return;
+vapeLoadStarted = true;
 setTimeout(() => { if (!vapeShown) { vapeShown = true; window.vapeSim.modelFailed = true; window.y2kLayout && window.y2kLayout(); } }, 12000);
 new GLTFLoader().load(MODEL_URL, (gltf) => {
   const root = gltf.scene;
@@ -1968,24 +1974,160 @@ async function checkVapePassword(text) {
     return VAPE_LOCK.hashes.includes(h);
   } catch (_) { return false; }
 }
+/* The magic swap: the gloss spins faster and faster and shrinks into a glow with a burst of sparkles,
+   then the vape spins out of the glow and pops up to full size with a puff of vapor.
+   The gloss moves to its own holder for this, so the vape (hidden until vape.glb is in) can't flash early. */
+const MORPH = { out: 0.8, grow: 1.1, sparkles: 90 };
+let morph = null;
+const morphFx = (() => {
+  // soft glow ball
+  const gc = document.createElement('canvas'); gc.width = gc.height = 128;
+  const gx = gc.getContext('2d'), rg = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.25, 'rgba(255,200,230,0.8)'); rg.addColorStop(0.6, 'rgba(255,120,190,0.25)'); rg.addColorStop(1, 'rgba(255,120,190,0)');
+  gx.fillStyle = rg; gx.fillRect(0, 0, 128, 128);
+  const glowTex = new THREE.CanvasTexture(gc); glowTex.colorSpace = THREE.SRGBColorSpace;
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  glow.renderOrder = 10; glow.visible = false; scene.add(glow);
+  // four-point twinkle stars
+  const sc = document.createElement('canvas'); sc.width = sc.height = 64;
+  const sx = sc.getContext('2d');
+  sx.translate(32, 32); sx.fillStyle = '#fff';
+  sx.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? 5 : 30, a = k * Math.PI / 4 - Math.PI / 2; sx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } sx.closePath(); sx.fill();
+  const starTex = new THREE.CanvasTexture(sc); starTex.colorSpace = THREE.SRGBColorSpace;
+  const N = MORPH.sparkles, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = [], base = [];
+  const tints = ['#ffffff', '#ff8cc6', '#39c5bb', '#ffd1e8', '#b8fff6'].map((c) => new THREE.Color(c));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({ map: starTex, size: 0.16, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 });
+  const pts = new THREE.Points(geo, mat); pts.renderOrder = 11; pts.visible = false; pts.frustumCulled = false; scene.add(pts);
+  let life = 0;
+  return {
+    glow,
+    burst(center) {
+      for (let i = 0; i < N; i++) {
+        const d = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize();
+        vel[i] = d.multiplyScalar(0.9 + Math.random() * 1.8);
+        base[i] = center.clone().addScaledVector(d, 0.05);
+        tints[i % tints.length].toArray(col, i * 3);
+      }
+      geo.attributes.color.needsUpdate = true;
+      life = 0; pts.visible = true;
+    },
+    update(dt) {
+      if (!pts.visible) return;
+      life += dt;
+      for (let i = 0; i < N; i++) {
+        const v = vel[i], b = base[i];
+        b.addScaledVector(v, dt); v.multiplyScalar(Math.exp(-2.2 * dt)); v.y += 0.35 * dt;   // slow down and float up
+        b.toArray(pos, i * 3);
+      }
+      geo.attributes.position.needsUpdate = true;
+      mat.opacity = Math.max(0, 1 - life / 1.8) * (0.75 + 0.25 * Math.sin(life * 30));   // twinkle while fading
+      mat.size = 0.16 * (1 + life * 0.4);
+      if (life > 1.8) pts.visible = false;
+    },
+  };
+})();
+function playMagic() {
+  if (muted || !audioCtx) return;
+  const ctx = audioCtx, now = ctx.currentTime, v = CONFIG.sound.volume;
+  // a rising sparkle arpeggio, like a wand going "ting-ting-ting"
+  [1047, 1319, 1568, 2093, 2637, 3136].forEach((f, i) => {
+    const t = now + i * 0.07, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09 * v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 1);
+  });
+  // soft rising shimmer under it
+  const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 1.4);
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
+  bp.frequency.setValueAtTime(1800, now); bp.frequency.exponentialRampToValueAtTime(7000, now + 1.2);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.07 * v, now + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.3);
+  src.connect(bp).connect(g).connect(ctx.destination); src.start(now); src.stop(now + 1.4);
+}
+let vapeVis = null;   // which vape parts were showing when it last turned into the gloss
 function becomeVape() {
-  if (!LIPGLOSS) return;
+  if (!LIPGLOSS || morph) return;
   LIPGLOSS = false;
   try { sessionStorage.setItem('seadiveVape', '1'); } catch (_) {}
-  phase = 'idle'; phaseTime = 0; document.body.classList.remove('hitting');
-  lip.group.visible = false;
-  vape.remove(lip.group);
-  vapeSaved.vis.forEach((v, o) => { o.visible = v; });
+  phase = 'morph'; phaseTime = 0; document.body.classList.remove('hitting');   // taps wait until the swap is done
+  lip.update(0);
+  // the gloss leaves the vape group for its own holder, so it can shrink away while the vape loads
+  const holder = new THREE.Group();
+  holder.position.copy(vape.position); holder.quaternion.copy(vape.quaternion); holder.scale.copy(vape.scale);
+  vape.remove(lip.group); holder.add(lip.group); scene.add(holder);
+  (vapeVis || vapeSaved.vis).forEach((v, o) => { o.visible = v; });
   hitBox.geometry = vapeSaved.hitGeo; hitBox.position.copy(vapeSaved.hitPos);
   fireBtn.node = vapeSaved.fire.node; fireBtn.panel = vapeSaved.fire.panel;
+  if (vapeVis) { fireBtn.node = vapeSaved.loadedFire || fireBtn.node; fireBtn.panel = vapeSaved.loadedPanel || fireBtn.panel; }
   edgeLights.length = 0; edgeLights.push(...vapeSaved.edges);
   hintEl.textContent = '♡ tap the vape ♡';
-  vapeShown = false;          // the hand-built vape waits off-screen while vape.glb loads (a second or two)
-  window.vapeSim.modelReady = false;
-  loadVapeModel();
-  startExhale();              // poof
-  playExhale();
+  if (!vapeLoadStarted) { vapeShown = false; window.vapeSim.modelReady = false; loadVapeModel(); }   // vape.glb loads while the gloss spins away
+  morph = { t: 0, to: 'vape', holder, swapAt: -1 };
+  playMagic();
   window.y2kFound && window.y2kFound('color');
+}
+// the vape's side button: back to the lip gloss, same magic the other way round
+function becomeGloss() {
+  if (LIPGLOSS || morph) return;
+  try { sessionStorage.removeItem('seadiveVape'); } catch (_) {}
+  phase = 'morph'; phaseTime = 0; document.body.classList.remove('hitting');
+  vapeSaved.loadedFire = fireBtn.node; vapeSaved.loadedPanel = fireBtn.panel;
+  morph = { t: 0, to: 'gloss', holder: null, swapAt: -1 };
+  playMagic();
+}
+// runs every frame while a swap plays (after the vape's normal pose is worked out)
+const _mc = new THREE.Vector3(), _mq = new THREE.Quaternion(), _mY = new THREE.Vector3(0, 1, 0);
+function updateMorph(dt) {
+  morphFx.update(dt);
+  if (!morph) return;
+  morph.t += dt;
+  const t = morph.t, glow = morphFx.glow;
+  vape.getWorldPosition(_mc);
+  glow.position.copy(_mc);
+  // 1) the old one spins faster and faster and shrinks into a glow
+  if (morph.swapAt < 0 && t <= MORPH.out + dt) {
+    const u = Math.min(t / MORPH.out, 1), e = u * u * u;
+    _mq.setFromAxisAngle(_mY, e * Math.PI * 6);
+    if (morph.holder) {
+      morph.holder.position.copy(vape.position); morph.holder.position.y += 0.15 * Math.sin(u * Math.PI);
+      morph.holder.quaternion.copy(vape.quaternion).premultiply(_mq);
+      morph.holder.scale.setScalar(vape.scale.x * Math.max(0.001, 1 - e));
+    } else {
+      vape.position.y += 0.15 * Math.sin(u * Math.PI);
+      vape.quaternion.premultiply(_mq);
+      vape.scale.multiplyScalar(Math.max(0.001, 1 - e));
+    }
+    glow.visible = true; glow.material.opacity = 0.6 * u; glow.scale.setScalar(0.4 + 0.9 * u);
+    if (u >= 1) {
+      morphFx.burst(_mc);
+      if (morph.holder) { scene.remove(morph.holder); morph.holder = null; }
+      if (morph.to === 'gloss') {          // swap the vape's parts for the gloss while it's hidden in the light
+        vapeVis = new Map(vape.children.filter((o) => o !== lip.group).map((o) => [o, o.visible]));
+        LIPGLOSS = true; lip.update(0); wearGloss();
+        hintEl.textContent = '♡ tap the lip gloss ♡';
+      }
+      morph.out = true;
+    }
+    if (!morph.out) return;
+  }
+  // 2) wait (glowing) until the new one is ready, then it spins out of the light and pops up to size
+  if (morph.swapAt < 0) {
+    if (morph.to === 'vape') vape.scale.setScalar(0.001);
+    glow.material.opacity = 0.55 + 0.1 * Math.sin(t * 9); glow.scale.setScalar(1.3 + 0.1 * Math.sin(t * 6));
+    if (morph.to === 'gloss' || vapeShown) morph.swapAt = t;
+    else return;
+  }
+  const g = Math.min((t - morph.swapAt) / MORPH.grow, 1);
+  const c1 = 1.7, back = 1 + (c1 + 1) * Math.pow(g - 1, 3) + c1 * Math.pow(g - 1, 2);   // overshoot a little, then settle
+  vape.scale.multiplyScalar(Math.max(0.001, back));
+  vape.quaternion.premultiply(_mq.setFromAxisAngle(_mY, -Math.pow(1 - g, 3) * Math.PI * 4));
+  glow.material.opacity = 0.6 * (1 - g); glow.scale.setScalar(1.3 + 0.8 * g);
+  if (g >= 1) {
+    glow.visible = false; morph = null; phase = 'idle'; phaseTime = 0;
+    window.vapeSim.modelReady = true;
+    [100, 900].forEach((ms) => setTimeout(() => window.y2kLayout && window.y2kLayout(), ms));   // new outline, so lay the icons out again
+  }
 }
 function askVapePassword() {
   if (document.querySelector('.win98.vlock')) return;
@@ -1999,7 +2141,8 @@ function askVapePassword() {
     <div class="vl-row"><button class="ok" type="submit">unlock</button><button class="ok vl-x" type="button">cancel</button></div></form>`;
   w.querySelector('.rid').textContent = VAPE_LOCK.riddle;
   const input = w.querySelector('.vl-in'), err = w.querySelector('.vl-err');
-  const close = () => w.remove();
+  const y0 = scrollY;
+  const close = () => { w.remove(); if (document.activeElement === input) input.blur(); setTimeout(() => { if (Math.abs(scrollY - y0) > 2) scrollTo(0, y0); }, 120); };   // iPhone keyboards can leave the page scrolled
   w.querySelector('.bar b').onclick = close;
   w.querySelector('.vl-x').onclick = close;
   ['pointerdown', 'touchstart'].forEach((t) => w.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
@@ -2819,8 +2962,9 @@ function onFireBtnAt(x, y) {
   return Math.hypot(x - sx, y - sy) <= Math.max(26, r + 12);        // a little extra room for fingers
 }
 function pressFireBtn() {
+  if (morph) return;
   if (LIPGLOSS) askVapePassword();   // the lip gloss heart is a lock, not a color button
-  else setVapeColor(colorIdx + 1);
+  else becomeGloss();                // the vape's side button turns it back into the gloss
   const node = fireBtn.node;
   if (node.userData.pressing) return;
   node.userData.pressing = true;
@@ -3030,9 +3174,10 @@ function tick(dt) {
   let k = 0, holdAmt = 0, present = 0;
   if (LIPGLOSS) {
     // lip gloss: it stays put and only leans in a little while the cap comes off
-    if (phase !== 'idle') phaseTime += dt;
-    present = lip.update(phase === 'idle' ? 0 : phaseTime);
-    if (phase !== 'idle' && phaseTime >= lip.duration) { phase = 'idle'; phaseTime = 0; lip.update(0); present = 0; document.body.classList.remove('hitting'); }
+    const busy = phase !== 'idle' && phase !== 'morph';   // (stays closed during the magic swap)
+    if (busy) phaseTime += dt;
+    present = lip.update(busy ? phaseTime : 0);
+    if (busy && phaseTime >= lip.duration) { phase = 'idle'; phaseTime = 0; lip.update(0); present = 0; document.body.classList.remove('hitting'); }
   } else if (phase !== 'idle') {
     phaseTime += dt;
     if (phase === 'raise') {
@@ -3079,6 +3224,7 @@ function tick(dt) {
   vape.quaternion.slerpQuaternions(qIdle, qHold, k);
   updateSpin(dt, LIPGLOSS ? present : k);   // your own hold-and-drag spin on top of the pose
   vape.scale.setScalar(phoneScale + (1 - phoneScale) * k);   // full size while it's at your mouth
+  updateMorph(dt);     // gloss -> vape magic swap (only right after the password)
 
   // Chain swings gently, and more while the vape is moving
   chainPivot.rotation.y = Math.sin(t * 1.1) * 0.12 + Math.sin(k * Math.PI) * 0.5;
@@ -3091,7 +3237,7 @@ function tick(dt) {
   ledGlow.material.opacity = 0.15 * L.idleGlow + 0.85 * holdAmt * flicker;
   ledLight.intensity = L.lightIntensity * holdAmt * flicker;
   sideScreen.update(t, holdAmt, hits);
-  if (rope) rope.update(dt);
+  if (rope && vape.scale.x > 0.3) rope.update(dt);   // (paused while the vape is tiny during the magic swap)
   for (const edge of edgeLights) {
     edge.lens.emissiveIntensity = .08 + 2.2 * holdAmt * flicker;
     edge.halo.opacity = .38 * holdAmt * flicker;
@@ -3121,7 +3267,7 @@ function loop() {
   if (document.documentElement.classList.contains('scrollpage') && scrollY > viewH() + 10) { requestAnimationFrame(loop); return; }
   tick(dt);
   if (viewW() !== lastW || viewH() !== lastH) resize(); // catch silent size changes, never stretch
-  vape.visible = vapeShown;            // hidden until vape.glb is in, so the old hand-built vape never flashes
+  vape.visible = vapeShown && !(morph && morph.to === 'vape' && morph.swapAt < 0);   // hidden until vape.glb is in, so the old hand-built vape never flashes
   renderer.render(scene, camera);
   vape.visible = true;                 // (stays "visible" for tap tests and layout measuring)
   requestAnimationFrame(loop);
@@ -3198,7 +3344,7 @@ window.vapeSim = {
     get list() { try { return (player.getPlaylist() || []).slice(); } catch (_) { return []; } },
     get title() { try { return (player.getVideoData() || {}).title || ''; } catch (_) { return ''; } },
   },
-  CONFIG, tick, render: () => renderer.render(scene, camera), startHit, get player() { return player; } };
+  CONFIG, tick, render: () => { vape.visible = vapeShown && !(morph && morph.to === 'vape' && morph.swapAt < 0); renderer.render(scene, camera); vape.visible = true; }, startHit, get player() { return player; } };
 if (LIPGLOSS) window.vapeSim.modelReady = true; else hintEl.textContent = '♡ tap the vape ♡';
 [100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t));
 if (!new URLSearchParams(location.search).has('noloop')) loop();
