@@ -18,12 +18,12 @@ obsessed: BTS, Jungkook, ILLIT, Hatsune Miku, pink everything, y2k
 #   heart, heart purple, heart teal, bow, cd, star, sparkle, cherry, butterfly, mic, bubble, bunny, chick, flame, candy, flower, phone, leek
 BTS | | photos/bts-group.webp
 ILLIT | | photos/illit-group.webp
-LE SSERAFIM | | flame
-Taylor Swift | | sparkle
+LE SSERAFIM | | photos/le-sserafim.webp
+Taylor Swift | | photos/taylor-swift.webp
 aespa | | photos/aespa-group.webp
-YENA | | chick
-Hatsune Miku | | mic
-KiiKii | | candy
+YENA | | photos/yena.webp
+Hatsune Miku | | photos/miku-top8.webp
+TWICE | | photos/twice-group.webp
 
 [links]
 # name | link
@@ -42,5 +42,5 @@ miku song: World is Mine
 [photos]
 # file name (or link) | caption
 photos/jk.jpg | the 1997 boy ♡
-photos/illit-group.webp | not cute anymore
+photos/illit.jpg | not cute anymore
 photos/miku.jpg | miku kawaii!
