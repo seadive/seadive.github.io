@@ -3713,15 +3713,27 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     <a class="ico tap" data-act="web" style="--d:-.8s" target="_blank" rel="noopener" title="open my playlist on YouTube"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="-48.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>WEB.m3u</span></a>
     <div class="ico tap" data-act="secret" style="--d:-1.6s" title="secret.txt"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="-96.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>secret.txt</span></div>
     <div class="ico tap" data-act="bin" style="--d:-2.4s" title="recycle bin"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="-144.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>recycle bin</span></div>
-    <a class="ico tap" href="projects.html" style="--d:-3.2s" title="my data projects"><svg viewBox="0 0 48 48" aria-hidden="true" style="overflow:hidden">
+    <a class="ico tap" href="projects.html" style="--d:-3.2s" title="my data projects"><svg viewBox="0 0 48 48" aria-hidden="true">
       <defs>
-        <filter id="projectRose" color-interpolation-filters="sRGB"><feColorMatrix values="-.34 1.12 0 0 .17  .86 .14 0 0 0  0 0 .78 0 .04  0 0 0 1 0"/></filter>
-        <clipPath id="projectPocket"><path d="M3 24Q4 22 10 23L19 25Q24 26 30 25L40 23Q45 22 46 24V47H3Z"/></clipPath>
+        <linearGradient id="pjBack" x2="0" y2="1"><stop stop-color="#acfff6"/><stop offset=".4" stop-color="#39bdbd"/><stop offset="1" stop-color="#237888"/></linearGradient>
+        <linearGradient id="pjGlass" x2=".15" y2="1"><stop stop-color="#efffff"/><stop offset=".12" stop-color="#80f7ea"/><stop offset=".48" stop-color="#31c6c1"/><stop offset=".86" stop-color="#78e7eb"/><stop offset="1" stop-color="#31aba9"/></linearGradient>
+        <path id="pjStar" d="M0-5Q.5-.5 4 0Q.5.5 0 5Q-.5.5-4 0Q-.5-.5 0-5" fill="white"/>
       </defs>
-      <image href="desktop.webp" x="-48" y="-144" width="192" height="192" filter="url(#projectRose)"/>
-      <svg x="6" y="-1" width="36" height="31" viewBox="0 0 48 48" preserveAspectRatio="none" overflow="hidden"><image href="desktop.webp" x="-96" y="-144" width="192" height="192"/></svg>
-      <image href="desktop.webp" x="-48" y="-144" width="192" height="192" clip-path="url(#projectPocket)" filter="url(#projectRose)"/>
-      <svg x="15" y="24" width="18" height="18" viewBox="0 0 1 1" overflow="hidden"><image href="charms.webp" x="-2" y="0" width="5" height="4" preserveAspectRatio="none"/></svg>
+      <g stroke-linejoin="round">
+        <path d="M4 24 2 10Q2 6 6 6H16L21 11H40Q44 11 44 15V24Z" fill="url(#pjBack)" stroke="#347989" stroke-width="1.2"/>
+        <path d="M4 16V10Q4 8 6 8H15" fill="none" stroke="white" stroke-linecap="round"/>
+        <g transform="rotate(6 27 18)">
+          <rect x="11" y="3" width="29" height="30" rx="3" fill="#fff8fc" stroke="#aa80ac" stroke-width="1.2"/>
+          <path d="M15 7H25" stroke="#e9a7cd" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16 21V15H21V21" fill="#b397ed"/><path d="M23 21V11H28V21" fill="#38ccc3"/><path d="M30 21V7H35V21" fill="#ff67ac"/>
+        </g>
+        <path d="M2 21Q2 17 6 17H18L22 20H41Q47 20 46 25L43 39Q42 43 38 43H9Q5 43 5 39Z" fill="url(#pjGlass)" stroke="#337d8b" stroke-width="1.3"/>
+        <path d="M4 23Q3 19 7 19H17L21 22H41Q45 22 43 26" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M5 25Q15 31 43 25L42 29Q21 35 6 29" fill="white" opacity=".27"/>
+        <path d="M7 37Q7 41 10 41H37Q41 41 41 37" fill="none" stroke="#c6fffc" stroke-width="1.2"/>
+        <svg x="15" y="22" width="18" height="18" viewBox="0 0 1 1" overflow="hidden"><image href="charms.webp" width="5" height="4" preserveAspectRatio="none"/></svg>
+        <use href="#pjStar" x="10" y="26"/><use href="#pjStar" transform="translate(37 35) scale(.72)"/>
+      </g>
     </svg><span>projects</span></a>
   </div>
 
