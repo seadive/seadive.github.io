@@ -1617,7 +1617,7 @@ const lip = (() => {
   coatGeo.computeVertexNormals();
   const wetTip=new THREE.Mesh(coatGeo,gel);
   wetTip.renderOrder=5;
-  new GLTFLoader().load('seadive-gloss.glb',({scene:model})=>{
+  new GLTFLoader().load('seadive-orbit.glb',({scene:model})=>{
     const body=model.getObjectByName('Bottle'), handle=model.getObjectByName('Wand'), charm=model.getObjectByName('Pendant');
     if(!body || !handle || !charm) return;
     const tint=silver.clone();
@@ -1625,6 +1625,8 @@ const lip = (() => {
     const finish={
       Tint:tint, Silver:silver, Crystal:new THREE.MeshMatcapMaterial({matcap:metalMap,color:0xffb8cf,transparent:true,opacity:.32,depthWrite:false}),
       Jelly:new THREE.MeshPhysicalMaterial({color:0xff3479,roughness:.27,clearcoat:.62,emissive:0x820737,emissiveIntensity:.19}),
+      Lagoon:new THREE.MeshBasicMaterial({color:0x31dace,toneMapped:false}),
+      Berry:new THREE.MeshBasicMaterial({color:0xbc2867,toneMapped:false}),
       Pearl:new THREE.MeshBasicMaterial({color:0xfff8ee,toneMapped:false}),
       Sugar:new THREE.MeshBasicMaterial({color:0xffedf9,side:THREE.DoubleSide,transparent:true,opacity:.82,depthWrite:false,toneMapped:false}),
       Flock:new THREE.MeshStandardMaterial({color:0xff4183,roughness:.84,emissive:0x6e0729}),
@@ -4098,10 +4100,35 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 <div id="deco">
   <!-- desktop icons -->
   <div class="icons">
-    <div class="ico tap" data-act="games" style="--d:0s" title="games"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="0.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>games.exe</span></div>
-    <a class="ico tap" data-act="web" style="--d:-.8s" target="_blank" rel="noopener" title="open my playlist on YouTube"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="-48.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>WEB.m3u</span></a>
-    <div class="ico tap" data-act="secret" style="--d:-1.6s" title="secret.txt"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="-96.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>secret.txt</span></div>
-    <div class="ico tap" data-act="bin" style="--d:-2.4s" title="recycle bin"><svg viewBox="0 0 48 48" style="overflow:hidden"><image href="desktop.webp" x="-144.000" y="-144.000" width="192.000" height="192.000" preserveAspectRatio="none" pointer-events="none"/></svg><span>recycle bin</span></div>
+    <div class="ico tap" data-act="games" style="--d:0s" title="games"><svg viewBox="0 0 48 48" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><defs>
+<linearGradient id="sdCandy" x2="0" y2="1"><stop stop-color="#fff4fd"/><stop offset=".21" stop-color="#ff9ecd"/><stop offset=".55" stop-color="#ff65a9"/><stop offset=".88" stop-color="#ffb8df"/><stop offset="1" stop-color="#e54594"/></linearGradient>
+<linearGradient id="sdIce" x2=".25" y2="1"><stop stop-color="white"/><stop offset=".28" stop-color="#ffd9ed"/><stop offset=".48" stop-color="#faf6ff"/><stop offset=".74" stop-color="#bda8e4"/><stop offset="1" stop-color="#fff1fc"/></linearGradient>
+<path id="sdLove" d="M0 6C-13-2-4-10 0-5C4-10 13-2 0 6Z" fill="url(#sdCandy)" stroke="#b43176" stroke-width="1.3"/>
+</defs>
+<path fill="url(#sdCandy)" stroke="#a72c6a" d="M4 27Q6 10 14 10L34 10Q42 10 44 27L46 37Q46 46 39 43L30 35H18L9 43Q2 46 2 37Z"/>
+<path d="M5 30Q7 13 14 13H34Q40 13 42 28M5 36Q4 45 12 37" stroke="white" fill="none"/>
+<path d="M11 17H16V21H20V26H16V30H11V26H7V21H11Z" fill="url(#pjGlass)" stroke="#226b83"/>
+<circle cx="32" cy="21" r="3.2" fill="#fff1a9" stroke="#9a516e"/><circle cx="38" cy="26" r="3.2" fill="url(#pjGlass)" stroke="#267687"/>
+<path d="M23 9Q10-3 15 14L24 12L33 14Q38-3 23 9Z" fill="url(#sdCandy)" stroke="#aa2968"/>
+<use href="#sdLove" transform="translate(24 11) scale(.64)"/>
+<path d="M21 30h6" stroke="#ab3972" stroke-width="2.5"/><use href="#pjStar" x="9" y="34"/><use href="#pjStar" x="29" y="15"/></svg><span>games.exe</span></div>
+    <a class="ico tap" data-act="web" style="--d:-.8s" target="_blank" rel="noopener" title="open my playlist on YouTube"><svg viewBox="0 0 48 48" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><path d="M4 36V11Q4 6 9 6H18L23 11H39Q44 11 44 17V36Z" stroke="#297986" fill="url(#pjBack)"/><path d="M7 15V10H16" fill="none" stroke="white"/>
+<circle cx="26" cy="21" r="16" fill="url(#sdIce)" stroke="#7b5996"/><path d="M14 12L26 21L20 7M38 30L26 21L31 35" fill="white" opacity=".83"/><path d="M34 9L26 21L40 16" fill="#8bf6e9"/><circle cx="26" cy="21" r="4.4" fill="white" stroke="#ab5599"/><circle cx="26" cy="21" r="2" fill="#529aaf"/>
+<path d="M2 22Q9 19 18 25H41Q47 25 46 30L43 41Q42 44 38 44H9Q5 44 5 40Z" fill="url(#pjGlass)" stroke="#337d8b"/>
+<path d="M5 24Q10 23 18 27H42M9 41H39" stroke="white" fill="none"/><use href="#sdLove" transform="translate(24 34) scale(1.13)"/><use href="#pjStar" x="11" y="30"/><use href="#pjStar" x="38" y="35"/></svg><span>WEB.m3u</span></a>
+    <div class="ico tap" data-act="secret" style="--d:-1.6s" title="secret.txt"><svg viewBox="0 0 48 48" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><path d="M8 6Q8 3 12 3H29L41 15V41Q41 45 37 45H12Q8 45 8 41Z" fill="url(#sdIce)" stroke="#91628e"/>
+<path d="M29 4V12Q29 15 32 15H40Z" fill="url(#sdCandy)" stroke="#a44979"/><path d="M12 18V7H24" stroke="white" fill="none" stroke-width="2"/>
+<path d="M15 13H23M15 18H32M15 23H26" stroke="#41beba" stroke-width="2.3"/>
+<path d="M7 28H42V35H7Z" stroke="#bc4282" fill="url(#sdCandy)"/><path d="M8 30H41" stroke="white"/>
+<path d="M20 35L17 43L24 40L32 43L29 34" fill="#ff6ba7" stroke="#ae3570"/>
+<circle cx="24" cy="32" r="10" fill="url(#sdCandy)" stroke="#b83274"/><circle cx="24" cy="32" r="8" fill="none" stroke="white"/><path d="M24 37C14 30 21 26 24 30C27 26 34 30 24 37" fill="white"/><use href="#pjStar" x="36" y="21"/></svg><span>secret.txt</span></div>
+    <div class="ico tap" data-act="bin" style="--d:-2.4s" title="recycle bin"><svg viewBox="0 0 48 48" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><path d="M6 14L10 40Q11 46 36 43L39 40L42 14Z" fill="url(#pjGlass)" stroke="#267180"/>
+<path d="M10 17L13 39M38 18L35 39" stroke="#fff" opacity=".86"/>
+<path d="M17 9V6Q17 2 21 2H28Q32 2 32 6V9" stroke="#795b84" stroke-width="4" fill="none"/><path d="M17 9V6Q17 2 21 2H28Q32 2 32 6V9" stroke="white" stroke-width="1.6" fill="none"/>
+<path d="M4 14Q4 7 12 7H36Q44 7 44 14V16Q24 20 4 16Z" fill="url(#sdIce)" stroke="#785781"/><path d="M9 11H39" stroke="#fff" stroke-width="2"/>
+<use href="#sdLove" transform="translate(24 14) scale(.65)"/>
+<g fill="white" stroke="#2f8994" stroke-width=".55"><path id="sdArrow" d="M17 25L20 20Q22 17 25 20L29 25L31 23L30 29L24 28L26 26L22 21L20 27Z"/><use href="#sdArrow" transform="rotate(120 24 30)"/><use href="#sdArrow" transform="rotate(240 24 30)"/></g>
+<use href="#pjStar" x="12" y="20"/><use href="#pjStar" x="36" y="22"/></svg><span>recycle bin</span></div>
     <a class="ico tap" href="projects.html" style="--d:-3.2s" title="my data projects"><svg viewBox="0 0 48 48" aria-hidden="true">
       <defs>
         <linearGradient id="pjBack" x2="0" y2="1"><stop stop-color="#acfff6"/><stop offset=".4" stop-color="#39bdbd"/><stop offset="1" stop-color="#237888"/></linearGradient>
