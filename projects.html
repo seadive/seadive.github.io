@@ -148,7 +148,13 @@
   .chart .rows .fill { font-size: 0; padding: 0; }
   .val { position: absolute; top: 50%; translate: 0 -50%; margin-left: 18px; font: 700 13px var(--head); color: var(--plum); white-space: nowrap; }
   .row.hi .val { color: var(--deep); }
-  .med { position: absolute; top: 50%; width: 18px; height: 18px; translate: -50% -50%; rotate: 45deg; background: var(--teal); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--teal2); z-index: 1; }
+  .med { position: absolute; top: 50%; width: 26px; height: 26px; translate: -50% -50%; z-index: 1; cursor: default; }
+  .med::before { content: ""; position: absolute; inset: 4px; rotate: 45deg; background: var(--teal); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--teal2); transition: scale .15s; }
+  /* hover a diamond (desktop): a little bubble with the median */
+  .med::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 4px; opacity: 0; pointer-events: none;
+    white-space: nowrap; padding: 5px 10px; border-radius: 999px; font: 700 12px var(--head); color: #fff; background: var(--teal2);
+    box-shadow: 0 4px 10px rgba(31,168,159,.3); transition: opacity .15s, translate .15s; z-index: 2; }
+  @media (hover: hover) { .med:hover { z-index: 3; } .med:hover::before { scale: 1.2; } .med:hover::after { opacity: 1; translate: -50% 0; } }
   .key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: -12px 0 18px; font-size: 12px; color: var(--mauve); }
   .key i { display: inline-block; vertical-align: -1px; margin-right: 5px; }
   .key .k-avg { width: 18px; height: 10px; border-radius: 0 6px 6px 0; background: linear-gradient(180deg, #ff8fc4, var(--pink)); }
@@ -286,10 +292,10 @@
           <p class="sub">YouTube views per day, by the MV's color tone</p>
           <div class="key"><span><i class="k-avg"></i>average</span><span><i class="k-med"></i>median (the middle MV, so one viral hit can't drag it up)</span></div>
           <div class="rows">
-            <div class="row hi"><span class="lab">Bright <em>(5)</em></span><div class="track"><div class="fill" style="width:100%"></div><span class="val" style="left:100%">505K</span><div class="med" style="left:73.6%" title="median 371K"></div></div></div>
-            <div class="row"><span class="lab">Dark <em>(8)</em></span><div class="track"><div class="fill" style="width:50.5%"></div><span class="val" style="left:50.5%">255K</span><div class="med" style="left:35.7%" title="median 180K"></div></div></div>
-            <div class="row"><span class="lab">Muted <em>(6)</em></span><div class="track"><div class="fill" style="width:50.1%"></div><span class="val" style="left:50.1%">253K</span><div class="med" style="left:41.4%" title="median 209K"></div></div></div>
-            <div class="row few"><span class="lab">Pastel <em>(1)</em></span><div class="track"><div class="fill" style="width:28.9%"></div><span class="val" style="left:28.9%">146K</span><div class="med" style="left:28.9%" title="median 146K (only 1 song)"></div></div></div>
+            <div class="row hi"><span class="lab">Bright <em>(5)</em></span><div class="track"><div class="fill" style="width:100%"></div><span class="val" style="left:100%">505K</span><div class="med" style="left:73.6%" data-tip="median 371K" aria-label="median 371K"></div></div></div>
+            <div class="row"><span class="lab">Dark <em>(8)</em></span><div class="track"><div class="fill" style="width:50.5%"></div><span class="val" style="left:50.5%">255K</span><div class="med" style="left:35.7%" data-tip="median 180K" aria-label="median 180K"></div></div></div>
+            <div class="row"><span class="lab">Muted <em>(6)</em></span><div class="track"><div class="fill" style="width:50.1%"></div><span class="val" style="left:50.1%">253K</span><div class="med" style="left:41.4%" data-tip="median 209K" aria-label="median 209K"></div></div></div>
+            <div class="row few"><span class="lab">Pastel <em>(1)</em></span><div class="track"><div class="fill" style="width:28.9%"></div><span class="val" style="left:28.9%">146K</span><div class="med" style="left:28.9%" data-tip="median 146K" aria-label="median 146K"></div></div></div>
           </div>
           <p class="meds">◆ Medians: Bright 371K · Dark 180K · Muted 209K · Pastel 146K. Bright still comes out about 2x ahead.</p>
           <figcaption>5 bright · 8 dark · 6 muted · 1 pastel MV striped = only 1 song, too few to compare · views collected Dec 19, 2026</figcaption>
