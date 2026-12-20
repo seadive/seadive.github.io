@@ -1521,6 +1521,7 @@ const LG = {
   },
   bottleOpacity: 0.22,   // 0 = invisible plastic, 1 = solid
 };
+let glossReady = false;   // true once the gloss model (or its stand-in) is showing
 const lip = (() => {
   const g = new THREE.Group();
   g.name = 'lipgloss';
@@ -1656,9 +1657,18 @@ const lip = (() => {
   coatGeo.computeVertexNormals();
   const wetTip=new THREE.Mesh(coatGeo,gel);
   wetTip.renderOrder=5;
+  // Hide the gloss until the Blender model is in, so the simple stand-in never flashes first
+  // (it still shows if the file fails or takes over 12s, e.g. on a very slow connection).
+  g.visible=false;
+  let revealed=false;
+  const reveal=()=>{
+    if(revealed) return; revealed=true; g.visible=true; glossReady=true;
+    if(LIPGLOSS && window.vapeSim){ window.vapeSim.modelReady=true; [100,900].forEach((t)=>setTimeout(()=>window.y2kLayout&&window.y2kLayout(),t)); }
+  };
+  setTimeout(reveal,12000);
   new GLTFLoader().load('seadive-orbit.glb?v=2',({scene:model})=>{
     const body=model.getObjectByName('Bottle'), handle=model.getObjectByName('Wand'), charm=model.getObjectByName('Pendant');
-    if(!body || !handle || !charm) return;
+    if(!body || !handle || !charm) return reveal();
     const tint=silver.clone();
     tint.color.copy(capMat.color).lerp(new THREE.Color(0xffffff),.43);
     const finish={
@@ -1702,8 +1712,8 @@ const lip = (() => {
     lip.button=button;
     if (LIPGLOSS) fireBtn.node=button;   // (not if it was already unlocked into the vape)
     lip.tint=tint;
-    window.y2kLayout?.();
-  },undefined,()=>console.warn('Using the lightweight gloss model'));
+    reveal();
+  },undefined,()=>{ console.warn('Using the lightweight gloss model'); reveal(); });
   // Pivot at the sponge, so the tip follows the swipe even as the handle turns.
   const point=new THREE.Vector3(), dest=new THREE.Vector3(), axis=new THREE.Vector3();
   const pose=new THREE.Quaternion(), inv=new THREE.Quaternion();
@@ -1792,7 +1802,7 @@ const lipHitGeo = new THREE.CylinderGeometry(0.5, 0.5, 2.05, 16);   // a generou
 // put the lip gloss in the vape's place (on load, or when the vape's side button turns it back)
 function wearGloss() {
   vape.children.forEach((o) => { if (o !== hitBox && o !== lip.group) o.visible = false; });   // hide every vape part
-  vape.add(lip.group); lip.group.visible = true;
+  vape.add(lip.group); lip.group.visible = glossReady;
   hitBox.geometry = lipHitGeo;
   hitBox.position.set(0, -0.02, 0);
   fireBtn.node = lip.button || lip.heart; fireBtn.panel = null;
@@ -3345,7 +3355,7 @@ window.vapeSim = {
     get title() { try { return (player.getVideoData() || {}).title || ''; } catch (_) { return ''; } },
   },
   CONFIG, tick, render: () => { vape.visible = vapeShown && !(morph && morph.to === 'vape' && morph.swapAt < 0); renderer.render(scene, camera); vape.visible = true; }, startHit, get player() { return player; } };
-if (LIPGLOSS) window.vapeSim.modelReady = true; else hintEl.textContent = '♡ tap the vape ♡';
+if (LIPGLOSS) window.vapeSim.modelReady = glossReady; else hintEl.textContent = '♡ tap the vape ♡';
 [100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t));
 if (!new URLSearchParams(location.search).has('noloop')) loop();
 </script>
