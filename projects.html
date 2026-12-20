@@ -82,6 +82,18 @@
   .stk.mic { background-position: 100% 33.333%; } .stk.bfly { background-position: 75% 33.333%; }
 
   /* ---------- windows (same chrome as the site's about.exe) ---------- */
+  /* live numbers box (filled from data/kpop_live.json) */
+  .live { margin: 18px 0; padding: 14px 16px; background: #fff5fa; border: 2px dashed #ffb3d6; border-radius: 10px; }
+  .live .liveHead { margin: 0 0 8px; font: 700 13px/1.2 var(--head); letter-spacing: .06em; color: #d63a86; }
+  .live .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff5fa2; margin-right: 4px; animation: livePulse 1.4s infinite; }
+  @keyframes livePulse { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .live .dot { animation: none; } }
+  .live .liveGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 22px; }
+  .live h3 { margin: 6px 0 4px; font: 700 15px/1.2 var(--head); color: var(--plum); }
+  .live ol { margin: 0; padding-left: 22px; }
+  .live li { margin: 3px 0; }
+  .live li b { color: #d63a86; }
+  .live .liveTone { margin: 10px 0 4px; font-weight: 700; color: var(--plum); }
   .win { position: relative; margin: 30px 0; background: var(--chrome); border: 2px solid; border-color: #fff var(--mauve) var(--mauve) #fff;
     box-shadow: 1px 1px 0 var(--plum), 7px 9px 0 rgba(255,95,162,.28); }
   .win.alt { box-shadow: 1px 1px 0 var(--plum), 7px 9px 0 rgba(57,197,187,.3); }
@@ -402,6 +414,15 @@
           <li><b>The median says it's real.</b> Using the middle song instead of the average, Bright is still #1 (371K a day) and Dark drops to last. One hit can't explain the color finding away.</li>
           <li><b>Code can run fine and still be wrong.</b> One video ID pointed to the wrong video (429 views!), so checking the data by eye was just as important as the code.</li>
         </ul>
+        <div class="live" id="liveBox" hidden>
+          <p class="liveHead"><span class="dot" aria-hidden="true"></span> LIVE · auto-updated <span id="liveDate"></span></p>
+          <div class="liveGrid">
+            <div><h3>Top MVs right now</h3><ol id="liveTop"></ol></div>
+            <div><h3>Groups (avg views/day)</h3><ol id="liveGroups"></ol></div>
+          </div>
+          <p class="liveTone" id="liveTone"></p>
+          <p class="note">A GitHub Action re-runs my Python every morning and pulls fresh views from the YouTube API, so this box updates on its own.</p>
+        </div>
         <div class="btns">
           <a class="btn" href="https://github.com/seadive/kpop_comeback_analysis/blob/main/kpop_comeback_analysis.ipynb" target="_blank" rel="noopener">♡ View the notebook ↗</a>
           <a class="btn alt" href="https://colab.research.google.com/github/seadive/kpop_comeback_analysis/blob/main/kpop_comeback_analysis.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
@@ -506,5 +527,21 @@ document.querySelectorAll('.win').forEach(w=>{
  b.onclick=()=>show(box.hidden);show(true);
  document.querySelectorAll('a[href="#'+w.id+'"]').forEach(a=>a.addEventListener('click',()=>show(true)));
 });
-</script></body>
+</script><script>
+/* Live numbers: read the file the daily GitHub Action writes. */
+(function(){
+  var fmt=function(n){return n>=1e6?(n/1e6).toFixed(2).replace(/0$/,'')+'M':Math.round(n/1e3)+'K'};
+  function li(list,label,value){var l=document.createElement('li');l.append(label+' ');var b=document.createElement('b');b.textContent=value;l.append(b);list.append(l)}
+  fetch('data/kpop_live.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
+    var top=document.getElementById('liveTop'),groups=document.getElementById('liveGroups');
+    d.top_songs.slice(0,3).forEach(function(s){li(top,s.song+' ('+s.group+')',fmt(s.views_per_day)+'/day')});
+    d.groups.forEach(function(g){li(groups,g.name,fmt(g.mean))});
+    var t=d.tones[0];
+    document.getElementById('liveTone').textContent=t.name+' MVs lead at '+fmt(t.mean)+' views/day, '+d.tone_ratio+'x the next tone ('+d.tones[1].name+'). By median, '+d.tone_leader_median+' leads.';
+    document.getElementById('liveDate').textContent=new Date(d.updated.replace('Z',':00Z')).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+    document.getElementById('liveBox').hidden=false;
+  }).catch(function(){});
+})();
+</script>
+</body>
 </html>
