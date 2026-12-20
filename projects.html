@@ -140,20 +140,22 @@
   .ref span { position: absolute; right: 6px; top: -19px; white-space: nowrap; font-size: 11px; color: var(--teal2); }
   .chart figcaption { margin-top: 12px; font: 9px var(--pix); color: var(--mauve); letter-spacing: .03em; }
   /* median marker: teal diamond sitting on each bar; the numbers live just past the bar's end so nothing covers them */
-  .chart .rows { gap: 12px; }
-  .chart .rows .track { margin-right: 58px; }
+  .chart .rows { gap: 14px; }
+  .chart .rows .row { grid-template-columns: 96px 1fr; }
+  @media (max-width: 560px) { .chart .rows .row { grid-template-columns: 74px 1fr; gap: 8px; } .chart .rows .track { margin-right: 50px; } .row .lab em { font-size: 11px; } }
+  .row .lab em { font-style: normal; font-size: 12px; opacity: .75; }
+  .chart .rows .track { margin-right: 62px; }
   .chart .rows .fill { font-size: 0; padding: 0; }
-  .val { position: absolute; top: 50%; translate: 0 -50%; margin-left: 14px; font: 700 13px var(--head); color: var(--plum); white-space: nowrap; }
+  .val { position: absolute; top: 50%; translate: 0 -50%; margin-left: 18px; font: 700 13px var(--head); color: var(--plum); white-space: nowrap; }
   .row.hi .val { color: var(--deep); }
-  .med { position: absolute; top: 50%; width: 12px; height: 12px; translate: -50% -50%; rotate: 45deg; background: var(--teal); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--teal2); z-index: 1; }
+  .med { position: absolute; top: 50%; width: 18px; height: 18px; translate: -50% -50%; rotate: 45deg; background: var(--teal); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--teal2); z-index: 1; }
   .key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: -12px 0 18px; font-size: 12px; color: var(--mauve); }
   .key i { display: inline-block; vertical-align: -1px; margin-right: 5px; }
   .key .k-avg { width: 18px; height: 10px; border-radius: 0 6px 6px 0; background: linear-gradient(180deg, #ff8fc4, var(--pink)); }
-  .key .k-med { width: 9px; height: 9px; rotate: 45deg; background: var(--teal); box-shadow: 0 0 0 1.5px var(--teal2); margin: 0 7px 0 2px; }
-  .meds { margin-top: 10px; font-size: 12.5px; color: var(--teal2); }
+  .key .k-med { width: 12px; height: 12px; rotate: 45deg; background: var(--teal); box-shadow: 0 0 0 1.5px var(--teal2); margin: 0 7px 0 2px; }
+  .chart .meds { margin: 22px 0 0 !important; font-size: 12.5px; color: var(--teal2); }
   /* categories with only one song: striped and labelled so nobody reads too much into them */
   .row.few .fill { background: repeating-linear-gradient(135deg, var(--gray) 0 6px, #ddd3d8 6px 12px); }
-  .row.few .lab small { display: block; font: 8px var(--pix); color: var(--deep); letter-spacing: .03em; }
   /* within-group table */
   .grp { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 14px; }
   .grp th { font: 9px var(--pix); color: var(--mauve); text-align: left; font-weight: normal; letter-spacing: .03em; padding: 0 8px; }
@@ -284,13 +286,13 @@
           <p class="sub">YouTube views per day, by the MV's color tone</p>
           <div class="key"><span><i class="k-avg"></i>average</span><span><i class="k-med"></i>median (the middle MV, so one viral hit can't drag it up)</span></div>
           <div class="rows">
-            <div class="row hi"><span class="lab">Bright</span><div class="track"><div class="fill" style="width:100%"></div><span class="val" style="left:100%">505K</span><div class="med" style="left:73.6%" title="median 371K"></div></div></div>
-            <div class="row"><span class="lab">Dark</span><div class="track"><div class="fill" style="width:50.5%"></div><span class="val" style="left:50.5%">255K</span><div class="med" style="left:35.7%" title="median 180K"></div></div></div>
-            <div class="row"><span class="lab">Muted</span><div class="track"><div class="fill" style="width:50.1%"></div><span class="val" style="left:50.1%">253K</span><div class="med" style="left:41.4%" title="median 209K"></div></div></div>
-            <div class="row few"><span class="lab">Pastel<small>1 song</small></span><div class="track"><div class="fill" style="width:28.9%"></div><span class="val" style="left:28.9%">146K</span><div class="med" style="left:28.9%" title="median 146K (only 1 song)"></div></div></div>
+            <div class="row hi"><span class="lab">Bright <em>(5)</em></span><div class="track"><div class="fill" style="width:100%"></div><span class="val" style="left:100%">505K</span><div class="med" style="left:73.6%" title="median 371K"></div></div></div>
+            <div class="row"><span class="lab">Dark <em>(8)</em></span><div class="track"><div class="fill" style="width:50.5%"></div><span class="val" style="left:50.5%">255K</span><div class="med" style="left:35.7%" title="median 180K"></div></div></div>
+            <div class="row"><span class="lab">Muted <em>(6)</em></span><div class="track"><div class="fill" style="width:50.1%"></div><span class="val" style="left:50.1%">253K</span><div class="med" style="left:41.4%" title="median 209K"></div></div></div>
+            <div class="row few"><span class="lab">Pastel <em>(1)</em></span><div class="track"><div class="fill" style="width:28.9%"></div><span class="val" style="left:28.9%">146K</span><div class="med" style="left:28.9%" title="median 146K (only 1 song)"></div></div></div>
           </div>
           <p class="meds">◆ Medians: Bright 371K · Dark 180K · Muted 209K · Pastel 146K. Bright still comes out about 2x ahead.</p>
-          <figcaption>5 bright · 8 dark · 6 muted · 1 pastel MV (striped = only 1 song, too few to compare) · views collected Dec 19, 2026</figcaption>
+          <figcaption>5 bright · 8 dark · 6 muted · 1 pastel MV striped = only 1 song, too few to compare · views collected Dec 19, 2026</figcaption>
         </figure>
         <figure class="chart" aria-label="Bright MVs compared with each group's own dark and muted MVs">
           <h3>Does it hold up inside each group?</h3>
