@@ -242,6 +242,16 @@
 <style>
 .deskIcon,.gemIcon{display:inline-block;flex:none;width:var(--size,42px);aspect-ratio:1;background:url(desktop.webp) var(--x) var(--y)/400% 400% no-repeat;filter:drop-shadow(0 3px 2px #91366529);vertical-align:middle}
 .gemIcon{background-image:url(charms.webp);background-size:500% 400%}
+.deskIcon.vectorIcon{background:none;height:auto;overflow:visible}
+.chart .sub,.chart .row .lab,.chart .key,.chart figcaption,.chart .grp th,.chart .grp td small{color:#684858}
+.chart .row .lab em{opacity:1}
+.chart .meds,.chart .ref span{color:#13726f}
+.chart .row.hi .lab{color:var(--plum)}
+.chart .row.hi .val{color:#ad2367}
+.chart figcaption,.chart .grp th{font-size:10px}
+.chart .grp .x{color:#642044}
+.chart .grp .x.lo{color:#4f3546}
+.chart .med::after{background:#13726f}
 .hero.wrap{padding:24px 12px 0}
 .hero .intro{font-size:16px;margin:10px auto 0}
 .hero .glossy{font-size:clamp(37px,8vw,78px)}
@@ -285,6 +295,74 @@
 @media(max-width:720px){.pc .front img{height:calc(100% - 20px)}}
 </style></head>
 <body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
+      <linearGradient id="hpRose" x2=".16" y2="1">
+        <stop stop-color="#fff3fc"/><stop offset=".16" stop-color="#ffb2db"/><stop offset=".47" stop-color="#ff65ac"/><stop offset=".8" stop-color="#ff9bcf"/><stop offset="1" stop-color="#ee448e"/>
+      </linearGradient>
+      <linearGradient id="hpLagoon" x2=".2" y2="1">
+        <stop stop-color="#e4fffd"/><stop offset=".19" stop-color="#7efaf0"/><stop offset=".55" stop-color="#32cbc3"/><stop offset=".85" stop-color="#67e1dc"/><stop offset="1" stop-color="#1e9eab"/>
+      </linearGradient>
+      <linearGradient id="hpChrome" x2=".28" y2="1">
+        <stop stop-color="white"/><stop offset=".34" stop-color="#fff2fc"/><stop offset=".5" stop-color="#bbb1e1"/><stop offset=".72" stop-color="#ecfaff"/><stop offset="1" stop-color="#a385bf"/>
+      </linearGradient>
+      <path id="hpShine" fill="white" d="M0-6Q.7-.7 5 0Q.7.7 0 6Q-.7.7-5 0Q-.7-.7 0-6"/>
+      <g id="hpCup">
+        <path d="M9 41H17L18 56H10Z" fill="url(#hpChrome)" stroke="#805781"/>
+        <path d="M12 43V52" stroke="white" stroke-width="1.6"/>
+        <g transform="rotate(-21 28 71)">
+          <rect x="21" y="46" width="32" height="48" rx="13" stroke="#287788" fill="url(#hpLagoon)"/>
+          <path d="M32 49Q49 46 49 60M46 88Q43 92 35 91" stroke="#e1fffe" fill="none" stroke-width="2.2"/>
+          <path d="M33 49Q46 54 46 70T33 92" stroke="#248e9b" opacity=".56" fill="none" stroke-width="1.5"/>
+          <rect x="6" y="48" width="35" height="46" rx="16" fill="url(#hpRose)" stroke="#a73572"/>
+          <ellipse cx="20" cy="71" rx="16" ry="21" fill="url(#hpRose)" stroke="#bf407a" stroke-width="1.4"/>
+          <path d="M7 66Q11 49 24 54M13 86Q21 93 29 84" stroke="#ffeafa" stroke-width="2.3" fill="none"/>
+          <path d="M20 82C17 79 6 71 11 65Q15 60 20 66Q26 60 30 65C35 72 23 80 20 82Z" stroke="#a54274" stroke-width="1.6" fill="url(#hpChrome)"/>
+          <path d="M13 69Q13 65 16 66" stroke="white" stroke-width="2.4" fill="none"/>
+          <use href="#hpShine" x="31" y="58"/>
+        </g>
+      </g>
+      <g id="hpArt" stroke-width="2.15" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M7 44C12-11 108-11 113 44L102 46C96 5 24 5 18 46Z" fill="url(#hpRose)" stroke="#a93571"/>
+        <path d="M11 38C21-6 99-6 109 38" stroke="#fff2fb" stroke-width="2.5" fill="none"/>
+        <path d="M16 40C24 2 96 2 104 40" stroke="#da4589" stroke-width="1.45" fill="none"/>
+        <use href="#hpShine" transform="translate(37 12) scale(.86)"/>
+        <use href="#hpCup"/><use href="#hpCup" transform="translate(120 0) scale(-1 1)"/>
+      </g>
+    
+<linearGradient id="sdCandy" x2="0" y2="1"><stop stop-color="#fff4fd"/><stop offset=".21" stop-color="#ff9ecd"/><stop offset=".55" stop-color="#ff65a9"/><stop offset=".88" stop-color="#ffb8df"/><stop offset="1" stop-color="#e54594"/></linearGradient>
+<linearGradient id="sdIce" x2=".25" y2="1"><stop stop-color="white"/><stop offset=".28" stop-color="#ffd9ed"/><stop offset=".48" stop-color="#faf6ff"/><stop offset=".74" stop-color="#bda8e4"/><stop offset="1" stop-color="#fff1fc"/></linearGradient>
+<path id="sdLove" d="M0 6C-13-2-4-10 0-5C4-10 13-2 0 6Z" fill="url(#sdCandy)" stroke="#b43176" stroke-width="1.3"/>
+
+<linearGradient id="pjBack" x2="0" y2="1"><stop stop-color="#acfff6"/><stop offset=".4" stop-color="#39bdbd"/><stop offset="1" stop-color="#237888"/></linearGradient>
+        <linearGradient id="pjGlass" x2=".15" y2="1"><stop stop-color="#efffff"/><stop offset=".12" stop-color="#80f7ea"/><stop offset=".48" stop-color="#31c6c1"/><stop offset=".86" stop-color="#78e7eb"/><stop offset="1" stop-color="#31aba9"/></linearGradient>
+        <path id="pjStar" d="M0-5Q.5-.5 4 0Q.5.5 0 5Q-.5.5-4 0Q-.5-.5 0-5" fill="white"/>
+      
+<g id="prIcon-note" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><path d="M8 6Q8 3 12 3H29L41 15V41Q41 45 37 45H12Q8 45 8 41Z" fill="url(#sdIce)" stroke="#91628e"/>
+<path d="M29 4V12Q29 15 32 15H40Z" fill="url(#sdCandy)" stroke="#a44979"/><path d="M12 18V7H24" stroke="white" fill="none" stroke-width="2"/>
+<path d="M15 13H23M15 18H32M15 23H26" stroke="#41beba" stroke-width="2.3"/>
+<path d="M7 28H42V35H7Z" stroke="#bc4282" fill="url(#sdCandy)"/><path d="M8 30H41" stroke="white"/>
+<path d="M20 35L17 43L24 40L32 43L29 34" fill="#ff6ba7" stroke="#ae3570"/>
+<circle cx="24" cy="32" r="10" fill="url(#sdCandy)" stroke="#b83274"/><circle cx="24" cy="32" r="8" fill="none" stroke="white"/><path d="M24 37C14 30 21 26 24 30C27 26 34 30 24 37" fill="white"/><use href="#pjStar" x="36" y="21"/></g>
+<g id="prIcon-folder" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><path d="M4 36V11Q4 6 9 6H18L23 11H39Q44 11 44 17V36Z" stroke="#297986" fill="url(#pjBack)"/><path d="M7 15V10H16" fill="none" stroke="white"/>
+<circle cx="26" cy="21" r="16" fill="url(#sdIce)" stroke="#7b5996"/><path d="M14 12L26 21L20 7M38 30L26 21L31 35" fill="white" opacity=".83"/><path d="M34 9L26 21L40 16" fill="#8bf6e9"/><circle cx="26" cy="21" r="4.4" fill="white" stroke="#ab5599"/><circle cx="26" cy="21" r="2" fill="#529aaf"/>
+<path d="M2 22Q9 19 18 25H41Q47 25 46 30L43 41Q42 44 38 44H9Q5 44 5 40Z" fill="url(#pjGlass)" stroke="#337d8b"/>
+<path d="M5 24Q10 23 18 27H42M9 41H39" stroke="white" fill="none"/><use href="#sdLove" transform="translate(24 34) scale(1.13)"/><use href="#pjStar" x="11" y="30"/><use href="#pjStar" x="38" y="35"/></g>
+<g id="prIcon-pet" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><path d="M20 7C12-2 35-2 28 7" stroke="#96729a" stroke-width="3.4" fill="none"/><path d="M20 7C12-2 35-2 28 7" stroke="#fff4fa" stroke-width="1.6" fill="none"/>
+<path d="M24 7C13 7 5 23 5 32Q5 45 24 46Q43 45 43 32C43 23 35 7 24 7Z" fill="url(#sdCandy)" stroke="#a73572"/>
+<path d="M8 29Q10 13 20 10" stroke="white" stroke-width="2" fill="none"/><path d="M10 37Q15 44 26 43" fill="none" stroke="#ffdaef"/>
+<rect x="13" y="16" width="22" height="20" rx="6" fill="url(#pjBack)" stroke="#a63a79"/><rect x="15" y="18" width="18" height="16" rx="4" fill="#d5fbdf" stroke="#397883"/>
+<path d="M20 28v-6l3 2 3-2v6l-3 2-3-2z" fill="none" stroke="#42785e"/><path d="M22 26h.1M25 26h.1" stroke="#42785e" stroke-width="2"/>
+<g fill="url(#pjGlass)" stroke="#277f89"><circle cx="16" cy="39" r="2.4"/><circle cx="24" cy="40" r="2.4"/><circle cx="32" cy="39" r="2.4"/></g><use href="#pjStar" transform="translate(36 14) scale(.68)"/></g>
+<g id="prIcon-phone" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><rect x="13" y="2" width="22" height="22" rx="5" fill="url(#sdCandy)" stroke="#ae3678"/><rect x="16.5" y="6" width="15" height="14" rx="2.5" fill="url(#pjGlass)" stroke="#377e8f"/>
+<path d="M19 9H29V13" stroke="white" stroke-width="1.4" fill="none"/><path d="M17 4h13" stroke="#ffedfb"/>
+<rect x="13" y="22" width="22" height="24" rx="5" fill="url(#sdCandy)" stroke="#ab3677"/>
+<rect x="15" y="22" width="18" height="4" rx="2" fill="url(#sdIce)" stroke="#9e6088"/><use href="#sdLove" transform="translate(24 30) scale(.45)"/>
+<rect x="16" y="34" width="4" height="2.6" rx="1.1" fill="url(#sdIce)" stroke="#ac4c87" stroke-width=".55"/><rect x="22" y="34" width="4" height="2.6" rx="1.1" fill="url(#sdIce)" stroke="#ac4c87" stroke-width=".55"/><rect x="28" y="34" width="4" height="2.6" rx="1.1" fill="url(#sdIce)" stroke="#ac4c87" stroke-width=".55"/><rect x="16" y="38" width="4" height="2.6" rx="1.1" fill="url(#sdIce)" stroke="#ac4c87" stroke-width=".55"/><rect x="22" y="38" width="4" height="2.6" rx="1.1" fill="url(#sdIce)" stroke="#ac4c87" stroke-width=".55"/><rect x="28" y="38" width="4" height="2.6" rx="1.1" fill="url(#sdIce)" stroke="#ac4c87" stroke-width=".55"/><rect x="16" y="42" width="4" height="2.6" rx="1.1" fill="url(#sdIce)" stroke="#ac4c87" stroke-width=".55"/><rect x="22" y="42" width="4" height="2.6" rx="1.1" fill="url(#sdIce)" stroke="#ac4c87" stroke-width=".55"/><rect x="28" y="42" width="4" height="2.6" rx="1.1" fill="url(#sdIce)" stroke="#ac4c87" stroke-width=".55"/>
+<use href="#pjStar" transform="translate(31 7) scale(.6)"/></g>
+<g id="prIcon-book" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><path d="M8 6Q8 3 12 3H37Q41 3 41 7V42L15 46Q7 46 7 41Z" fill="url(#sdIce)" stroke="#8c5784"/><rect x="8" y="3" width="32" height="40" rx="4" fill="url(#sdCandy)" stroke="#a73d78"/><path d="M12 7V39" stroke="#ae397b" stroke-width="2"/><path d="M15 6H36" fill="none" stroke="white" stroke-width="1.5"/>
+<g stroke="#b63e7b" stroke-width=".8" opacity=".74"><path d="M14 16L24 6 39 21M14 29L37 6M14 40L39 15M26 43L39 30M14 14L39 39M14 27L28 41M27 6L39 18"/></g>
+<rect x="24" y="19" width="18" height="11" rx="3" fill="url(#sdIce)" stroke="#a2497d"/><use href="#sdLove" transform="translate(33 24) scale(.7)"/><use href="#pjStar" transform="translate(17 9) scale(.7)"/></g>
+<g id="prIcon-lock" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35"><path d="M13 20V14C13 1 35 1 35 14V20H29V14Q29 7 24 7Q19 7 19 14V20Z" fill="url(#sdIce)" stroke="#93618e"/><path d="M24 45C17 41 3 31 3 22Q3 10 15 15Q20 16 24 21Q30 13 36 15Q48 15 44 28Q40 36 24 45Z" fill="url(#pjGlass)" stroke="#2d7885"/><path d="M7 22Q10 14 20 22M28 41L40 29" fill="none" stroke="white" stroke-width="1.5"/><path d="M24 38C13 29 16 23 24 27C32 23 35 29 24 38Z" fill="url(#sdCandy)" stroke="#ad367a"/><path d="M24 28v6" stroke="#6a305c" stroke-width="2.5"/></g></defs></svg>
 
 <div id="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="pattern"></div></div>
 
@@ -297,10 +375,10 @@
 
 <main>
   <header class="hero wrap">
-    <i aria-hidden="true" class="deskIcon headset" style="--x:33.333333333333336%;--y:33.333333333333336%"></i><span class="stk cd"></span><h1 class="glossy" aria-label="my projects">my pr<span class="h" aria-hidden="true">♥</span>jects</h1>
+    <svg aria-hidden="true" class="deskIcon headset vectorIcon" viewBox="0 0 120 100"><use href="#hpArt"/></svg><span class="stk cd"></span><h1 class="glossy" aria-label="my projects">my pr<span class="h" aria-hidden="true">♥</span>jects</h1>
     <p class="kao">✧ data analysis · visualization · design ✧</p>
     <p class="intro">From the brain of a student who loves starting projects around personal interests. I love asking <i>why</i> something works and answering it with real data :)</p>
-  <nav class="launch" aria-label="Project shortcuts"><a href="#kpop"><i aria-hidden="true" class="deskIcon " style="--x:66.66666666666667%;--y:100%"></i>Live results</a><a href="#findings"><i aria-hidden="true" class="deskIcon " style="--x:0%;--y:33.333333333333336%"></i>Round 1</a><a href="#dashboard"><i aria-hidden="true" class="deskIcon " style="--x:100%;--y:33.333333333333336%"></i>Dashboard</a><a href="#python"><i aria-hidden="true" class="deskIcon " style="--x:33.333333333333336%;--y:66.66666666666667%"></i>Round 2</a><a href="dataset.html"><i aria-hidden="true" class="deskIcon " style="--x:33.333333333333336%;--y:100%"></i>Dataset</a></nav></header>
+  <nav class="launch" aria-label="Project shortcuts"><a href="#kpop"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-note"/></svg>Live results</a><a href="#findings"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-pet"/></svg>Round 1</a><a href="#dashboard"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-phone"/></svg>Dashboard</a><a href="#python"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-book"/></svg>Round 2</a><a href="dataset.html"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-folder"/></svg>Dataset</a></nav></header>
 
   <div class="wrap">
     <article class="win feature" id="kpop">
@@ -340,7 +418,7 @@
       <section class="win alt">
         <div class="bar"><span>✦ the_question.txt</span><b><i>_</i><i>×</i></b></div>
         <div class="in">
-          <h2><i aria-hidden="true" class="deskIcon " style="--x:33.333333333333336%;--y:66.66666666666667%"></i>Why I made this</h2>
+          <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-book"/></svg>Why I made this</h2>
           <p>I've been a K-pop fan forever and I'm obsessed with visual design, so I kept wondering: does the way an MV <i>looks</i> actually change how well it does? Not just who's in it, but the colors, the concept, the whole vibe.</p>
           <p>I picked four groups across three generations: BTS and TWICE (the veterans), aespa (4th gen) and ILLIT (the babies). That way I could see if creative choices matter as much as how established a group is.</p>
         </div>
@@ -348,7 +426,7 @@
       <section class="win">
         <div class="bar"><span>♡ how_i_did_it.xls</span><b><i>_</i><i>×</i></b></div>
         <div class="in">
-          <h2><i aria-hidden="true" class="deskIcon " style="--x:66.66666666666667%;--y:100%"></i>How I did it</h2>
+          <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-note"/></svg>How I did it</h2>
           <p>I picked the 5 most recent Korean title tracks per group (official MVs only) and compared <b>views per day</b>, not total views, so older songs don't win just by being older.</p>
           <p><b>Round 1:</b> Excel + Tableau, with views typed in by hand on Dec 19.<br><b>Round 2:</b> Python, with views pulled live from the YouTube API every morning.</p>
           <p>Every MV got one concept and one color tone from fixed lists. Main color comes from the thumbnail.</p>
@@ -360,7 +438,7 @@
       <div class="bar"><span>✧ round1_findings.xls ── dec 19 snapshot</span><b><i>_</i><i>□</i><i>×</i></b></div>
       <div class="in">
         <span class="stk cd hide-sm" style="--s:66px; right:-24px; top:-26px; --d:-1s"></span>
-        <h2><i aria-hidden="true" class="deskIcon " style="--x:0%;--y:33.333333333333336%"></i>Round 1: what I found in Excel <span class="p">♡</span></h2>
+        <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-pet"/></svg>Round 1: what I found in Excel <span class="p">♡</span></h2>
         <p class="note">A snapshot from Dec 19, 2026, when I collected every view count by hand. Round 2 below shows what changed with live data.</p>
         <div class="findGrid"><div class="findL">
         <figure class="chart" aria-label="Average views per day by color tone">
@@ -430,7 +508,7 @@
     <section class="win" id="python">
       <div class="bar"><span>✧ round2_python.ipynb ── live data</span><b><i>_</i><i>□</i><i>×</i></b></div>
       <div class="in">
-        <h2><i aria-hidden="true" class="deskIcon " style="--x:66.66666666666667%;--y:100%"></i>Round 2: Python + live data <span class="p">♡</span></h2>
+        <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-note"/></svg>Round 2: Python + live data <span class="p">♡</span></h2>
         <p>Next, I learned Python and rebuilt the whole analysis in a notebook. The big upgrade: instead of typing view counts in by hand, it pulls them <b>live from the YouTube API</b>. A GitHub Action now runs it every morning, which is what powers the live numbers at the top of this page. Here's what changed when the data went live (as of Dec 20):</p>
         <ul class="list">
           <li><b>The results moved.</b> With fresh data, ILLIT's new release "You're Under Arrest" (only 55 days old) became the #1 MV in views per day, and ILLIT passed BTS as the top group.</li>
@@ -451,7 +529,7 @@
       <section class="win">
         <div class="bar"><span>✦ keeping_it_real.txt</span><b><i>_</i><i>×</i></b></div>
         <div class="in">
-          <h2><i aria-hidden="true" class="deskIcon " style="--x:100%;--y:66.66666666666667%"></i>Things to keep in mind</h2>
+          <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-lock"/></svg>Things to keep in mind</h2>
           <ul class="list">
             <li><b>It's a small sample.</b> 20 songs can show patterns, not prove them. Some categories, like Pastel, have just 1 song.</li>
             <li><b>Newer songs get a boost.</b> Views pile up fastest right after release. (The bright MVs are older, so this works against them here.)</li>
@@ -465,7 +543,7 @@
       <section class="win alt">
         <div class="bar"><span>♡ tools_and_vibes.exe</span><b><i>_</i><i>×</i></b></div>
         <div class="in">
-          <h2><i aria-hidden="true" class="deskIcon " style="--x:33.333333333333336%;--y:100%"></i>Tools &amp; design</h2>
+          <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-folder"/></svg>Tools &amp; design</h2>
           <ul class="list t">
             <li><b>Excel for the web:</b> formulas for release day, days since release and views per day</li>
             <li><b>PivotTables:</b> one for each comparison (concept, tone, color, group, day)</li>
@@ -484,7 +562,7 @@
       <div class="bar"><span>✧ whats_next.txt</span><b><i>_</i><i>×</i></b></div>
       <div class="in">
         <span class="stk bfly hide-sm" style="--s:58px; right:-20px; top:-24px; --r:14deg; --d:-2s"></span>
-        <h2><i aria-hidden="true" class="deskIcon " style="--x:100%;--y:33.333333333333336%"></i>What's next</h2>
+        <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-phone"/></svg>What's next</h2>
         <p>Now that the views update on their own, I want to start saving each day's numbers so I can watch how fast a new MV like "You're Under Arrest" cools off. I also want to add more songs and groups to see if "bright wins" holds up at a bigger scale. More projects coming soon ♡</p>
       </div>
     </section>
