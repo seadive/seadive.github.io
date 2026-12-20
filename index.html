@@ -6980,10 +6980,11 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   };
   const shutEye = '<path fill="url(#lidSkin)" d="M197 226Q220 202 247 225L252 248Q221 263 205 248Z"/><path d="M201 232Q224 250 245 229Q228 259 201 232" fill="#45162f"/>';
   const both = shutEye + '<g transform="translate(525 0) scale(-1 1)">'+shutEye+'</g>';
-  const lips = '<ellipse cx="264" cy="287" rx="19" ry="13" fill="#ffe8dc"/>';
+  // Cover the entire printed smile, including its corners, before switching expressions.
+  const lips = '<path d="M239 270Q263 266 288 270L285 297Q264 306 243 297Z" fill="url(#dmCheek)"/>';
   const FACE = {
     sparkly:'', happy:both, wink:shutEye,
-    pout:lips+'<path d="M255 285q9-8 18 0" fill="none" stroke="#ad4265" stroke-width="3"/>',
+    pout:lips+'<path d="M257 284q6-3 12 0q-6 7-12 0Z" fill="#f98b99" stroke="#cf6176" stroke-width="1.6"/>',
     sleepy:both+lips+'<ellipse cx="264" cy="286" rx="5" ry="6" fill="#b65874"/>'
   };
   // Center and width in doll coordinates, followed by the sprite key.
@@ -7034,6 +7035,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
         <clipPath id="dmHead"><rect width="510" height="500"/></clipPath>
         <clipPath id="dmSkinCut"><path d="M199 225L209 196 230 171Q237 218 278 244L273 213 285 182 322 222Q333 271 298 282L315 277Q264 351 209 279L222 282Z"/><circle cx="326" cy="152" r="23"/><circle cx="334" cy="178" r="15"/></clipPath>
         <filter id="dmTint" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>${palette}</feComponentTransfer></filter>
+        <linearGradient id="dmCheek" x2="0" y2="1"><stop stop-color="#ffe6d9"/><stop offset="1" stop-color="#ffeadd"/></linearGradient>
         <linearGradient id="lidSkin" x2="0" y2="1"><stop stop-color="#ffd0c4"/><stop offset=".6" stop-color="#ffeadf"/><stop offset="1" stop-color="#ffe0d5"/></linearGradient>
 
 
@@ -7204,8 +7206,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
      It only runs while the room is on screen (and the TV is on), to save data.
      ===================================================================== -->
 <style>
-  #room .pcscreen { position: absolute; z-index: 2; pointer-events: none; overflow: hidden; background: #000; border-radius: 9% / 11%;
-    clip-path: polygon(8% 0, 99% 0, 93.5% 100%, 0 100%); opacity: 0; transition: opacity .15s; }
+  #room .pcscreen { position: absolute; z-index: 2; pointer-events: none; overflow: hidden; background: #000; border-radius: 28% 23% 22% 26% / 36% 34% 35% 34%;
+    clip-path: polygon(0 49%, 1% 29%, 4% 17%, 9% 10%, 18% 5%, 35% 2%, 56% 0, 79% 1%, 90% 4%, 95% 10%, 98% 20%, 100% 39%, 100% 65%, 98% 82%, 94% 91%, 87% 96%, 74% 99%, 51% 100%, 29% 99%, 15% 96%, 7% 91%, 3% 81%, 1% 68%); opacity: 0; transition: opacity .15s; }
   #room .pcscreen.on { transition: opacity .6s; }
   #room .pcscreen.on { opacity: 1; }
   /* the player is made at a normal size (YouTube won't play in very tiny frames) and shrunk to fit the monitor;
@@ -7222,7 +7224,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 (() => {
   const room = document.getElementById('room'); if (!room) return;
   const svg = room.querySelector('svg'); if (!svg) return;
-  const VB = 1672, SCR = { x: 1395, y: 324, w: 122, h: 105 };   // the monitor's glass, in the room picture's own pixels
+  const VB = 1672, SCR = { x: 1321, y: 357, w: 151, h: 126 };   // the monitor's glass, in the room picture's own pixels
   const box = document.createElement('div');
   box.className = 'pcscreen';
   box.innerHTML = '<div id="pcPlayer"></div><i class="glass"></i>';
@@ -7260,7 +7262,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
       if (!mirror) {
         mirror = document.createElement('canvas');
         mirror.width = 320; mirror.height = 180;
-        mirror.style.cssText = 'width:100%;height:100%;object-fit:cover';
+        mirror.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover';
         box.querySelector('#pcPlayer').replaceWith(mirror);
       }
       if (!box.classList.contains('on') && tv.on && !tv.off) paint(main.video);
