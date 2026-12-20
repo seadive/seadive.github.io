@@ -421,7 +421,7 @@
    so swiping to scroll down to the tweets never puffs the vape or opens the TV by accident. */
 (function () {
   var start = null;
-  var SKIP = 'button, a, input, label, .tap, .win98, .game-overlay, .tvbig-ov, .remote-pop, .tvguide, #page2, #boot, iframe, .swatch, .tv-snd';
+  var SKIP = 'button, a, input, label, .tap, .win98, .game-overlay, .tvbig-ov, .remote-pop, .tvguide, #page2, #boot, iframe, .swatch, .tv-snd, #jumpscare';
   window.addEventListener('pointerdown', function (e) {
     if (e.__tap || e.pointerType !== 'touch' || !document.documentElement.classList.contains('scrollpage')) return;
     if (e.target.closest && e.target.closest(SKIP)) return;
@@ -6895,6 +6895,20 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   #p3ring .ring:active { scale: .94; }
   #p3ring .rmood { font: 11px var(--pix-font); color: #3d2a35; margin-top: 4px; }
   #p3ring .rmood b { color: var(--gemText, #b01e66); font-weight: 400; }
+  /* bottom drawer jumpscare */
+  #jumpscare { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: #0d0c10; cursor: pointer;
+    animation: jsFlash 2.4s steps(1) both; }
+  #jumpscare img { width: min(98vw, 116vh); max-height: 88vh; object-fit: contain; image-rendering: pixelated;
+    animation: jsSlam .14s cubic-bezier(.2,1.6,.4,1) both, jsShake .09s steps(2) .14s 14, jsBreathe 1.8s ease-in-out 1.5s infinite; }
+  #jumpscare button { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 14px; width: 38px; height: 38px; border: 2px solid #777;
+    background: #000; color: #ccc; font: 18px monospace; cursor: pointer; opacity: .55; }
+  #jumpscare.out { animation: jsOut .4s ease both; }
+  @keyframes jsSlam { from { transform: scale(.15); filter: brightness(3); } to { transform: scale(1.08); filter: none; } }
+  @keyframes jsShake { 0% { transform: scale(1.08) translate(-9px, 6px) rotate(-1.5deg); } 50% { transform: scale(1.1) translate(8px, -7px) rotate(1.2deg); } 100% { transform: scale(1.06) translate(-5px, -4px); } }
+  @keyframes jsBreathe { 50% { transform: scale(1.03); filter: contrast(1.25) brightness(.9); } }
+  @keyframes jsFlash { 0%, 6%, 14% { background: #fff; } 3%, 10%, 18% { background: #3a0008; } 22%, 100% { background: #0d0c10; } }
+  @keyframes jsOut { to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #jumpscare, #jumpscare img { animation: none; } }
   #p3ring .rsent { font: 9px var(--pix-font); color: #1a7d76; margin-top: 2px; }
 
   /* piano */
@@ -7042,6 +7056,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 <g class="hot" role="button" data-k="lamp" aria-label="Toggle lights"><title>Toggle lights</title><path class="target" d="M1193 422H1299V543H1193Z"/></g>
 <g class="hot" role="button" data-k="record" aria-label="Music"><title>Music</title><path class="target" d="M635 425H822V570H635Z"/></g>
 <g class="hot" role="button" data-k="bed" aria-label="Nap"><title>Nap</title><path class="target" d="M0 573H239L275 615H484V925H0Z"/></g>
+<g class="hot" role="button" data-k="drawer" aria-label="Bottom drawer"><title>???</title><path class="target" d="M1468 772H1612V868H1468Z"/></g>
 <g class="hot" role="button" data-k="puffy" aria-label="Play with Puffy"><title>Play with Puffy</title><path class="target" d="M1580 502H1669V603H1580Z"/></g>
 </svg>
 <script>
@@ -7571,6 +7586,34 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
   }
   const chime = () => [1047, 1319, 1568, 2093].forEach((f, i) => blip(f, 0.18, 'triangle', 0.05, i * 0.07));
+  /* the bottom desk drawer: a jumpscare. The picture slams in full screen, shaking and flickering, and the
+     horror track plays from 1:52 (sfx/jumpscare.mp3 is already cut to start there). Tap, ✕ or Esc closes it.
+     The TV pauses while it's up and picks back up after. */
+  function jumpscare() {
+    if (document.getElementById('jumpscare')) return;
+    const ov = document.createElement('div');
+    ov.id = 'jumpscare';
+    ov.innerHTML = '<img src="jumpscare.png" alt="who are you running from?"><button type="button" aria-label="close">✕</button>';
+    document.body.appendChild(ov);
+    const tv = window.vapeSim && window.vapeSim.player;
+    let tvWasPlaying = false;
+    try { tvWasPlaying = tv && tv.getPlayerState && tv.getPlayerState() === 1; if (tvWasPlaying) tv.pauseVideo(); } catch (_) {}
+    let audio = null;
+    if (soundOn()) { audio = new Audio('sfx/jumpscare.mp3'); audio.volume = 0.85; audio.play().catch(() => {}); }
+    const opened = performance.now();
+    const close = (e) => {
+      if (e && e.type !== 'keydown' && !(e.target.closest && e.target.closest('button')) && performance.now() - opened < 1200) return;   // don't dismiss by the same frantic tap
+      ov.classList.add('out');
+      if (audio) { const a = audio, v0 = a.volume, t0 = performance.now(); (function fade() { const k = Math.min(1, (performance.now() - t0) / 400); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(fade); else a.pause(); })(); }
+      removeEventListener('keydown', onKey, true);
+      setTimeout(() => ov.remove(), 400);
+      if (tvWasPlaying) try { tv.playVideo(); } catch (_) {}
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(e); } };
+    ov.addEventListener('click', close);
+    addEventListener('keydown', onKey, true);
+    if (audio) audio.addEventListener('ended', () => close({ type: 'keydown' }));
+  }
   // the cat's meow: one of 4 real meows (sfx/), picked at random and played softly
   const MEOWS = [1, 2, 3, 4].map((n) => `sfx/meow${n}.mp3`);
   let lastMeow = -1;
@@ -7658,6 +7701,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   window.addEventListener('pageshow', syncRoomSky);
   let sleepT = 0;
   const ROOM = {
+    drawer() { jumpscare(); },
     cat(g) { meow(); bubble(g, pick(['meow~ ♡', 'mrrp? =^.^=', 'meeeow ♡', 'purr purr ₍^. .^₎'])); },
     window(g) { const s = g.querySelector('.shoot'); s.classList.remove('go'); void s.getBBox(); s.classList.add('go'); blip(1568, .3, 'sine', .05); blip(2093, .4, 'sine', .04, .12); bubble(g, room.classList.contains('night') ? 'a shooting star!! make a wish ✧' : 'pretty sky today ✧ make a wish'); found('wish'); },
     bts() { go('#p2shrine'); $('#p2shrine [data-t="bts"]').click(); },
