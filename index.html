@@ -7561,31 +7561,18 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
   }
   const chime = () => [1047, 1319, 1568, 2093].forEach((f, i) => blip(f, 0.18, 'triangle', 0.05, i * 0.07));
-  // a soft, high kitten "mew" (sometimes two): gentle triangle tone that rises then dips, no harsh buzz
-  function mew(t0 = 0, p = 1) {
-    const c = ac(), t = c.currentTime + 0.01 + t0, d = 0.26 + Math.random() * 0.08;
-    const o = c.createOscillator(), h = c.createOscillator(), hg = c.createGain();
-    o.type = 'triangle'; h.type = 'sine';
-    [[o, 1], [h, 2]].forEach(([x, m]) => {
-      x.frequency.setValueAtTime(950 * p * m, t);
-      x.frequency.exponentialRampToValueAtTime(1350 * p * m, t + d * 0.35);
-      x.frequency.exponentialRampToValueAtTime(820 * p * m, t + d);
-    });
-    hg.gain.value = 0.25;                                   // a touch of brightness, kept quiet
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7;
-    lp.frequency.setValueAtTime(1400, t); lp.frequency.linearRampToValueAtTime(3600, t + d * 0.3); lp.frequency.linearRampToValueAtTime(1800, t + d);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.04);
-    g.gain.exponentialRampToValueAtTime(0.045, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(lp); h.connect(hg).connect(lp); lp.connect(g).connect(c.destination);
-    [o, h].forEach((x) => { x.start(t); x.stop(t + d + 0.05); });
-  }
+  // the cat's meow: one of 4 real meows (sfx/), picked at random and played softly
+  const MEOWS = [1, 2, 3, 4].map((n) => `sfx/meow${n}.mp3`);
+  let lastMeow = -1;
   function meow() {
     if (!soundOn()) return;
-    const p = 0.95 + Math.random() * 0.15;
-    mew(0, p);
-    if (Math.random() < 0.45) mew(0.34, p * 1.06);          // sometimes a second little mew
+    let n; do { n = Math.floor(Math.random() * MEOWS.length); } while (n === lastMeow && MEOWS.length > 1);
+    lastMeow = n;
+    const a = new Audio(MEOWS[n]);
+    a.volume = 0.6;                // about as loud as the room's other little blips
+    a.play().catch(() => {});
   }
+
   const bubble = (el, text) => { const r = el.getBoundingClientRect(); if (window.y2kFxBubble) window.y2kFxBubble(r.left + r.width / 2, r.top + 10, text); };
   const go = (sel) => { const el = $(sel); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 
