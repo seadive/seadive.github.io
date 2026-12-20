@@ -1571,9 +1571,6 @@ const lip = (() => {
   const foot = new THREE.Mesh(footGeo, new THREE.MeshPhysicalMaterial({ color: LG.colors.applicator, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.8, sheenColor: 0xffd0e4 }));
   foot.rotation.x = 0.35;   // slanted doe-foot tip
   foot.position.y = CAP_BOT - 0.61 - WL; capG.add(foot);
-  // a glossy drip that hangs off the applicator while it's out
-  const drip = new THREE.Mesh(new THREE.SphereGeometry(0.02, 14, 10), glossMat);
-  drip.position.set(0.01, CAP_BOT - 0.74 - WL, 0.004); drip.scale.setScalar(0.001); capG.add(drip);
   const TIP = CAP_BOT - 0.73 - WL;   // lowest point of the wand, in cap space
   const RIM = SH + 0.134;           // top of the neck
 
@@ -1610,20 +1607,16 @@ const lip = (() => {
       #include <opaque_fragment>
     `);
   };
-  const coatGeo=lathe([[0,-.807],[.014,-.806],[.025,-.8],[.039,-.787],[.052,-.767],[.062,-.737],[.068,-.695],[.069,-.646],[.068,-.609],[.064,-.569],[.058,-.537],[.048,-.516],[.038,-.502],[.035,-.479],[.033,-.453]],48);
+  const coatGeo=lathe([[0,-.8],[.012,-.799],[.024,-.795],[.035,-.787],[.045,-.773],[.055,-.751],[.063,-.718],[.066,-.686],[.067,-.646],[.066,-.609],[.062,-.569],[.057,-.537],[.048,-.516],[.038,-.502],[.035,-.479],[.033,-.453]],48);
   const vertices=coatGeo.attributes.position;
   for(let i=0;i<vertices.count;i++){
     const x=vertices.getX(i), y=vertices.getY(i), z=vertices.getZ(i);
     const a=Math.atan2(x,z), edge=Math.exp(-Math.pow((y+.51)/.048,2));
-    vertices.setXYZ(i,x+.006*Math.exp(-Math.pow((y+.78)/.041,2)),y+edge*(.01*Math.sin(3*a)+.007*Math.cos(5*a)),z*.84);
+    vertices.setXYZ(i,x,y+edge*(.01*Math.sin(3*a)+.007*Math.cos(5*a)),z*.84);
   }
   coatGeo.computeVertexNormals();
   const wetTip=new THREE.Mesh(coatGeo,gel);
   wetTip.renderOrder=5;
-  const bead=new THREE.Mesh(lathe([[0,-.051],[.008,-.049],[.014,-.042],[.016,-.033],[.014,-.023],[.013,-.017],[.019,-.005],[.023,.006],[.012,.016],[0,.017]],32),gel.clone());
-  bead.material.opacity=.86; bead.material.onBeforeCompile=gel.onBeforeCompile;
-  bead.position.set(.009,-.798,.001); bead.renderOrder=6;
-  wetTip.add(bead);
   new GLTFLoader().load('seadive-gloss.glb',({scene:model})=>{
     const body=model.getObjectByName('Bottle'), handle=model.getObjectByName('Wand'), charm=model.getObjectByName('Pendant');
     if(!body || !handle || !charm) return;
@@ -1737,17 +1730,10 @@ const lip = (() => {
       capG.position.set(side, lift, 0);
       this.high = Math.max(0, lift - LG.threadLift) / LG.pullLift;   // 0..1, how high the wand is right now
       // the "pop" plays the moment the applicator clears the neck, the squish when it goes back in
-      const out = side > .1 || (wetTip.parent ? lift-.807 > .515 : TIP + lift > RIM + .02);
-      const stretch=clamp01((lift-1.21)/.11);
-      const settle=clamp01((t-t1-.36)/.21);
-      bead.scale.y=out ? 1.55-1.08*settle+.09*Math.sin(t*7) : .12+1.43*stretch;
-      bead.scale.x=bead.scale.z=out ? .85 : .65;
+      const out = side > .1 || (wetTip.parent ? lift-.8 > .515 : TIP + lift > RIM + .02);
       if (out && !wasOut && !fired.pop) { fired.pop = 1; lgPop(); }
       if (!out && wasOut && !fired.squish) { fired.squish = 1; lgSquish(); }
       wasOut = out;
-      // drip grows while the wand is out, then slips back in
-      const d = out ? clamp01((t - t1 - 0.15) / 0.5) : 0;
-      drip.scale.set(1, 1 + d * 0.9, 1).multiplyScalar(Math.max(0.001, d));
       // how much the whole tube leans in to show off the wand (smooth in and out)
       return clamp01(Math.min(t / 0.55, (total - t) / 0.6));
     },
