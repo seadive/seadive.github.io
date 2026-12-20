@@ -740,7 +740,7 @@
 
   <button id="mute" class="hud pill" aria-label="Unmute sound" title="Sound off"></button>
   <div id="hits" class="hud pill">hits <b id="hitCount">0</b></div>
-  <div id="hint" class="hud">♡ tap the vape ♡</div>
+  <div id="hint" class="hud">♡ tap the lip gloss ♡</div>
   <div id="swatches" class="hud pill" role="radiogroup" aria-label="Vape color"></div>
   <div id="loading">loading…</div>
 
@@ -1457,6 +1457,188 @@ const hitBox = new THREE.Mesh(
 hitBox.position.set(-0.2, -0.15, 0);
 vape.add(hitBox);
 
+/* =====================================================================
+   LIP GLOSS (replaces the vape on screen, user's request 2026-12-20)
+   A classic tube: clear plastic bottom with pink gloss inside, a tall glossy screw cap with
+   the wand on it. Every tap unscrews the cap, pulls the wand out with a wet "pop",
+   holds it up for a second, then pushes it back in and screws it shut.
+   Set LIPGLOSS to false to get the vape back (all its code is still here).
+   ===================================================================== */
+const LIPGLOSS = true;
+const LG = {
+  // timeline of one tap, in seconds
+  timing: { unscrew: 0.7, pull: 0.95, hold: 1.1, push: 0.8, screw: 0.6 },
+  turns: 2.25,          // how many times the cap turns while unscrewing
+  threadLift: 0.07,     // how far the cap climbs while it unscrews
+  pullLift: 1.3,        // how far the wand comes up out of the tube
+  side: 0.62,           // then it moves over to the side...
+  drop: 1.1,            // ...and comes down next to the tube       // how far the wand comes out after that
+  colors: {
+    gloss: '#ff3d8b',   // the gloss inside (seen through the clear bottom)
+    bottle: '#fff2f8',  // faint tint of the clear plastic
+    neck: '#fff6fa',
+    band: '#e9e4f2',    // silver ring at the bottom of the cap (cap itself follows the color swatches)
+    applicator: '#ff7aa9',
+  },
+  bottleOpacity: 0.22,   // 0 = invisible plastic, 1 = solid
+};
+const lip = (() => {
+  const g = new THREE.Group();
+  g.name = 'lipgloss';
+  g.scale.setScalar(0.86);   // overall size on screen
+  const R = 0.225;                                  // tube radius
+  const SH = 0.36;                                  // height of the clear tube's shoulder (tube is taller than the cap)
+  const WL = SH + 0.07;                             // extra wand length so it still reaches the gloss
+  const lathe = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
+  // round off a corner: points along a quarter circle
+  const arc = (cx, cy, r, a0, a1, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+
+  // --- clear bottom: thick plastic shell with a solid clear base
+  const bottleMat = new THREE.MeshPhysicalMaterial({
+    color: LG.colors.bottle, roughness: 0.06, metalness: 0, transparent: true, opacity: LG.bottleOpacity,
+    clearcoat: 1, clearcoatRoughness: 0.04, ior: 1.5, specularIntensity: 1, envMapIntensity: 1.6, depthWrite: false,
+  });
+  const bottle = new THREE.Mesh(lathe([[0, -0.9], ...arc(R - 0.05, -0.85, 0.05, -Math.PI / 2, 0), [R, SH - 0.03], ...arc(R - 0.03, SH - 0.03, 0.03, 0, Math.PI / 2, 4), [0.145, SH]]), bottleMat);
+  bottle.renderOrder = 3;
+  g.add(bottle);
+  // inner wall, so the plastic reads as thick (and the gloss sits inside it)
+  const inner = new THREE.Mesh(lathe([[0, -0.79], ...arc(0.15, -0.76, 0.03, -Math.PI / 2, 0), [0.18, SH - 0.03], [0.145, SH - 0.01]]),
+    new THREE.MeshPhysicalMaterial({ color: LG.colors.bottle, roughness: 0.1, transparent: true, opacity: 0.12, side: THREE.BackSide, depthWrite: false }));
+  inner.renderOrder = 2;
+  g.add(inner);
+
+  // --- the gloss: shimmery pink, with a slight dip in the middle of its surface
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const cx = cv.getContext('2d');
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 520; i++) { cx.fillStyle = `rgba(255,${200 + Math.random() * 55 | 0},${230 + Math.random() * 25 | 0},${0.35 + Math.random() * 0.65})`; cx.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6); }
+  const glitter = new THREE.CanvasTexture(cv); glitter.colorSpace = THREE.SRGBColorSpace;
+  glitter.wrapS = glitter.wrapT = THREE.RepeatWrapping; glitter.repeat.set(3, 2);
+  const glossMat = new THREE.MeshPhysicalMaterial({
+    color: LG.colors.gloss, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05,
+    sheen: 0.6, sheenColor: 0xffffff, sheenRoughness: 0.3,
+    emissive: 0xffffff, emissiveMap: glitter, emissiveIntensity: 0.3,
+  });
+  const gloss = new THREE.Mesh(lathe([[0, -0.775], ...arc(0.145, -0.745, 0.03, -Math.PI / 2, 0), [0.175, SH - 0.2], [0.12, SH - 0.185], [0, SH - 0.195]]), glossMat);
+  g.add(gloss);
+
+  // --- frosted neck with screw threads (hidden under the cap until it opens)
+  const neckMat = new THREE.MeshPhysicalMaterial({ color: LG.colors.neck, roughness: 0.35, transparent: true, opacity: 0.85, clearcoat: 0.5 });
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.14, 0.14, 40, 1, true), neckMat);
+  neck.position.y = SH + 0.065; g.add(neck);
+  const lipRing = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.016, 10, 40), neckMat);   // the wiper at the opening
+  lipRing.rotation.x = Math.PI / 2; lipRing.position.y = SH + 0.134; g.add(lipRing);
+  for (let i = 0; i < 3; i++) {
+    const th = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.007, 6, 40), neckMat);
+    th.rotation.x = Math.PI / 2 + 0.06; th.position.y = SH + 0.025 + i * 0.035; g.add(th);
+  }
+
+  // --- the cap + wand: everything that turns and pulls out together
+  const capG = new THREE.Group(); g.add(capG);
+  const capMat = new THREE.MeshPhysicalMaterial({
+    color: CONFIG.colors.swatches[0].hex, roughness: 0.22, metalness: 0.05,
+    clearcoat: 1, clearcoatRoughness: 0.06, sheen: 0.5, sheenColor: 0xffffff, sheenRoughness: 0.4,
+    iridescence: 0.35, iridescenceIOR: 1.3,             // a little pearly shimmer
+  });
+  const CAP_TOP = 0.85, CAP_BOT = SH + 0.005;
+  const cap = new THREE.Mesh(lathe([[0, CAP_BOT + 0.03], [R - 0.004, CAP_BOT + 0.03], [R, CAP_TOP - 0.06], ...arc(R - 0.06, CAP_TOP - 0.06, 0.06, 0, Math.PI / 2, 8), [0, CAP_TOP]]), capMat);
+  capG.add(cap);
+  const bandMat = new THREE.MeshStandardMaterial({ color: LG.colors.band, metalness: 0.95, roughness: 0.16 });
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.006, R + 0.006, 0.05, 48), bandMat);
+  band.position.y = CAP_BOT + 0.025; capG.add(band);
+  // underside of the cap (you only see it once it's pulled out)
+  const under = new THREE.Mesh(new THREE.CircleGeometry(R, 40), bandMat);
+  under.rotation.x = Math.PI / 2; under.position.y = CAP_BOT; capG.add(under);
+  // little silver heart charm on the front: tap it to change the cap color
+  const hs = new THREE.Shape();
+  hs.moveTo(0, -0.5); hs.bezierCurveTo(-0.15, -0.35, -0.55, -0.1, -0.5, 0.2); hs.bezierCurveTo(-0.45, 0.5, -0.1, 0.55, 0, 0.3);
+  hs.bezierCurveTo(0.1, 0.55, 0.45, 0.5, 0.5, 0.2); hs.bezierCurveTo(0.55, -0.1, 0.15, -0.35, 0, -0.5);
+  const heartGeo = new THREE.ExtrudeGeometry(hs, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.07, bevelSegments: 4, curveSegments: 16 });
+  heartGeo.center();
+  const heart = new THREE.Mesh(heartGeo, new THREE.MeshStandardMaterial({ color: 0xf6f2ff, metalness: 1, roughness: 0.14 }));
+  heart.scale.setScalar(0.12);
+  heart.position.set(0, (CAP_BOT + CAP_TOP) / 2 + 0.02, R + 0.012);
+  heart.userData.pressAxis = new THREE.Vector3(0, 0, -1);
+  capG.add(heart);
+  // the wand: a thin stem with a doe-foot applicator, coated in gloss at the bottom
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.56 + WL, 14),
+    new THREE.MeshPhysicalMaterial({ color: 0xfff7fb, roughness: 0.2, clearcoat: 1 }));
+  stem.position.y = CAP_BOT - 0.28 - WL / 2; capG.add(stem);
+  const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.2, 14), glossMat);
+  coat.position.y = CAP_BOT - 0.52 - WL; capG.add(coat);
+  const footGeo = new THREE.SphereGeometry(1, 24, 16);
+  footGeo.scale(0.05, 0.12, 0.026);
+  const foot = new THREE.Mesh(footGeo, new THREE.MeshPhysicalMaterial({ color: LG.colors.applicator, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.8, sheenColor: 0xffd0e4 }));
+  foot.rotation.x = 0.35;   // slanted doe-foot tip
+  foot.position.y = CAP_BOT - 0.61 - WL; capG.add(foot);
+  // a glossy drip that hangs off the applicator while it's out
+  const drip = new THREE.Mesh(new THREE.SphereGeometry(0.02, 14, 10), glossMat);
+  drip.position.set(0.01, CAP_BOT - 0.74 - WL, 0.004); drip.scale.setScalar(0.001); capG.add(drip);
+  const TIP = CAP_BOT - 0.73 - WL;   // lowest point of the wand, in cap space
+  const RIM = SH + 0.134;           // top of the neck
+
+  // --- one tap's timeline
+  const T = LG.timing, total = T.unscrew + T.pull + T.hold + T.push + T.screw;
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const easeOutBack = (x) => { const c1 = 1.3, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
+  let fired = {}, wasOut = false;
+  return {
+    group: g, capMat, heart, duration: total, high: 0,
+    begin() { fired = {}; wasOut = false; },
+    // t: seconds since the tap. Returns how much the tube is "presented" (0..1); done when t >= duration
+    update(t) {
+      let rot = 0, lift = 0, side = 0, tilt = 0;
+      const t1 = T.unscrew, t2 = t1 + T.pull, t3 = t2 + T.hold, t4 = t3 + T.push;
+      // the wand's path once it's unscrewed: straight up out of the tube, over to the side, then down beside it
+      const path = (u) => {
+        lift = LG.threadLift + LG.pullLift * ease(clamp01(u / 0.5));
+        const b = ease(clamp01((u - 0.4) / 0.35)), c = ease(clamp01((u - 0.6) / 0.4));
+        side = LG.side * b; lift -= LG.drop * c; tilt = -0.1 * Math.sin(b * Math.PI);
+      };
+      if (t < t1) {                                     // unscrew
+        const u = ease(clamp01(t / t1));
+        rot = u * LG.turns * Math.PI * 2; lift = u * LG.threadLift;
+        if (!fired.twist) { fired.twist = 1; lgTwist(T.unscrew, false); }
+      } else if (t < t2) {                              // pull the wand out
+        rot = LG.turns * Math.PI * 2; path(clamp01((t - t1) / T.pull));
+      } else if (t < t3) {                              // hold it next to the tube, a tiny wiggle
+        rot = LG.turns * Math.PI * 2; path(1);
+        tilt = Math.sin((t - t2) * 4) * 0.04; lift += Math.sin((t - t2) * 3.2) * 0.012;
+      } else if (t < t4) {                              // back over and into the tube
+        rot = LG.turns * Math.PI * 2; path(1 - clamp01((t - t3) / T.push));
+      } else {                                          // screw it shut
+        const u = ease(clamp01((t - t4) / T.screw));
+        rot = (1 - u) * LG.turns * Math.PI * 2; lift = (1 - u) * LG.threadLift;
+        if (!fired.close) { fired.close = 1; lgTwist(T.screw, true); }
+      }
+      capG.rotation.set(0, rot, tilt);
+      capG.position.set(side, lift, 0);
+      this.high = Math.max(0, lift - LG.threadLift) / LG.pullLift;   // 0..1, how high the wand is right now
+      // the "pop" plays the moment the applicator clears the neck, the squish when it goes back in
+      const out = TIP + lift > RIM + 0.02 || side > 0.3;
+      if (out && !wasOut && !fired.pop) { fired.pop = 1; lgPop(); }
+      if (!out && wasOut && !fired.squish) { fired.squish = 1; lgSquish(); }
+      wasOut = out;
+      // drip grows while the wand is out, then slips back in
+      const d = out ? clamp01((t - t1 - 0.15) / 0.5) : 0;
+      drip.scale.set(1, 1 + d * 0.9, 1).multiplyScalar(Math.max(0.001, d));
+      // how much the whole tube leans in to show off the wand (smooth in and out)
+      return clamp01(Math.min(t / 0.55, (total - t) / 0.6));
+    },
+  };
+})();
+if (LIPGLOSS) {
+  vape.children.forEach((o) => { if (o !== hitBox) o.visible = false; });   // hide every vape part
+  vape.add(lip.group);
+  // a generous invisible tap area around the tube
+  hitBox.geometry.dispose();
+  hitBox.geometry = new THREE.CylinderGeometry(0.5, 0.5, 2.05, 16);
+  hitBox.position.set(0, -0.02, 0);
+  fireBtn.node = lip.heart; fireBtn.panel = null;
+  edgeLights.length = 0;
+}
+
 /* ---- Blender model (vape.glb) ----
    When it loads, it takes the place of the hand-built body, flap, mouthpiece, side panel, bottom and chain.
    The glow, LED, edge lights, side screen, color swatches and chain swing keep working.
@@ -1555,9 +1737,9 @@ function makeRope(silverMat, ribbonMat) {
   };
 }
 // the old hand-built vape stays hidden while vape.glb downloads (shown anyway after 12s, e.g. on a very slow connection)
-let vapeShown = false;
-setTimeout(() => { if (!vapeShown) { vapeShown = true; window.vapeSim.modelFailed = true; window.y2kLayout && window.y2kLayout(); } }, 12000);
-new GLTFLoader().load(MODEL_URL, (gltf) => {
+let vapeShown = LIPGLOSS;   // the lip gloss is hand-built, so it shows right away
+if (!LIPGLOSS) setTimeout(() => { if (!vapeShown) { vapeShown = true; window.vapeSim.modelFailed = true; window.y2kLayout && window.y2kLayout(); } }, 12000);
+if (!LIPGLOSS) new GLTFLoader().load(MODEL_URL, (gltf) => {
   const root = gltf.scene;
   const part = (n) => root.getObjectByName(n);
   const bodyNode = part('body'); if (!bodyNode) return;
@@ -1876,6 +2058,61 @@ function playInhale() {
 function playExhale() {
   if (muted || !audioCtx) return;
   breath(1.8, 0.3 * CONFIG.sound.volume, 1400, 350, 0.12, 1.2);
+}
+
+/* ---- Lip gloss sounds (soft and smooth, no crackle) ---- */
+// the cap turning: a run of tiny, soft plastic ticks with a faint rub under them
+function lgTwist(dur, closing) {
+  if (muted || !audioCtx) return;
+  const ctx = audioCtx, now = ctx.currentTime, v = CONFIG.sound.volume;
+  const rub = ctx.createBufferSource(); rub.buffer = noiseBuffer(ctx, dur + 0.1);
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.9;
+  const rg = ctx.createGain();
+  rg.gain.setValueAtTime(0.0001, now); rg.gain.exponentialRampToValueAtTime(0.05 * v, now + 0.08);
+  rg.gain.setValueAtTime(0.05 * v, now + dur - 0.15); rg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  rub.connect(bp).connect(rg).connect(ctx.destination); rub.start(now); rub.stop(now + dur + 0.1);
+  const n = closing ? 7 : 9;
+  for (let i = 0; i < n; i++) {
+    const t = now + 0.04 + (i / n) * (dur - 0.1) + Math.random() * 0.025;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(2600 + Math.random() * 900, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045 * v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.05);
+  }
+  if (closing) {                                  // a soft click when it's shut
+    const t = now + dur - 0.02, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(700, t + 0.04);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12 * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.1);
+  }
+}
+// the wet suction "pop" when the wand leaves the tube: a quick upward pitch sweep plus a little squelch
+function lgPop() {
+  if (muted || !audioCtx) return;
+  const ctx = audioCtx, now = ctx.currentTime, v = CONFIG.sound.volume;
+  [[170, 820, 0.55], [340, 1500, 0.16]].forEach(([f0, f1, amp]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f1, now + 0.075);
+    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(amp * v, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+    o.connect(g).connect(ctx.destination); o.start(now); o.stop(now + 0.16);
+  });
+  const sq = ctx.createBufferSource(); sq.buffer = noiseBuffer(ctx, 0.2);
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
+  bp.frequency.setValueAtTime(700, now); bp.frequency.exponentialRampToValueAtTime(2400, now + 0.09);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.18 * v, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+  sq.connect(bp).connect(g).connect(ctx.destination); sq.start(now); sq.stop(now + 0.2);
+}
+// softer, lower squish when it goes back in
+function lgSquish() {
+  if (muted || !audioCtx) return;
+  const ctx = audioCtx, now = ctx.currentTime, v = CONFIG.sound.volume;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(190, now + 0.1);
+  g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.28 * v, now + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+  o.connect(g).connect(ctx.destination); o.start(now); o.stop(now + 0.17);
 }
 
 // Browsers only allow sound after the visitor taps or presses a key, so the sound engine
@@ -2305,6 +2542,7 @@ function setVapeColor(i) {
   const s = CONFIG.colors.swatches[colorIdx];
   bodyMat.color.set(s.hex);
   flapMat.color.set(s.hex);
+  lip.capMat.color.set(s.hex);
   swatchRow.querySelectorAll('.swatch').forEach((x, j) => x.classList.toggle('active', j === colorIdx));
   window.y2kFound && window.y2kFound('color');
 }
@@ -2333,6 +2571,16 @@ function pressFireBtn() {
   // and the button's parent (the vape, or the Blender model's root) uses the same axes, so "in" is -x there.
   // It only travels 40% of its own thickness, so it never sinks out of sight.
   let thick = 0.02;
+  const ax = node.userData.pressAxis;
+  if (ax) {   // the lip gloss heart charm: pushed back into the cap
+    const p0 = node.position.clone(), t0 = performance.now();
+    (function st(now) {
+      const e = now - t0, k = e < 90 ? e / 90 : e < 160 ? 1 : Math.max(0, 1 - (e - 160) / 160);
+      node.position.copy(p0).addScaledVector(ax, 0.012 * k); node.scale.setScalar(0.12 * (1 - 0.12 * k));
+      if (e < 320) requestAnimationFrame(st); else { node.position.copy(p0); node.scale.setScalar(0.12); node.userData.pressing = false; }
+    })(t0);
+    return;
+  }
   if (node.geometry) { node.geometry.computeBoundingBox(); const bb = node.geometry.boundingBox; thick = (bb.max.x - bb.min.x) * node.scale.x; }
   const p0 = node.position.clone(), depth = thick * 0.4;
   const t0 = performance.now(), down = 90, hold = 70, up = 160;
@@ -2386,7 +2634,7 @@ function startHit() {
   hintEl.classList.add('hidden');
   document.body.classList.add('hitting');
   startTV();     // first hit turns the TV on, later hits change the video (we're inside the tap here)
-  playInhale();
+  if (LIPGLOSS) lip.begin(); else playInhale();
 }
 
 // Tap / click detection (pointer events cover mouse, touch and pen)
@@ -2515,8 +2763,13 @@ function tick(dt) {
   const T = CONFIG.timing;
 
   // ---- Advance the hit state machine. k = 0 at rest, 1 at the mouth.
-  let k = 0, holdAmt = 0;
-  if (phase !== 'idle') {
+  let k = 0, holdAmt = 0, present = 0;
+  if (LIPGLOSS) {
+    // lip gloss: it stays put and only leans in a little while the cap comes off
+    if (phase !== 'idle') phaseTime += dt;
+    present = lip.update(phase === 'idle' ? 0 : phaseTime);
+    if (phase !== 'idle' && phaseTime >= lip.duration) { phase = 'idle'; phaseTime = 0; lip.update(0); present = 0; document.body.classList.remove('hitting'); }
+  } else if (phase !== 'idle') {
     phaseTime += dt;
     if (phase === 'raise') {
       k = easeInOut(Math.min(phaseTime / T.raise, 1));
@@ -2551,10 +2804,15 @@ function tick(dt) {
   // ---- Blend between the two poses (arc the path up a little so it feels hand-held)
   vape.position.lerpVectors(idlePos, holdPos, k);
   vape.position.y += Math.sin(k * Math.PI) * 0.15;
+  if (LIPGLOSS && present > 0) {
+    const pe = easeInOut(present);
+    vape.position.y -= 0.12 * pe + 0.5 * lip.high;   // dip while the wand is up high, so it stays on screen
+    idleRot.y += 0.32 * pe;              // turn to face you
+  }
   qIdle.setFromEuler(idleRot);
   qHold.setFromEuler(holdRot);
   vape.quaternion.slerpQuaternions(qIdle, qHold, k);
-  updateSpin(dt, k);   // your own hold-and-drag spin on top of the pose
+  updateSpin(dt, LIPGLOSS ? present : k);   // your own hold-and-drag spin on top of the pose
   vape.scale.setScalar(phoneScale + (1 - phoneScale) * k);   // full size while it's at your mouth
 
   // Chain swings gently, and more while the vape is moving
@@ -2675,6 +2933,7 @@ window.vapeSim = {
     get title() { try { return (player.getVideoData() || {}).title || ''; } catch (_) { return ''; } },
   },
   CONFIG, tick, render: () => renderer.render(scene, camera), startHit, get player() { return player; } };
+if (LIPGLOSS) { window.vapeSim.modelReady = true; [100, 900].forEach((t) => setTimeout(() => window.y2kLayout && window.y2kLayout(), t)); }
 if (!new URLSearchParams(location.search).has('noloop')) loop();
 </script>
 <!-- =====================================================================
@@ -6848,8 +7107,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   /* ---------------- sticker book ---------------- */
   // [id, sticker name, sticker art, how to find it]
   const STK = [
-    ['puff', 'first puff', 'heart', 'take a hit of the vape'],
-    ['color', 'new look', 'flower', 'change the vape color'],
+    ['puff', 'first swipe', 'heart', 'open the lip gloss'],
+    ['color', 'new look', 'flower', 'tap the heart on the lip gloss'],
     ['cd', 'dj $eadive', 'cd', 'tap the spinning CD'],
     ['secret', 'top secret', 'star', 'read secret.txt'],
     ['leek', 'leek rain', 'leek', 'find the miku easter egg'],
