@@ -24,6 +24,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add data/kpop_live.json
+          git add data/kpop_live.json data/kpop_daily_views.csv
           git diff --cached --quiet || git commit -m "Update K-pop live views"
           git push
