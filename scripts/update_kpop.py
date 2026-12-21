@@ -2,7 +2,9 @@
 
 Runs every day from .github/workflows/update-kpop.yml. Reads the song list
 from data/kpop_songs.csv and writes data/kpop_live.json, which the projects
-page shows in its "live numbers" box. Needs the YOUTUBE_API_KEY environment
+page shows in its "live numbers" box. It also adds today's counts to
+data/kpop_daily_views.csv, one row per video per day, so there is a history
+to query with SQL. Needs the YOUTUBE_API_KEY environment
 variable (a GitHub Actions secret). Same steps as the Colab notebook, written
 with Python's built-in tools so nothing needs installing.
 """
@@ -16,6 +18,7 @@ from datetime import date, datetime, timezone
 
 SONGS = "data/kpop_songs.csv"
 OUT = "data/kpop_live.json"
+HISTORY = "data/kpop_daily_views.csv"
 
 
 def fetch_views(ids, key):
@@ -34,6 +37,21 @@ def averages(songs, column):
     out = [{"name": name, "songs": len(v), "mean": round(statistics.mean(v)), "median": round(statistics.median(v))}
            for name, v in groups.items()]
     return sorted(out, key=lambda g: g["mean"], reverse=True)
+
+
+def save_history(day, views):
+    # Keep every earlier day. If today was already saved, replace it, so
+    # running twice in one day never makes duplicate rows.
+    rows = []
+    if os.path.exists(HISTORY):
+        with open(HISTORY, newline="", encoding="utf-8") as f:
+            rows = [r for r in csv.DictReader(f) if r["snapshot_date"] != day]
+    rows += [{"snapshot_date": day, "video_id": v, "views": n} for v, n in views.items()]
+    rows.sort(key=lambda r: (r["snapshot_date"], r["video_id"]))
+    with open(HISTORY, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, ["snapshot_date", "video_id", "views"], lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
 
 
 def main():
@@ -67,6 +85,7 @@ def main():
     }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, ensure_ascii=False)
+    save_history(today.isoformat(), views)
     print(f"Top song: {result[0]['song']} ({result[0]['views_per_day']:,}/day)")
 
 
