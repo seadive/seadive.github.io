@@ -14,6 +14,13 @@
 <meta property="og:url" content="https://seadive.github.io/projects.html" />
 <meta property="og:title" content="What makes a K-pop comeback hit? ♡ $EADIVE" />
 <meta property="og:description" content="Which MV visuals drive faster YouTube momentum? A K-pop release strategy data project by $EADIVE, with live views updated daily." />
+<meta property="og:image" content="https://seadive.github.io/projects-preview.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="What makes a K-pop comeback hit? ♡ $EADIVE" />
+<meta name="twitter:description" content="Which MV visuals drive faster YouTube momentum? A K-pop data project with live views." />
+<meta name="twitter:image" content="https://seadive.github.io/projects-preview.jpg" />
 <style>
   :root {
     --pink: #ff5fa2; --deep: #d63a86; --soft: #ffb3d6; --blush: #fff5fa; --blush2: #ffe3f0;
@@ -288,6 +295,7 @@
 [hidden]{display:none!important}
 @media(max-width:720px){.headset,.hero .stk.cd{display:none}.launch a{--size:38px;font-size:10px;padding:3px}.sleeve{flex-wrap:wrap;gap:6px}.sleeveLabel{width:100%;text-align:center;margin:0 0 8px}.sleeveLabel small{display:inline}.pc{width:22%;height:clamp(88px,26vw,115px);--size:clamp(36px,12vw,60px);font-size:13px}.pc .reverse{font-size:10px;overflow-wrap:anywhere}.reverse strong{font-size:15px}.panes button{flex:1;padding:8px 3px;font-size:14px}.win h2 .deskIcon,.win h2 .gemIcon{--size:29px}.hero .intro{font-size:15px}.hero .kao{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.pc,.pc span{transition:none}.helper img{display:none}}
+@media(max-width:389px){.launch{display:grid;grid-template-columns:repeat(3,1fr);row-gap:8px}}
 </style><style>
 .pc .front{overflow:hidden;justify-content:flex-start;gap:2px;background:#fff9}
 .pc .front img{display:block;width:100%;height:calc(100% - 24px);object-fit:cover;border-radius:6px 6px 0 0}
@@ -390,7 +398,7 @@
         <h2>What makes a K-pop comeback <span class="p">hit?</span></h2>
         <p class="lead">It's the question every comeback team asks: what actually drives an MV's momentum? I tracked 20 recent title tracks from BTS, ILLIT, aespa and TWICE to see if an MV's look and concept change how fast it racks up views. My Python pipeline pulls <b>live YouTube views every morning</b>, and <b>bright MVs keep coming out on top</b>, on both the average and the median, even when one viral dark MV shakes up the rankings.</p>
         <div class="stats">
-          <div class="stat"><b data-live="ratio">1.4x</b><span>daily views for bright MVs vs. the next color tone, live</span></div>
+          <div class="stat"><b data-live="ratio">1.3x</b><span>daily views for bright MVs vs. the next color tone, live</span></div>
           <div class="stat t"><b data-live="topviews">1.34M</b><span data-live="toplabel">views per day for ILLIT's "You're Under Arrest," the #1 MV right now</span></div>
           <div class="stat"><b>20</b><span>official MVs from 4 groups, re-checked every morning</span></div>
         </div>
@@ -422,10 +430,10 @@
         <ul class="list">
           <li><b>Lead the teasers with a bright visual.</b> Bright MVs had the highest median views per day (371K vs. 180K for dark), and a median can't be dragged up by one viral hit. Easy to test: run a bright and a dark teaser thumbnail side by side and see which pulls more clicks.</li>
           <li><b>...but protect a group's signature.</b> aespa's biggest MVs are dark and futuristic. When fans already love a group's world, breaking it to chase a trend could cost more than it gains.</li>
-          <li><b>Pick a concept fans can join in on.</b> Fun MVs averaged about 596K views a day, while Cute and Dreamy came last. A fun concept pairs naturally with a dance challenge, which keeps the song moving on Shorts and TikTok.</li>
-          <li><b>Put the push into the first two months.</b> "You're Under Arrest" hit 1.34M views a day at just 55 days old, and views pile up fastest right after release. That early window is where promo money works hardest.</li>
-          <li><b>Choose release timing for the charts, not the views.</b> Friday and Monday releases performed about the same on YouTube, so the day matters more for things like Billboard's tracking week (Friday to Thursday) than for views.</li>
-          <li><b>Watch it daily, not just on day one.</b> When my tracker switched to live data, a 55-day-old song jumped to #1. A daily dashboard lets a team spot a breakout early and react, like boosting a b-side or re-upping ads.</li>
+          <li><b>Pick a concept fans can join in on.</b> Fun MVs averaged about 834K views a day (666K even without "You're Under Arrest"), while Cute and Dreamy came last. A fun concept pairs naturally with a dance challenge, which keeps the song moving on Shorts and TikTok.</li>
+          <li><b>Put the push into the first two months.</b> "You're Under Arrest" was averaging 1.34M views a day at just 55 days old, and views pile up fastest right after release. That early window is where promo money works hardest.</li>
+          <li><b>Choose release timing for the charts, not the views.</b> The typical (median) Friday and Monday release performed about the same on YouTube, so the day matters more for things like Billboard's tracking week (Friday to Thursday) than for views.</li>
+          <li><b>Watch it daily, not just on day one.</b> The #1 MV in my data was only 55 days old. A daily dashboard lets a team spot a breakout early and react, like boosting a b-side or re-upping ads.</li>
         </ul>
       </div>
     </section>
@@ -456,20 +464,20 @@
       <div class="in">
         <span class="stk cd hide-sm" style="--s:66px; right:-24px; top:-26px; --d:-1s"></span>
         <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-pet"/></svg>Round 1: what I found in Excel <span class="p">♡</span></h2>
-        <p class="note">A snapshot from Dec 19, 2026, when I collected every view count by hand. Round 2 below shows what changed with live data.</p>
+        <p class="note">A snapshot from Dec 19, 2026, when I collected every view count by hand. Two ILLIT counts were corrected on Dec 21 (<a href="#python">here's why</a>).</p>
         <div class="findGrid"><div class="findL">
         <figure class="chart" aria-label="Average views per day by color tone">
-          <h3>Bright MVs get about 2x the daily views</h3>
+          <h3>Bright MVs get the most daily views</h3>
           <p class="sub">YouTube views per day, by the MV's color tone</p>
           <div class="key"><span><i class="k-avg"></i>average</span><span><i class="k-med"></i>median (the middle MV, so one viral hit can't drag it up)</span></div>
           <div class="rows">
             <div class="row hi"><span class="lab">Bright <em>(5)</em></span><div class="track"><div class="fill" style="width:100%"></div><span class="val" style="left:100%">505K</span><div class="med" style="left:73.6%" data-tip="median 371K" aria-label="median 371K"></div></div></div>
-            <div class="row"><span class="lab">Dark <em>(8)</em></span><div class="track"><div class="fill" style="width:50.5%"></div><span class="val" style="left:50.5%">255K</span><div class="med" style="left:35.7%" data-tip="median 180K" aria-label="median 180K"></div></div></div>
-            <div class="row"><span class="lab">Muted <em>(6)</em></span><div class="track"><div class="fill" style="width:50.1%"></div><span class="val" style="left:50.1%">253K</span><div class="med" style="left:41.4%" data-tip="median 209K" aria-label="median 209K"></div></div></div>
-            <div class="row few"><span class="lab">Pastel <em>(1)</em></span><div class="track"><div class="fill" style="width:28.9%"></div><span class="val" style="left:28.9%">146K</span><div class="med" style="left:28.9%" data-tip="median 146K" aria-label="median 146K"></div></div></div>
+            <div class="row"><span class="lab">Dark <em>(8)</em></span><div class="track"><div class="fill" style="width:74%"></div><span class="val" style="left:74%">374K</span><div class="med" style="left:35.7%" data-tip="median 180K" aria-label="median 180K"></div></div></div>
+            <div class="row"><span class="lab">Muted <em>(6)</em></span><div class="track"><div class="fill" style="width:50.2%"></div><span class="val" style="left:50.2%">253K</span><div class="med" style="left:41.4%" data-tip="median 209K" aria-label="median 209K"></div></div></div>
+            <div class="row few"><span class="lab">Pastel <em>(1)</em></span><div class="track"><div class="fill" style="width:41.9%"></div><span class="val" style="left:41.9%">212K</span><div class="med" style="left:41.9%" data-tip="median 212K" aria-label="median 212K"></div></div></div>
           </div>
-          <p class="meds">◆ Medians: Bright 371K · Dark 180K · Muted 209K · Pastel 146K. Bright still comes out about 2x ahead.</p>
-          <figcaption>5 bright · 8 dark · 6 muted · striped bar = only 1 song, too few to compare · views collected Dec 19, 2026</figcaption>
+          <p class="meds">◆ Medians: Bright 371K · Dark 180K · Muted 209K · Pastel 212K. The middle bright MV gets about 2x the views of the middle dark one.</p>
+          <figcaption>5 bright · 8 dark · 6 muted · striped bar = only 1 song, too few to compare · views collected Dec 19, 2026 (two ILLIT MVs early on Dec 20)</figcaption>
         </figure>
         <figure class="chart" aria-label="Bright MVs compared with each group's own dark and muted MVs">
           <h3>Does it hold up inside each group?</h3>
@@ -477,7 +485,7 @@
           <table class="grp">
             <thead><tr><th>Group</th><th>Bright avg</th><th>Dark &amp; muted avg</th><th>Bright is</th></tr></thead>
             <tbody>
-              <tr><td>ILLIT</td><td>1.07M <small>(1 MV)</small></td><td>222K <small>(3 MVs)</small></td><td><span class="x">4.8x</span></td></tr>
+              <tr><td>ILLIT</td><td>1.07M <small>(1 MV)</small></td><td>539K <small>(3 MVs)</small></td><td><span class="x">2.0x</span></td></tr>
               <tr><td>TWICE</td><td>250K <small>(1 MV)</small></td><td>124K <small>(4 MVs)</small></td><td><span class="x">2.0x</span></td></tr>
               <tr><td>BTS</td><td>462K <small>(2 MVs)</small></td><td>362K <small>(3 MVs)</small></td><td><span class="x">1.3x</span></td></tr>
               <tr><td>aespa</td><td>276K <small>(1 MV)</small></td><td>328K <small>(4 MVs)</small></td><td><span class="x lo">0.8x</span></td></tr>
@@ -497,13 +505,13 @@
           </table>
           <figcaption>bright MVs are older, so newness is unlikely to explain their whole lead · days counted to Dec 19, 2026</figcaption>
         </figure>
-        <div class="helper"><img src="miku.webp" alt=""><button><b>♡ Miku’s notes · next fact ↻</b><span aria-live="polite">ILLIT’s “It’s Me” averaged 1.07 million views a day.</span></button></div></div><ol class="finds">
-          <li><b>Bright visuals win.</b> Bright MVs averaged about 505K views a day, roughly double dark (255K) and muted (253K) ones. The medians tell the same story (371K vs. 180K and 209K), and even without ILLIT's "It's Me," bright still averages 363K, so it isn't just one viral hit carrying it. Newness probably isn't what's behind it either: the bright MVs are actually older (a median of about 950 days out vs. about 545 for dark and muted), and views per day usually favors newer songs.</li>
+        <div class="helper"><img src="miku.webp" alt=""><button><b>♡ Miku’s notes · next fact ↻</b><span aria-live="polite">ILLIT’s “You’re Under Arrest” averaged 1.34 million views a day.</span></button></div></div><ol class="finds">
+          <li><b>Bright visuals win.</b> Bright MVs averaged about 505K views a day, ahead of dark (374K) and double muted (253K). The medians show a bigger gap over dark (371K vs. 180K), because one dark hit, ILLIT's "You're Under Arrest," pulls the dark average way up. Without it, dark averages only 236K. Newness probably isn't what's behind it either: the bright MVs are actually older (a median of about 950 days out vs. about 545 for dark and muted), and views per day usually favors newer songs.</li>
           <li><b>It holds up inside 3 of 4 groups.</b> Compared only with their own dark and muted MVs, bright ones did better for ILLIT, TWICE and BTS. aespa is the exception: their dark, futuristic MVs ("LEMONADE," "Whiplash") are their biggest. ILLIT, TWICE and aespa have only 1 bright MV each here, so this is a pattern I noticed, not proof that bright concepts cause more views.</li>
-          <li><b>Fun is the strongest concept.</b> Fun MVs averaged about 596K a day, ahead of Futuristic (417K) and Emotional (339K). Cute (94K) and Dreamy (156K) came last, which honestly surprised me.</li>
-          <li><b>The #1 MV isn't from BTS.</b> ILLIT's "It's Me" leads everything at about 1.07M views a day, ahead of BTS's "SWIM." I double-checked the count on the official upload.</li>
-          <li><b>BTS is the most consistent.</b> BTS averaged about 402K a day across all 5 songs. ILLIT was close at 377K, but drops to 203K without "It's Me," so a lot of that is one massive hit.</li>
-          <li><b>Release day barely matters.</b> Friday releases averaged about 280K a day and Monday releases about 252K. Close enough to call it a tie.</li>
+          <li><b>Fun is the strongest concept.</b> Fun MVs averaged about 834K a day, ahead of Futuristic (417K) and Emotional (339K). Even without "You're Under Arrest," Fun still leads at 666K. Cute (115K) and Dreamy (156K) came last, which honestly surprised me.</li>
+          <li><b>The top two MVs are both ILLIT's.</b> "You're Under Arrest" leads at about 1.34M views a day and "It's Me" is next at 1.07M, ahead of BTS's "SWIM" (666K).</li>
+          <li><b>BTS is the most consistent.</b> ILLIT has the highest average (580K a day), but their other three MVs average just 163K, so most of that is two massive hits. BTS averaged about 402K a day, and four of their five MVs got more than 275K.</li>
+          <li><b>Release day barely matters.</b> Monday's average looks higher (422K vs. 280K for Friday), but that's one hit again. The medians are almost the same: 244K for Monday and 250K for Friday.</li>
         </ol></div>
       </div>
     </section>
@@ -513,7 +521,7 @@
     <section class="win alt dash" id="dashboard">
       <div class="bar"><span>♡ round1_dashboard.exe ── tableau · dec 19 data</span><b><i>_</i><i>□</i><i>×</i></b></div>
       <div class="in">
-        <p class="note">Tap a group to filter everything, or hover a bar for the exact numbers. ✧ <a href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">Open it full screen ↗</a></p>
+        <p class="note">Tap a group to filter everything, or hover a bar for the exact numbers. This is the original Dec 19 version, so two ILLIT songs still show their old counts. ✧ <a href="https://public.tableau.com/views/K-PopComebackAnalysis/Dashboard1?:showVizHome=no" target="_blank" rel="noopener">Open it full screen ↗</a></p>
         <div class="embed" id="embed">
           <iframe title="K-Pop Comeback Analysis dashboard on Tableau Public" loading="lazy"></iframe>
         </div>
@@ -526,11 +534,11 @@
       <div class="bar"><span>✧ round2_python.ipynb ── live data</span><b><i>_</i><i>□</i><i>×</i></b></div>
       <div class="in">
         <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-note"/></svg>Round 2: Python + live data <span class="p">♡</span></h2>
-        <p>Next, I learned Python and rebuilt the whole analysis in a notebook. The big upgrade: instead of typing view counts in by hand, it pulls them <b>live from the YouTube API</b>. A GitHub Action now runs it every morning, which is what powers the live numbers at the top of this page. Here's what changed when the data went live (as of Dec 20):</p>
+        <p>Next, I learned Python and rebuilt the whole analysis in a notebook. The big upgrade: instead of typing view counts in by hand, it pulls them <b>live from the YouTube API</b>. A GitHub Action now runs it every morning, which is what powers the live numbers at the top of this page. Here's what I learned from it (as of Dec 20):</p>
         <ul class="list">
-          <li><b>The results moved.</b> With fresh data, ILLIT's new release "You're Under Arrest" (only 55 days old) became the #1 MV in views per day, and ILLIT passed BTS as the top group.</li>
-          <li><b>Bright still wins, but by less.</b> That one viral song is tagged Dark, so it pulled the Dark average up and Bright's lead shrank from about 2x to 1.4x.</li>
-          <li><b>The median says it's real.</b> Using the middle song instead of the average, Bright is still #1 (371K a day) and Dark drops to last. One hit can't explain the color finding away.</li>
+          <li><b>It caught a mistake in my Excel data.</b> For two ILLIT songs, "You're Under Arrest" and "NOT CUTE ANYMORE," I had typed in the views from the performance videos instead of the official MVs. The live numbers didn't match, which gave it away, so I corrected Round 1.</li>
+          <li><b>The fix changed the story.</b> With the right counts, "You're Under Arrest" is the #1 MV and ILLIT passes BTS as the top group. It's also tagged Dark, so Bright's average lead over Dark is about 1.3x, not the 2x I first reported.</li>
+          <li><b>The median says bright still wins.</b> Using the middle song instead of the average, Bright is still #1 (371K a day) and Dark drops to last. One hit can't explain the color finding away.</li>
           <li><b>Code can run fine and still be wrong.</b> One video ID pointed to the wrong video (429 views!), so checking the data by eye was just as important as the code.</li>
         </ul>
         <div class="btns">
@@ -586,7 +594,7 @@
 
     <div class="ring">
       <a class="b88 a" href="./">♡ $EADIVE ♡<br>home</a>
-      <a class="b88 b" href="https://public.tableau.com/app/profile/alejandra.carballo/viz/K-PopComebackAnalysis/Dashboard1" target="_blank" rel="noopener">TABLEAU<br>✦ viz ✦</a>
+      <a class="b88 b" href="https://public.tableau.com/views/K-PopComebackAnalysis/Dashboard1?:showVizHome=no" target="_blank" rel="noopener">TABLEAU<br>✦ viz ✦</a>
       <a class="b88 c" href="dataset.html">MADE W/<br>EXCEL</a>
       <a class="b88 c" href="https://github.com/seadive/kpop_comeback_analysis/blob/main/kpop_comeback_analysis.ipynb" target="_blank" rel="noopener">MADE W/<br>PYTHON</a>
       <span class="b88 d">kpop + data</span>
@@ -664,5 +672,13 @@ document.querySelectorAll('.win').forEach(w=>{
   }).catch(function(){});
 })();
 </script>
+<!-- visitor stats, same as the homepage (GoatCounter + Statcounter) -->
+<script data-goatcounter="https://seadive.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+var sc_project=13382007;
+var sc_invisible=1;
+var sc_security="a7074f6f";
+</script>
+<script src="https://www.statcounter.com/counter/counter.js" async></script>
 </body>
 </html>
