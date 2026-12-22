@@ -10,7 +10,7 @@ pic: pfp.jpg
 mood: ✧ check my away msg
 fave color: pink (and miku teal)
 listening: ILLIT ♪
-bio: hai im seadive (◕‿◕✿) welcome to my lil corner of the internet. take a hit, watch some mvs, read my diary, stay a while ♡
+bio: hai im seadive (◕‿◕✿) welcome to my lil corner of the internet. swipe some gloss, watch some mvs, read my diary, stay a while ♡
 obsessed: BTS, Jungkook, ILLIT, Hatsune Miku, pink everything, y2k
 
 [top8]
@@ -28,6 +28,7 @@ TWICE | | photos/twice-group.webp
 [links]
 # name | link
 X / twitter | https://x.com/seadive
+my projects | projects.html
 WEB playlist | https://www.youtube.com/playlist?list=PLTqlyOppQY3A
 
 [music]

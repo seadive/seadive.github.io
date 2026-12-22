@@ -2929,10 +2929,8 @@ function tvPower() {
 function startTV() {
   if (tvStarted) { nextChannel(); return; }
   tvStarted = true;
-  muted = false;          // the TV turning on turns sound on; the button mutes it all again
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  renderMute();
+  if (audioCtx.state === 'suspended') audioCtx.resume();   // sound is on by default; if the visitor muted it first, it stays muted
   tvEl.classList.add('on');
   updateTvSndBtn();
   if (ytReady) playFromStart(); else pendingStart = true;
@@ -3131,6 +3129,7 @@ function updateSpin(dt, k) {
   vape.quaternion.premultiply(spin.q);
 }
 window.addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('button, a, input, textarea, select, [role="button"], [tabindex]')) return;   // a focused button keeps its own Enter/Space
   if ((e.code === 'Space' || e.code === 'Enter') && scrollY < innerHeight * 0.5) { e.preventDefault(); startHit(); }
 });
 
@@ -3764,7 +3763,10 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     let tvWasOn = false;
     try { if (p && p.isMuted && !p.isMuted()) { tvWasOn = true; p.mute(); } } catch (_) {}
     const api = { ov, cv, g, W, H, info: ov.querySelector('.info'), onClose: null };
+    const onEsc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    window.addEventListener('keydown', onEsc, true);
     const close = () => {
+      window.removeEventListener('keydown', onEsc, true);
       if (api.onClose) api.onClose();
       killBus();
       ov.remove(); open = false;
@@ -6728,7 +6730,7 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 <div id="page2" aria-label="more of my page">
   <div class="tab"><span class="more"><i>▾</i> scroll for more ♡ <i>▾</i></span></div>
   <h2>♡ $EADIVE's world ♡</h2>
-  <div class="sub">✧ <a data-go="p2about">about me</a> · <a data-go="tweets">tweets</a> · <a data-go="p2diary">diary</a> · <a data-go="p2music">music</a> · <a data-go="p2shrine">shrine</a> · <a data-go="p2photos">pics</a> · <a data-go="p2arcade">arcade</a> ✧</div>
+  <div class="sub">✧ <a data-go="p2about">about me</a> · <a href="projects.html">my projects</a> · <a data-go="tweets">tweets</a> · <a data-go="p2diary">diary</a> · <a data-go="p2music">music</a> · <a data-go="p2shrine">shrine</a> · <a data-go="p2photos">pics</a> · <a data-go="p2arcade">arcade</a> ✧</div>
   <div class="wins">
     <section class="pw" id="p2about"><div class="bar"><span>about.exe ♡</span><b><i>_</i><i>□</i><i>×</i></b></div><div class="in"></div></section>
     <div class="slot" id="p2tweets"></div>
@@ -6883,6 +6885,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     padding: 6px 12px 6px 8px; background: #fff; border: 2px solid #ff9cc6; border-radius: 12px; box-shadow: 0 6px 16px rgba(190,40,110,.3);
     font: 10px var(--pix-font); color: #b01e66; animation: toastIn .4s cubic-bezier(.2,.9,.3,1.3); pointer-events: none; white-space: nowrap; }
   .stk-toast svg { width: 30px; height: 30px; overflow: visible; }
+  /* while a game or window is open, the sticker popup sits at the top so it never covers the buttons */
+  body:has(.game-overlay) .stk-toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
   .stk-toast b { display: block; color: #1a7d76; font-weight: 400; }
   @keyframes toastIn { from { translate: -50% 30px; opacity: 0; } }
 
@@ -7332,8 +7336,8 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
   const LINK_COLORS = ['linear-gradient(90deg,#ff5fa2,#ffb3d6,#ff5fa2)', 'linear-gradient(90deg,#39C5BB,#9ff3ea,#39C5BB)', 'linear-gradient(90deg,#b388ff,#ffd1e8,#b388ff)', 'linear-gradient(90deg,#3d2a35,#b01e66,#3d2a35)'];
   function renderLinks(p) {
-    const rows = sec(p, 'links').rows.filter((r) => safeUrl(r[1]));
-    $('#p2links .lk').innerHTML = rows.map(([n, l], i) => `<a href="${esc(l)}" target="_blank" rel="noopener" style="background-image:${LINK_COLORS[i % LINK_COLORS.length]}">${esc(n)}<br>♡ ↗</a>`).join('')
+    const rows = sec(p, 'links').rows.filter((r) => safeUrl(r[1]) || /^[\w-]+\.html(#[\w-]+)?$/i.test(r[1] || ''));   // full links, or one of this site's own pages
+    $('#p2links .lk').innerHTML = rows.map(([n, l], i) => `<a href="${esc(l)}"${/^https?:/i.test(l) ? ' target="_blank" rel="noopener"' : ''} style="background-image:${LINK_COLORS[i % LINK_COLORS.length]}">${esc(n)}<br>♡ ↗</a>`).join('')
       || '<span>links coming soon ♡</span>';
   }
 
@@ -7363,6 +7367,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   fetch('profile.txt', { cache: 'no-cache' }).then((r) => r.ok ? r.text() : '').catch(() => '').then((t) => {
     const p = parseProfile(t || '');
     renderAbout(p); renderLinks(p); renderPhotos(p); renderMusic(p); renderShrine(p);
+    // once the page is loaded, fetch the pics lower down too, so the windows have their real heights before anyone scrolls there
+    const early = () => setTimeout(() => document.querySelectorAll('#p2photos img, #p2shrine img').forEach((im) => { im.loading = 'eager'; }), 1500);
+    if (document.readyState === 'complete') early(); else addEventListener('load', early);
   });
 
   // ---------- diary on the page ----------
@@ -7520,14 +7527,31 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 </script>
 
 <script>
-/* page 2 masonry: keep each window in reading order, but always put the next one
-   under the currently shortest column (3 columns > 1100px, 2 > 680px, else 1).
+/* page 2 masonry: keep each window in reading order, in the columns that end most evenly
+   (3 columns > 1100px, 2 > 680px, else 1).
    Windows are positioned absolutely instead of moved, so embedded tweets never reload. */
 (() => {
   document.querySelectorAll('#page2 .wins').forEach((wins) => {
   const items = [...wins.children];
   items.forEach((el, i) => { if (i % 3 === 1) el.classList.add('alt'); });
   const GAP = 26;
+  // which column each window goes in: try every arrangement and keep the one with the most even bottoms.
+  // The first row stays as is, and once a visitor taps in here the windows keep their columns.
+  let cols = null, colsFor = 0, held = false;
+  wins.addEventListener('pointerdown', () => { held = true; });
+  function pickCols(h, n) {
+    let best = null, bestCost = Infinity;
+    const pick = [], tot = Array(n).fill(0);
+    (function go(i) {
+      if (i === h.length) {
+        const max = Math.max(...tot), cost = tot.reduce((s, t) => s + (max - t) ** 2, 0);
+        if (cost < bestCost - 1) { bestCost = cost; best = pick.slice(); }
+        return;
+      }
+      for (let c = i < n ? i : 0; c < (i < n ? i + 1 : n); c++) { pick[i] = c; tot[c] += h[i]; go(i + 1); tot[c] -= h[i]; }
+    })(0);
+    return best;
+  }
   function layout() {
     if (wins.querySelector('.pw-focus')) return;   // a window is popped out to the centre: hold everything still
     const w = innerWidth, n = w > 1100 ? 3 : w > 680 ? 2 : 1;
@@ -7540,8 +7564,9 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
     const colW = (inner - GAP * (n - 1)) / n, tot = Array(n).fill(0), last = Array(n).fill(null);
     wins.classList.add('mas');
     items.forEach((el) => { el.style.width = colW + 'px'; el.style.minHeight = ''; el.classList.remove('stretch'); });
-    items.forEach((el) => {
-      const c = tot.indexOf(Math.min(...tot));
+    if (!held || !cols || colsFor !== n) { cols = pickCols(items.map((el) => el.offsetHeight + (el.offsetHeight ? GAP : 0)), n); colsFor = n; }
+    items.forEach((el, i) => {
+      const c = cols[i];
       el.style.left = (pl + c * (colW + GAP)) + 'px'; el.style.top = tot[c] + 'px';
       tot[c] += el.offsetHeight + (el.offsetHeight ? GAP : 0);
       if (el.offsetHeight) last[c] = el;
@@ -8162,6 +8187,23 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
   document.querySelectorAll('#page2 .pw, #page2 #tweets, #room, #page3 .bottom').forEach(function (el) { io.observe(el); });
 })();
 </script>
+<style>
+  /* phones: the tiniest pixel text gets a bit bigger (7-9px was hard to read) */
+  @media (max-width: 680px) {
+    #page2 .sub { font-size: 11px; line-height: 1.7; }
+    #page2 .pw { font-size: 12px; }
+    #page2 .pw > .bar, #page2 #tweets > .bar { font-size: 11px; }
+    #page2 .foot, #page2 .ab-online, #page2 .top8 a, #page2 .wa .note, #page2 .wa .ttl, #page2 .arc .hs, #page2 .arc .gms button small,
+    #page2 .sh .mem span, #page2 .sh-tabs button, #page2 #tweets .tcard i, #page2 #tweets .go,
+    #p3fortune .paper small, #page3 .hint, #p3book .bkhead small, #p3ring .rsent { font-size: 11px; }
+    #page2 .blk span, #page2 .stm span { font-size: 10px; }
+    #page2 .stm span { height: 64px; }
+    #page2 .lk a { width: 104px; height: 36px; font-size: 10px; }
+    #p3book .slot2 small { font-size: 10px; }
+    #p3piano .w i { font-size: 9px; }
+    #status.compact .bar, #status.compact .tod, #deco .ico span { font-size: 9px; }
+  }
+</style>
 <!-- Jelly Hearts cursor + sparkle trail, everywhere on the site (computers / mouse only) -->
 <script defer src="SeadiveCursor.js"></script>
 <!-- visitor stats (GoatCounter: free, no cookies; dashboard at seadive.goatcounter.com) -->
