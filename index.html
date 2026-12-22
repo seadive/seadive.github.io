@@ -2567,6 +2567,10 @@ function playlistId(v) {
 const library = {
   baseUrl: 'https://pub-764b7035aa5948c5950d21e4ff58bca3.r2.dev',
   count: 50,
+  // Seadive's own videos, kept in this repo. They come first (channel 1, 2, ...), then the 50 above follow in order.
+  own: [
+    { src: 'videos/seadive-magnetic.mp4', title: "$EADIVE 'Magnetic' MV", poster: 'videos/seadive-magnetic.jpg' },
+  ],
   titles: [
     "aespa エスパ 'KISS N TELL' MV",
     "KiiiKiii 키키 'Pop Off Pop Off' MV",
@@ -2675,12 +2679,13 @@ const library = {
 };
 function installNativeTV() {
   const root = new URL(library.baseUrl.replace(/\/+$/, '') + '/', location.href);
-  const tracks = Array.from({ length: library.count }, (_, i) => {
+  const own = library.own.map(v => ({ src: new URL(v.src, location.href).href, title: v.title, poster: new URL(v.poster, location.href).href }));
+  const tracks = own.concat(Array.from({ length: library.count }, (_, i) => {
     const num = String(i + 1).padStart(2, '0');
     return { src: new URL(num + '.mp4', root).href,
       title: library.titles[i] || 'Channel ' + num,
       poster: library.posters[i] ? new URL(library.posters[i], root).href : '' };
-  });
+  }));
   const video = document.createElement('video');
   video.id = 'nativeTV';
   video.playsInline = true;
