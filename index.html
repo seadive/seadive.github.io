@@ -7387,12 +7387,12 @@ if (!new URLSearchParams(location.search).has('noloop')) loop();
 
   // ---------- stamps + blinkies (all made here, all animated) ----------
   const BLINKIES = [
-    ['miku miku beam ♪', '#39C5BB,#9ff3ea,#39C5BB'], ['i ♡ ILLIT', '#ff5fa2,#ffd1e8,#ff5fa2'], ['y2k forever ✧', '#b388ff,#ffd1e8,#b388ff'],
-    ['pink 4 life ♡', '#ff9cc6,#fff,#ff9cc6'], ['GLLIT ♡ gang', '#ff5fa2,#39C5BB,#ff5fa2'], ['leek enjoyer ♪', '#7ed957,#e8ffd9,#7ed957'],
-    ['online 24/7 ☆', '#3d2a35,#b01e66,#3d2a35'], ['cute but psycho', '#ff5fa2,#3d2a35,#ff5fa2'], ['kpop is my life', '#ffd166,#ff5fa2,#ffd166'],
-    ['gloss cloud 9 ☁', '#9ff3ea,#ffd1e8,#9ff3ea'], ['best viewed in pink', '#ff9cc6,#b388ff,#ff9cc6'], ['$EADIVE was here', '#39C5BB,#ff5fa2,#39C5BB'],
+    ['miku miku beam ♪', '#39C5BB,#9ff3ea,#39C5BB', 1], ['i ♡ ILLIT', '#ff5fa2,#ffd1e8,#ff5fa2', 1], ['y2k forever ✧', '#b388ff,#ffd1e8,#b388ff', 1],
+    ['pink 4 life ♡', '#ff9cc6,#fff,#ff9cc6', 1], ['GLLIT ♡ gang', '#ff5fa2,#39C5BB,#ff5fa2'], ['leek enjoyer ♪', '#7ed957,#e8ffd9,#7ed957', 1],
+    ['online 24/7 ☆', '#3d2a35,#b01e66,#3d2a35'], ['cute but psycho', '#ff5fa2,#3d2a35,#ff5fa2'], ['kpop is my life', '#ffd166,#ff5fa2,#ffd166', 1],
+    ['gloss cloud 9 ☁', '#9ff3ea,#ffd1e8,#9ff3ea', 1], ['best viewed in pink', '#ff9cc6,#b388ff,#ff9cc6', 1], ['$EADIVE was here', '#39C5BB,#ff5fa2,#39C5BB'],
   ];
-  $('#p2stamps .blk').innerHTML = BLINKIES.map(([t, c]) => `<span style="background-image:linear-gradient(90deg,${c})">${esc(t)}</span>`).join('');
+  $('#p2stamps .blk').innerHTML = BLINKIES.map(([t, c, pale]) => `<span style="background-image:linear-gradient(90deg,${c})${pale ? ';color:#3d2a35;text-shadow:none' : ''}">${esc(t)}</span>`).join('');
   const STAMPS = [
     ['bow', 'bow supremacy', '#ffe3f0'], ['cd', 'cd collector', '#e3f8f6'], ['bunny', 'bunny hours', '#fff6c9'], ['cherry', 'cherry on top', '#ffd1e8'],
     ['mic', 'diva mode', '#e3f8f6'], ['butterfly', 'butterfly club', '#efe3ff'], ['phone', 'call me', '#fff5fa'], ['flower', 'flower girl', '#ffe3f0'],

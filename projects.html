@@ -215,7 +215,9 @@
   /* dashboard: Tableau gets its desktop or phone layout depending on screen width (set by the script below) */
   .dash .in { padding: 0; }
   .dash .note { margin: 0; padding: 12px 16px; font-size: 14.5px; border-bottom: 1px dashed var(--soft); }
-  .embed iframe { display: block; width: 100%; height: 1450px; border: 0; background: #fff; }
+  .embed { position: relative; overflow: hidden; }
+  .embed::before { content: 'loading the dashboard ♡'; position: absolute; left: 0; right: 0; top: 120px; text-align: center; color: var(--mauve); font-size: 15px; }
+  .embed iframe { position: relative; display: block; width: 100%; height: 1450px; border: 0; }
   .embed.phone iframe { height: 2450px; }
 
   /* 88x31 buttons */
@@ -612,8 +614,16 @@
   var frame = box.querySelector('iframe');
   var base = 'https://public.tableau.com/views/K-PopComebackAnalysis/Dashboard1?:embed=y&:showVizHome=no&:display_count=no&:showAppBanner=false&:toolbar=no&:tabs=no';
   var current = '';
+  var FULL_W = 1200, FULL_H = 1450; // the desktop dashboard's real size
   function load() {
     var device = box.clientWidth < 760 ? 'phone' : 'desktop';
+    // The desktop layout is wider than this window on most screens, so shrink it to fit instead of cutting off the Group filter.
+    var scale = device === 'desktop' ? Math.min(1, box.clientWidth / FULL_W) : 1;
+    var shrink = scale < 1;
+    frame.style.width = shrink ? FULL_W + 'px' : '';
+    frame.style.transformOrigin = '0 0';
+    frame.style.transform = shrink ? 'scale(' + scale + ')' : '';
+    box.style.height = shrink ? Math.ceil(FULL_H * scale) + 'px' : '';
     if (device === current) return;
     current = device;
     box.classList.toggle('phone', device === 'phone');
