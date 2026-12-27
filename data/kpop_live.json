@@ -1,97 +1,97 @@
 {
- "updated": "2026-12-26T12:38Z",
+ "updated": "2026-12-27T12:40Z",
  "top_songs": [
   {
    "group": "ILLIT",
    "song": "You're Under Arrest",
    "tone": "Dark",
-   "views": 81243994,
-   "days": 61,
-   "views_per_day": 1331869
+   "views": 82528186,
+   "days": 62,
+   "views_per_day": 1331100
   },
   {
    "group": "ILLIT",
    "song": "It's Me",
    "tone": "Bright",
-   "views": 257160238,
-   "days": 240,
-   "views_per_day": 1071501
+   "views": 258387361,
+   "days": 241,
+   "views_per_day": 1072147
   },
   {
    "group": "BTS",
    "song": "SWIM",
    "tone": "Muted",
-   "views": 184056264,
-   "days": 281,
-   "views_per_day": 655004
+   "views": 184287882,
+   "days": 282,
+   "views_per_day": 653503
   },
   {
    "group": "BTS",
    "song": "Butter",
    "tone": "Bright",
-   "views": 1129309550,
-   "days": 2045,
-   "views_per_day": 552230
+   "views": 1129544308,
+   "days": 2046,
+   "views_per_day": 552074
   },
   {
    "group": "aespa",
    "song": "LEMONADE",
    "tone": "Dark",
-   "views": 114167792,
-   "days": 211,
-   "views_per_day": 541080
+   "views": 114517797,
+   "days": 212,
+   "views_per_day": 540178
   }
  ],
  "groups": [
   {
    "name": "ILLIT",
    "songs": 5,
-   "mean": 578327,
-   "median": 210537
+   "mean": 578279,
+   "median": 210340
   },
   {
    "name": "BTS",
    "songs": 5,
-   "mean": 399020,
-   "median": 370473
+   "mean": 398639,
+   "median": 370348
   },
   {
    "name": "aespa",
    "songs": 5,
-   "mean": 314789,
-   "median": 274640
+   "mean": 314425,
+   "median": 274439
   },
   {
    "name": "TWICE",
    "songs": 5,
-   "mean": 148208,
-   "median": 93565
+   "mean": 148080,
+   "median": 93505
   }
  ],
  "tones": [
   {
    "name": "Bright",
    "songs": 5,
-   "mean": 503620,
-   "median": 370473
+   "mean": 503617,
+   "median": 370348
   },
   {
    "name": "Dark",
    "songs": 8,
-   "mean": 371021,
-   "median": 179426
+   "mean": 370715,
+   "median": 179326
   },
   {
    "name": "Muted",
    "songs": 6,
-   "mean": 250819,
-   "median": 208696
+   "mean": 250494,
+   "median": 208634
   },
   {
    "name": "Pastel",
    "songs": 1,
-   "mean": 210537,
-   "median": 210537
+   "mean": 210340,
+   "median": 210340
   }
  ],
  "tone_leader_mean": "Bright",
@@ -102,161 +102,161 @@
    "group": "ILLIT",
    "song": "You're Under Arrest",
    "tone": "Dark",
-   "views": 81243994,
-   "days": 61,
-   "views_per_day": 1331869
+   "views": 82528186,
+   "days": 62,
+   "views_per_day": 1331100
   },
   {
    "group": "ILLIT",
    "song": "It's Me",
    "tone": "Bright",
-   "views": 257160238,
-   "days": 240,
-   "views_per_day": 1071501
+   "views": 258387361,
+   "days": 241,
+   "views_per_day": 1072147
   },
   {
    "group": "BTS",
    "song": "SWIM",
    "tone": "Muted",
-   "views": 184056264,
-   "days": 281,
-   "views_per_day": 655004
+   "views": 184287882,
+   "days": 282,
+   "views_per_day": 653503
   },
   {
    "group": "BTS",
    "song": "Butter",
    "tone": "Bright",
-   "views": 1129309550,
-   "days": 2045,
-   "views_per_day": 552230
+   "views": 1129544308,
+   "days": 2046,
+   "views_per_day": 552074
   },
   {
    "group": "aespa",
    "song": "LEMONADE",
    "tone": "Dark",
-   "views": 114167792,
-   "days": 211,
-   "views_per_day": 541080
+   "views": 114517797,
+   "days": 212,
+   "views_per_day": 540178
   },
   {
    "group": "aespa",
    "song": "Whiplash",
    "tone": "Dark",
-   "views": 337459747,
-   "days": 796,
-   "views_per_day": 423944
+   "views": 337699709,
+   "days": 797,
+   "views_per_day": 423714
   },
   {
    "group": "BTS",
    "song": "Permission to Dance",
    "tone": "Bright",
-   "views": 739464546,
-   "days": 1996,
-   "views_per_day": 370473
+   "views": 739584267,
+   "days": 1997,
+   "views_per_day": 370348
   },
   {
    "group": "TWICE",
    "song": "THIS IS FOR",
    "tone": "Muted",
-   "views": 158950986,
-   "days": 533,
-   "views_per_day": 298219
+   "views": 159092640,
+   "days": 534,
+   "views_per_day": 297926
   },
   {
    "group": "BTS",
    "song": "Life Goes On",
    "tone": "Muted",
-   "views": 616133794,
-   "days": 2227,
-   "views_per_day": 276665
+   "views": 616290199,
+   "days": 2228,
+   "views_per_day": 276611
   },
   {
    "group": "aespa",
    "song": "Supernova",
    "tone": "Bright",
-   "views": 262830748,
-   "days": 957,
-   "views_per_day": 274640
+   "views": 262912469,
+   "days": 958,
+   "views_per_day": 274439
   },
   {
    "group": "TWICE",
    "song": "Strategy",
    "tone": "Bright",
-   "views": 186943456,
-   "days": 750,
-   "views_per_day": 249258
+   "views": 187055400,
+   "days": 751,
+   "views_per_day": 249075
   },
   {
    "group": "ILLIT",
    "song": "NOT CUTE ANYMORE",
    "tone": "Pastel",
-   "views": 83583373,
-   "days": 397,
-   "views_per_day": 210537
+   "views": 83715424,
+   "days": 398,
+   "views_per_day": 210340
   },
   {
    "group": "aespa",
    "song": "Dirty Work",
    "tone": "Dark",
-   "views": 102971559,
-   "days": 547,
-   "views_per_day": 188248
+   "views": 103018718,
+   "days": 548,
+   "views_per_day": 187990
   },
   {
    "group": "ILLIT",
    "song": "Do the Dance",
    "tone": "Dark",
-   "views": 95196788,
-   "days": 558,
-   "views_per_day": 170604
+   "views": 95399297,
+   "days": 559,
+   "views_per_day": 170661
   },
   {
    "group": "aespa",
    "song": "Rich Man",
    "tone": "Dark",
-   "views": 69656679,
-   "days": 477,
-   "views_per_day": 146031
+   "views": 69693732,
+   "days": 478,
+   "views_per_day": 145803
   },
   {
    "group": "BTS",
    "song": "Yet To Come",
    "tone": "Muted",
-   "views": 233607257,
-   "days": 1660,
-   "views_per_day": 140727
+   "views": 233631388,
+   "days": 1661,
+   "views_per_day": 140657
   },
   {
    "group": "ILLIT",
    "song": "Cherish (My Love)",
    "tone": "Muted",
-   "views": 85271238,
-   "days": 796,
-   "views_per_day": 107125
+   "views": 85395393,
+   "days": 797,
+   "views_per_day": 107146
   },
   {
    "group": "TWICE",
    "song": "SET ME FREE",
    "tone": "Dark",
-   "views": 129774745,
-   "days": 1387,
-   "views_per_day": 93565
+   "views": 129784833,
+   "days": 1388,
+   "views_per_day": 93505
   },
   {
    "group": "TWICE",
    "song": "ONE SPARK",
    "tone": "Dark",
-   "views": 75518139,
-   "days": 1037,
-   "views_per_day": 72824
+   "views": 75536234,
+   "days": 1038,
+   "views_per_day": 72771
   },
   {
    "group": "TWICE",
    "song": "ME+YOU",
    "tone": "Muted",
-   "views": 12011413,
-   "days": 442,
-   "views_per_day": 27175
+   "views": 12015970,
+   "days": 443,
+   "views_per_day": 27124
   }
  ]
 }
