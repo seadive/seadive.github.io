@@ -77,6 +77,9 @@
   .glossy .h { display: inline-block; color: var(--teal); font-size: .81em; vertical-align: .015em; animation: beat 1.6s ease-in-out infinite; }
   @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } }
   .kao { margin: 12px 0 0; font: 15px var(--pix); color: var(--deep); letter-spacing: .04em; }
+  .byline { margin: 14px auto 0; font: 600 17px/1.45 var(--head); color: var(--plum); }
+  .byline b { display: block; font-size: 25px; font-weight: 700; color: var(--deep); }
+  .byline a { display: inline-block; margin-top: 2px; overflow-wrap: anywhere; }
   .intro { max-width: 560px; margin: 16px auto 0; font-size: 18px; }
 
   /* stickers from the site's charms sheet (5 x 4 grid) */
@@ -386,6 +389,7 @@
 <main>
   <header class="hero wrap">
     <svg aria-hidden="true" class="deskIcon headset vectorIcon" viewBox="0 0 120 100"><use href="#hpArt"/></svg><span class="stk cd"></span><h1 class="glossy" aria-label="my projects">my pr<span class="h" aria-hidden="true">♥</span>jects</h1>
+    <p class="byline"><b>Alejandra Carballo</b>Business Analytics and AI student at FIU<br><a href="mailto:alexcarballo504@gmail.com">alexcarballo504@gmail.com</a></p>
     <p class="kao">✧ music marketing · data analysis · visualization ✧</p>
     <p class="intro">From the brain of a student who loves starting projects around personal interests. I love asking <i>why</i> something works and answering it with real data, especially when it comes to how music releases connect with fans :)</p>
   <nav class="launch" aria-label="Project shortcuts"><a href="#kpop"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-note"/></svg>Live results</a><a href="#strategy"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-lock"/></svg>Strategy</a><a href="#findings"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-pet"/></svg>Round 1</a><a href="#dashboard"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-phone"/></svg>Dashboard</a><a href="#python"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-book"/></svg>Round 2</a><a href="dataset.html"><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-folder"/></svg>Dataset</a></nav></header>
@@ -396,7 +400,7 @@
       <div class="in">
         <span class="stk mic hide-sm" style="--s:70px; right:-44px; top:40px; --r:16deg"></span>
         <div class="heroGrid"><div class="heroMain">
-        <ul class="chips"><li>PYTHON</li><li>PANDAS</li><li>YOUTUBE API</li><li>GITHUB ACTIONS</li><li>EXCEL</li><li>TABLEAU</li><li>RELEASE STRATEGY</li><li>DEC 2026</li></ul>
+        <ul class="chips"><li>PYTHON</li><li>PANDAS</li><li>SQL</li><li>YOUTUBE API</li><li>GITHUB ACTIONS</li><li>EXCEL</li><li>TABLEAU</li><li>RELEASE STRATEGY</li><li>DEC 2026</li></ul>
         <h2>What makes a K-pop comeback <span class="p">hit?</span></h2>
         <p class="lead">It's the question every comeback team asks: what actually drives an MV's momentum? I tracked 20 recent title tracks from BTS, ILLIT, aespa and TWICE to see if an MV's look and concept change how fast it racks up views. My Python pipeline pulls <b>live YouTube views every morning</b>, and <b>bright MVs keep coming out on top</b>, on both the average and the median, even when one viral dark MV shakes up the rankings.</p>
         <div class="stats">
@@ -406,6 +410,7 @@
         </div>
         <div class="btns">
           <a class="btn" href="https://github.com/seadive/kpop_comeback_analysis/blob/main/kpop_comeback_analysis.ipynb" target="_blank" rel="noopener">♡ View the Python notebook ↗</a>
+          <a class="btn" href="https://github.com/seadive/kpop_comeback_analysis/blob/main/sql_comeback_tracker.ipynb" target="_blank" rel="noopener">♡ View the SQL notebook ↗</a>
           <a class="btn alt" href="#dashboard">Play with the dashboard</a>
           <a class="btn ghost" href="dataset.html">▦ View the dataset</a>
         </div>
@@ -538,11 +543,12 @@
         <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-note"/></svg>Round 2: Python + live data <span class="p">♡</span></h2>
         <p>Next, I learned Python and rebuilt the whole analysis in a notebook. The big upgrade: instead of typing view counts in by hand, it pulls them <b>live from the YouTube API</b>. A GitHub Action now runs it every morning, which is what powers the live numbers at the top of this page. Here's what I learned from it (as of Dec 20):</p>
         <ul class="list">
-          <li><b>It caught a mistake in my Excel data.</b> For two ILLIT songs, "You're Under Arrest" and "NOT CUTE ANYMORE," I had typed in the views from the performance videos instead of the official MVs. The live numbers didn't match, which gave it away, so I corrected Round 1.</li>
+          <li><b>A review caught a mistake in my Excel data.</b> For two ILLIT songs, "You're Under Arrest" and "NOT CUTE ANYMORE," I had typed in the views from the performance videos instead of the official MVs. Claude flagged the wrong view counts during a review of the project, so I corrected Round 1.</li>
           <li><b>The fix changed the story.</b> With the right counts, "You're Under Arrest" is the #1 MV and ILLIT passes BTS as the top group. It's also tagged Dark, so Bright's average lead over Dark is about 1.3x, not the 2x I first reported.</li>
           <li><b>The median says bright still wins.</b> Using the middle song instead of the average, Bright is still #1 (371K a day) and Dark drops to last. One hit can't explain the color finding away.</li>
           <li><b>Code can run fine and still be wrong.</b> One video ID pointed to the wrong video (429 views!), so checking the data by eye was just as important as the code.</li>
         </ul>
+        <p>I also explored the same data with <b>SQL</b> in a <a href="https://github.com/seadive/kpop_comeback_analysis/blob/main/sql_comeback_tracker.ipynb" target="_blank" rel="noopener">second notebook</a>: ranking MVs, averaging views by group and color tone, and joining the song list to the saved daily counts to see which MVs gained the most views.</p>
         <div class="btns">
           <a class="btn" href="https://github.com/seadive/kpop_comeback_analysis/blob/main/kpop_comeback_analysis.ipynb" target="_blank" rel="noopener">♡ View the notebook ↗</a>
           <a class="btn alt" href="https://colab.research.google.com/github/seadive/kpop_comeback_analysis/blob/main/kpop_comeback_analysis.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
@@ -577,6 +583,7 @@
             <li><b>Office Scripts:</b> to automate the styling and charts</li>
             <li><b>Tableau Public:</b> to turn it into an interactive dashboard</li>
             <li><b>Python (pandas, matplotlib):</b> the notebook version, with live views from the YouTube Data API</li>
+            <li><b>SQL (DuckDB):</b> a second notebook that filters, groups and joins the song and daily view tables</li>
             <li><b>GitHub Actions:</b> runs the Python every morning so the live numbers stay fresh</li>
             <li><b>Claude (AI):</b> help with scripts, page code and the write-up</li>
           </ul>
@@ -590,7 +597,7 @@
       <div class="in">
         <span class="stk bfly hide-sm" style="--s:58px; right:-20px; top:-24px; --r:14deg; --d:-2s"></span>
         <h2><svg aria-hidden="true" class="deskIcon vectorIcon" viewBox="0 0 48 48"><use href="#prIcon-phone"/></svg>What's next</h2>
-        <p>Now that the views update on their own, I want to start saving each day's numbers so I can watch how fast a new MV like "You're Under Arrest" cools off. I also want to add more songs and groups to see if "bright wins" holds up at a bigger scale, and bring in streaming and chart data so I can follow a comeback from MV views all the way to the charts. More projects coming soon ♡</p>
+        <p>My pipeline has saved every MV's view count <a href="data/kpop_daily_views.csv">each day since Dec 20</a>, so next I want to chart those numbers over time and see how fast a new MV like "You're Under Arrest" cools off. I also want to add more songs and groups to see if "bright wins" holds up at a bigger scale, and bring in streaming and chart data so I can follow a comeback from MV views all the way to the charts. More projects coming soon ♡</p>
       </div>
     </section>
 
