@@ -871,6 +871,7 @@ const CONFIG = {
 
   // The little TV. Its video and audio stay off until the first hit.
   tv: {
+    source: 'youtube',    // 'youtube' = the playlist below, 'mp4' = the video files listed in `library`
     volume: 0.45,         // 0..1, computers (same level as before the volume change; iPhones ignore this)
     mobileVolume: 0.15,   // used on phones/tablets
     loop: true,           // replay the current video if you don't puff again before it ends
@@ -2565,7 +2566,7 @@ function playlistId(v) {
 }
 
 // Set baseUrl to the public folder containing 01.mp4, 02.mp4, etc.
-// Optional titles and posters are in channel order. Leave baseUrl blank for YouTube.
+// Optional titles and posters are in channel order. Only used when CONFIG.tv.source is 'mp4'.
 const library = {
   baseUrl: 'https://pub-764b7035aa5948c5950d21e4ff58bca3.r2.dev',
   count: 50,
@@ -2680,6 +2681,7 @@ const library = {
     'https://i.ytimg.com/vi/3VTkBuxU4yk/mqdefault.jpg',
   ],
 };
+const USE_MP4 = CONFIG.tv.source === 'mp4';
 function installNativeTV() {
   const root = new URL(library.baseUrl.replace(/\/+$/, '') + '/', location.href);
   const own = library.own.map(v => ({ src: new URL(v.src, location.href).href, title: v.title, poster: new URL(v.poster, location.href).href }));
@@ -2819,11 +2821,11 @@ window.onYouTubeIframeAPIReady = () => {
     },
   });
 };
-if (!library.baseUrl && location.protocol === 'file:') {
+if (!USE_MP4 && location.protocol === 'file:') {
   // YouTube refuses to play inside a page opened straight from a file
   console.warn('YouTube embeds only work when this page is opened from a web address (e.g. your GitHub Pages link), not as a file.');
 }
-if (!library.baseUrl) {
+if (!USE_MP4) {
   const tag = document.createElement('script');
   tag.src = 'https://www.youtube.com/iframe_api';
   document.head.appendChild(tag);
@@ -2844,7 +2846,7 @@ let tvMuted = IS_IOS;
 // TV volume (0-100): starts at the CONFIG level, or whatever this visitor last picked on the big-TV slider
 let tvVol = Math.round((matchMedia('(pointer: coarse)').matches ? CONFIG.tv.mobileVolume : CONFIG.tv.volume) * 100);
 try { const v = parseInt(localStorage.getItem('seadiveTvVol'), 10); if (v >= 0 && v <= 100) tvVol = v; } catch (_) {}
-if (library.baseUrl) installNativeTV();
+if (USE_MP4) installNativeTV();
 function setTVVolume(v) {
   tvVol = Math.max(0, Math.min(100, Math.round(v)));
   try { localStorage.setItem('seadiveTvVol', String(tvVol)); } catch (_) {}
