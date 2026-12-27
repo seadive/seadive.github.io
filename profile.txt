@@ -27,7 +27,6 @@ TWICE | | photos/twice-group.webp
 
 [links]
 # name | link
-X / twitter | https://x.com/seadive
 my projects | projects.html
 WEB playlist | https://www.youtube.com/playlist?list=PLTqlyOppQY3A
 
