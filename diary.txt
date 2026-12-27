@@ -3,17 +3,12 @@
 # The site updates in about a minute. Lines starting with # are notes and never show.
 #
 # STATUS: change the three lines under [status] whenever you want.
-# NEW ENTRY: copy the example below, paste it ABOVE the newest entry, change the date,
-# mood and words. Format of the first line:  === YYYY-MM-DD | mood emoji
+# NEW ENTRY: put it under the [status] lines, ABOVE the newest entry. First line:
+#   === YYYY-MM-DD | mood emoji
+# then your words on the lines below it.
 # "title:" is optional. Leave a blank line between paragraphs.
 
 [status]
 mood: tired
 listening: my dreams
 status: online
-
-=== 2026-12-18 | 🥹
-spent the whole day in the hospital but at least my mom is okay and she is tumor free <33 thank u god
-
-=== 2026-12-15 | 😆
-hai guys not much going on just made a vape kpop simulator LMAO welcome :D
